@@ -91,3 +91,11 @@ test('check on a missing corpus/ says to generate', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('xor146 works on UTF-16 code units, as eXeLearning helpers.encrypt does', async () => {
+  const { xor146 } = await import('../src/cases.ts');
+  const text = '🌋 ñ €';
+  expect(xor146(text)).toHaveLength(text.length);
+  expect(xor146(xor146(text))).toBe(text);
+  expect(xor146(unescape(escape(xor146(text))))).toBe(text);
+});

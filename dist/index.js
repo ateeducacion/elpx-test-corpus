@@ -491,7 +491,12 @@ const flipcards = (r, cards) => {
   const links = cards.map(([, , image], i) => image ? `<a href="${R}${image}" class="js-hidden flipcards-LinkImages">${i}</a>` : "").join("");
   return idevice(id, "flipcards", `<div class="flipcards-IDevice"><div class="flipcards-DataGame js-hidden">${json}</div>${links}</div>`, "");
 };
-const xor146 = (s) => Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) ^ 146)).join("");
+const xor146 = (s) => {
+  let out = "";
+  for (let i = 0;i < s.length; i++)
+    out += String.fromCharCode(s.charCodeAt(i) ^ 146);
+  return out;
+};
 const encrypt = (s) => escape(xor146(s));
 const quext = (r, questions) => {
   const id = newId(r, "idevice");

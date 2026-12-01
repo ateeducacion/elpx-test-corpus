@@ -181,7 +181,12 @@ const flipcards = (r: Rng, cards: [string, string, string?][]): Idevice => {
 };
 
 /** eXeLearning's `helpers.encrypt`: XOR 146 per UTF-16 code unit, then legacy `escape()`. */
-export const xor146 = (s: string): string => Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) ^ 146)).join('');
+export const xor146 = (s: string): string => {
+  // Per code unit, not per code point: an emoji's two surrogates are both XORed.
+  let out = '';
+  for (let i = 0; i < s.length; i++) out += String.fromCharCode(s.charCodeAt(i) ^ 146);
+  return out;
+};
 const encrypt = (s: string): string => escape(xor146(s));
 
 /** Pattern 2, XOR-obfuscated (quick questions): answers invisible to a plain-text scan. */
