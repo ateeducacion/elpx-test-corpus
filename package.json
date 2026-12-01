@@ -1,6 +1,6 @@
 {
   "name": "elpx-test-corpus",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared test corpus of eXeLearning .elpx projects: valid, invalid and edge cases with expected results, generated deterministically from seeds.",
   "license": "AGPL-3.0-or-later",
   "private": true,
@@ -23,19 +23,23 @@
     "elpx-corpus": "src/cli.ts"
   },
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./index.json": "./corpus/index.json",
     "./corpus/*": "./corpus/*"
   },
   "scripts": {
     "generate": "bun src/cli.ts generate",
+    "build": "bun build src/index.ts --outdir dist --target node --format esm --packages external --dts",
     "check:corpus": "bun src/cli.ts check",
     "lint": "bun lint && bun fmt --check",
     "fix": "bun lint --fix && bun fmt",
     "typecheck": "bun check --no-script",
     "test": "bun test",
     "test:upstream": "bun test test/upstream.test.ts",
-    "check": "bun run lint && bun run typecheck && bun run check:corpus && bun test"
+    "check": "bun run lint && bun run typecheck && bun run check:corpus && bun run build && bun test"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",

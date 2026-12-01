@@ -6,7 +6,7 @@ coveragePathIgnorePatterns = ["test/**", "src/cli.ts", "node_modules/**"]
 
 # Lint (bun lint): Bun's defaults (ESLint and typescript-eslint recommended) plus these.
 [lint]
-ignorePatterns = ["corpus/", "coverage/"]
+ignorePatterns = ["corpus/", "coverage/", "dist/"]
 
 [lint.rules]
 "eqeqeq" = ["error", "smart"]
@@ -18,7 +18,7 @@ printWidth = 120
 singleQuote = true
 trailingComma = "all"
 sortImports = true
-ignorePatterns = ["corpus/", "coverage/", "LICENSE", "content.dtd"]
+ignorePatterns = ["corpus/", "coverage/", "dist/", "LICENSE", "content.dtd"]
 
 [[fmt.overrides]]
 files = ["**/*.yml", "**/*.yaml"]

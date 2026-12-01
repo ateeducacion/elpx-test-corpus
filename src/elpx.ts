@@ -1,7 +1,4 @@
 // Building blocks: a seeded RNG, the project model, the content.xml writer and a deterministic ZIP.
-// ZIP timestamps are DOS local time, so the time zone is pinned before any Date exists.
-process.env.TZ = 'UTC';
-
 import { strToU8, type ZipOptions, zipSync } from 'fflate';
 
 // ---------- seeded randomness ----------
@@ -154,7 +151,9 @@ export function contentXml(p: Project): string {
 
 /** Extensions eXeLearning deflates; everything else (media, fonts, PDFs) is stored, as FflateZipProvider does. */
 const DEFLATED = /\.(css|csv|dtd|htm|html|js|json|map|mjs|ncx|opf|svg|txt|xhtml|xlf|xml|xsl)$/i;
-const MTIME = new Date('2026-01-01T00:00:00Z');
+// ZIP timestamps are DOS local time: a local-time date gives the same bytes in every time zone,
+// without changing the time zone of whoever imports this module.
+const MTIME = new Date(2026, 0, 1);
 
 /** A byte-for-byte reproducible ZIP: fixed order (as given), fixed timestamps, fixed levels. */
 export function zip(files: Record<string, string | Uint8Array>): Uint8Array {
