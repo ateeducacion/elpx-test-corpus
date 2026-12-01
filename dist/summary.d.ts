@@ -52,7 +52,7 @@ export declare const RESOURCE_REFERENCE: RegExp;
 export declare const stripResourcePaths: (s: Summary) => Summary;
 export declare const fingerprint: (s: Summary) => string;
 /** Human-readable differences between two summaries; empty when they are semantically equal. */
-export declare function compare(a: Summary, b: Summary): string[];
+export declare const compare: (a: Summary, b: Summary) => string[];
 /** `compare` without the values: `changed pages[id].title`, `added pages[id]`… */
 export declare const changedPaths: (a: Summary, b: Summary) => string[];
 export interface Resources {
@@ -70,5 +70,8 @@ export declare const resourcePath: (reference: string) => string;
 /**
  * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
  * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
+ * Every reference is taken as eXeLearning's export takes it, as a file under content/resources/.
+ * Throws, like summarize, for a package that cannot be read (not a ZIP, no content.xml, malformed
+ * XML, legacy .elp, unsafe entry path).
  */
 export declare function resourcesOf(bytes: Uint8Array): Resources;

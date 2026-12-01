@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { buildAll } from './corpus.ts';
@@ -15,10 +15,12 @@ const USAGE = `elpx-corpus <command>
 `;
 
 const listFiles = (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((d) => d.isFile())
-    .map((d) => relative(CORPUS, join(d.parentPath, d.name)))
-    .sort();
+  !existsSync(dir)
+    ? []
+    : readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((d) => d.isFile())
+        .map((d) => relative(CORPUS, join(d.parentPath, d.name)))
+        .sort();
 
 const [cmd, a, b] = process.argv.slice(2);
 

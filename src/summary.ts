@@ -187,7 +187,8 @@ function canonical(s: Summary): Summary {
 }
 
 /** A `{{context_path}}/<path>` reference in HTML or JSON text; group 1 is the percent-encoded path. */
-export const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"'\s<>)\\]+)/g;
+// Stops at what ends an attribute or a JSON string. `(`, `)` and `'` stay: encodeURIComponent leaves them in names.
+export const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
 
 /**
  * The summary with every resource reference replaced by a placeholder. Two packages that are equal
@@ -199,31 +200,47 @@ export const stripResourcePaths = (s: Summary): Summary =>
 
 export const fingerprint = (s: Summary): string => createHash('sha256').update(JSON.stringify(s)).digest('hex');
 
-/** Human-readable differences between two summaries; empty when they are semantically equal. */
-export function compare(a: Summary, b: Summary): string[] {
-  const out: string[] = [];
+/** Differences as `[path, line]`: the path alone, and the line `compare` prints. */
+function differences(a: Summary, b: Summary): [string, string][] {
+  const out: [string, string][] = [];
   const walk = (x: unknown, y: unknown, path: string): void => {
     if (Array.isArray(x) && Array.isArray(y)) {
-      const key = (v: unknown, i: number): string => String((v as { id?: string })?.id ?? i);
-      const xm = new Map(x.map((v, i) => [key(v, i), v]));
-      const ym = new Map(y.map((v, i) => [key(v, i), v]));
-      for (const [k, v] of xm) ym.has(k) ? walk(v, ym.get(k), `${path}[${k}]`) : out.push(`removed ${path}[${k}]`);
-      for (const k of ym.keys()) if (!xm.has(k)) out.push(`added ${path}[${k}]`);
+      // By id; a repeated (or empty) id is told apart by how many times it came before.
+      const keyed = (xs: unknown[]): Map<string, unknown> => {
+        const seen = new Map<string, number>();
+        return new Map(
+          xs.map((v, i) => {
+            const id = String((v as { id?: string })?.id ?? i);
+            const n = seen.get(id) ?? 0;
+            seen.set(id, n + 1);
+            return [n ? `${id}#${n}` : id, v];
+          }),
+        );
+      };
+      const [xm, ym] = [keyed(x), keyed(y)];
+      for (const [k, v] of xm) {
+        if (ym.has(k)) walk(v, ym.get(k), `${path}[${k}]`);
+        else out.push([`removed ${path}[${k}]`, `removed ${path}[${k}]`]);
+      }
+      for (const k of ym.keys()) if (!xm.has(k)) out.push([`added ${path}[${k}]`, `added ${path}[${k}]`]);
     } else if (x && y && typeof x === 'object' && typeof y === 'object') {
       for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
         walk((x as Record<string, unknown>)[k], (y as Record<string, unknown>)[k], path ? `${path}.${k}` : k);
       }
     } else if (x !== y) {
-      out.push(`changed ${path}: ${JSON.stringify(x)?.slice(0, 80)} → ${JSON.stringify(y)?.slice(0, 80)}`);
+      const line = `changed ${path}: ${JSON.stringify(x)?.slice(0, 80)} → ${JSON.stringify(y)?.slice(0, 80)}`;
+      out.push([`changed ${path}`, line]);
     }
   };
   walk(a, b, '');
   return out;
 }
 
+/** Human-readable differences between two summaries; empty when they are semantically equal. */
+export const compare = (a: Summary, b: Summary): string[] => differences(a, b).map(([, line]) => line);
+
 /** `compare` without the values: `changed pages[id].title`, `added pages[id]`… */
-export const changedPaths = (a: Summary, b: Summary): string[] =>
-  compare(a, b).map((line) => line.replace(/^(changed [^:]+): [\s\S]*$/, '$1'));
+export const changedPaths = (a: Summary, b: Summary): string[] => differences(a, b).map(([path]) => path);
 
 export interface Resources {
   /** Files under content/resources/. */
@@ -247,13 +264,16 @@ const decodePath = (path: string): string => {
 
 /** The package path a `{{context_path}}/<path>` reference points at, in its long or its short form. */
 export const resourcePath = (reference: string): string => {
-  const path = decodePath(reference);
+  const path = decodePath(reference.replace(/[?#].*$/, ''));
   return path.startsWith('content/resources/') ? path : `content/resources/${path}`;
 };
 
 /**
  * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
  * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
+ * Every reference is taken as eXeLearning's export takes it, as a file under content/resources/.
+ * Throws, like summarize, for a package that cannot be read (not a ZIP, no content.xml, malformed
+ * XML, legacy .elp, unsafe entry path).
  */
 export function resourcesOf(bytes: Uint8Array): Resources {
   const present = Object.keys(openPackage(bytes))

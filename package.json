@@ -1,6 +1,6 @@
 {
   "name": "elpx-test-corpus",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Shared test corpus of eXeLearning .elpx projects: valid, invalid and edge cases with expected results, generated deterministically from seeds.",
   "license": "AGPL-3.0-or-later",
   "private": true,

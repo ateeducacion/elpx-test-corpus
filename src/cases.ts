@@ -44,9 +44,10 @@ export const category = (c: Case): Category => c.id.split('/')[0] as Category;
 // ---------- model helpers ----------
 
 const R = '{{context_path}}/content/resources/';
-const DTD = readFileSync(new URL('../content.dtd', import.meta.url), 'utf8');
+// Read when a case is built, not when the library is imported.
+const DTD = (): string => readFileSync(new URL('../content.dtd', import.meta.url), 'utf8');
 /** See assets/README.md. */
-const CLIP = new Uint8Array(readFileSync(new URL('../assets/clip.mp4', import.meta.url)));
+const CLIP = (): Uint8Array => new Uint8Array(readFileSync(new URL('../assets/clip.mp4', import.meta.url)));
 
 const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['format'] = 'v4'): Project => ({
   format,
@@ -234,7 +235,7 @@ const interactiveVideo = (r: Rng, image: string): Idevice => {
 const pkg = (p: Project, files: Record<string, string | Uint8Array> = {}, xml = contentXml(p)) => ({
   bytes: zip({
     'content.xml': xml,
-    'content.dtd': DTD,
+    'content.dtd': DTD(),
     'index.html': `<!doctype html><title>${p.meta.pp_title}</title>\n`,
     ...files,
   }),
@@ -532,7 +533,7 @@ export const CASES: Case[] = [
             `<p><video width="426" height="240" controls="controls" poster="${R}poster.png"><source src="${R}clip.mp4" type="video/mp4" /></video></p>`,
           ),
         ]),
-        { 'content/resources/clip.mp4': CLIP, 'content/resources/poster.png': png([20, 30, 70], 426, 240) },
+        { 'content/resources/clip.mp4': CLIP(), 'content/resources/poster.png': png([20, 30, 70], 426, 240) },
       ),
   },
   {

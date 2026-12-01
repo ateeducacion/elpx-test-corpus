@@ -1,5 +1,6 @@
 // src/index.ts
 import { readFileSync as readFileSync2 } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/cases.ts
@@ -147,11 +148,12 @@ function wav(seconds, hz) {
 }
 function pdf(text) {
   const stream = `BT /F1 12 Tf 20 50 Td (${text.replace(/[()\\]/g, "\\$&")}) Tj ET`;
+  const bytes = (s) => strToU82(s).length;
   const objects = [
     "<</Type/Catalog/Pages 2 0 R>>",
     "<</Type/Pages/Kids[3 0 R]/Count 1>>",
     "<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
-    `<</Length ${stream.length}>>
+    `<</Length ${bytes(stream)}>>
 stream
 ${stream}
 endstream`,
@@ -160,14 +162,14 @@ endstream`,
   let out = `%PDF-1.4
 `;
   const offsets = objects.map((o, i) => {
-    const at = out.length;
+    const at = bytes(out);
     out += `${i + 1} 0 obj
 ${o}
 endobj
 `;
     return at;
   });
-  const xref = out.length;
+  const xref = bytes(out);
   out += `xref
 0 ${objects.length + 1}
 0000000000 65535 f 
@@ -312,33 +314,46 @@ function canonical(s) {
     })).sort((a, b) => a.parent !== b.parent ? a.parent < b.parent ? -1 : 1 : a.position - b.position || (a.id < b.id ? -1 : 1))
   };
 }
-const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"'\s<>)\\]+)/g;
+const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
 const stripResourcePaths = (s) => JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, "{{resource}}"));
 const fingerprint = (s) => createHash("sha256").update(JSON.stringify(s)).digest("hex");
-function compare(a, b) {
+function differences(a, b) {
   const out = [];
   const walk = (x, y, path) => {
     if (Array.isArray(x) && Array.isArray(y)) {
-      const key = (v, i) => String(v?.id ?? i);
-      const xm = new Map(x.map((v, i) => [key(v, i), v]));
-      const ym = new Map(y.map((v, i) => [key(v, i), v]));
-      for (const [k, v] of xm)
-        ym.has(k) ? walk(v, ym.get(k), `${path}[${k}]`) : out.push(`removed ${path}[${k}]`);
+      const keyed = (xs) => {
+        const seen = new Map;
+        return new Map(xs.map((v, i) => {
+          const id = String(v?.id ?? i);
+          const n = seen.get(id) ?? 0;
+          seen.set(id, n + 1);
+          return [n ? `${id}#${n}` : id, v];
+        }));
+      };
+      const [xm, ym] = [keyed(x), keyed(y)];
+      for (const [k, v] of xm) {
+        if (ym.has(k))
+          walk(v, ym.get(k), `${path}[${k}]`);
+        else
+          out.push([`removed ${path}[${k}]`, `removed ${path}[${k}]`]);
+      }
       for (const k of ym.keys())
         if (!xm.has(k))
-          out.push(`added ${path}[${k}]`);
+          out.push([`added ${path}[${k}]`, `added ${path}[${k}]`]);
     } else if (x && y && typeof x === "object" && typeof y === "object") {
       for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
         walk(x[k], y[k], path ? `${path}.${k}` : k);
       }
     } else if (x !== y) {
-      out.push(`changed ${path}: ${JSON.stringify(x)?.slice(0, 80)} → ${JSON.stringify(y)?.slice(0, 80)}`);
+      const line = `changed ${path}: ${JSON.stringify(x)?.slice(0, 80)} → ${JSON.stringify(y)?.slice(0, 80)}`;
+      out.push([`changed ${path}`, line]);
     }
   };
   walk(a, b, "");
   return out;
 }
-const changedPaths = (a, b) => compare(a, b).map((line) => line.replace(/^(changed [^:]+): [\s\S]*$/, "$1"));
+const compare = (a, b) => differences(a, b).map(([, line]) => line);
+const changedPaths = (a, b) => differences(a, b).map(([path]) => path);
 const decodePath = (path) => {
   try {
     return decodeURIComponent(path);
@@ -347,7 +362,7 @@ const decodePath = (path) => {
   }
 };
 const resourcePath = (reference) => {
-  const path = decodePath(reference);
+  const path = decodePath(reference.replace(/[?#].*$/, ""));
   return path.startsWith("content/resources/") ? path : `content/resources/${path}`;
 };
 function resourcesOf(bytes) {
@@ -371,8 +386,8 @@ ${d.json}`.matchAll(RESOURCE_REFERENCE))
 // src/cases.ts
 const category = (c) => c.id.split("/")[0];
 const R = "{{context_path}}/content/resources/";
-const DTD = readFileSync(new URL("../content.dtd", import.meta.url), "utf8");
-const CLIP = new Uint8Array(readFileSync(new URL("../assets/clip.mp4", import.meta.url)));
+const DTD = () => readFileSync(new URL("../content.dtd", import.meta.url), "utf8");
+const CLIP = () => new Uint8Array(readFileSync(new URL("../assets/clip.mp4", import.meta.url)));
 const project = (r, meta, pages, format = "v4") => ({
   format,
   odeId: newOdeId(r),
@@ -515,7 +530,7 @@ const interactiveVideo = (r, image) => {
 const pkg = (p, files = {}, xml = contentXml(p)) => ({
   bytes: zip({
     "content.xml": xml,
-    "content.dtd": DTD,
+    "content.dtd": DTD(),
     "index.html": `<!doctype html><title>${p.meta.pp_title}</title>
 `,
     ...files
@@ -755,7 +770,7 @@ const CASES = [
     opens: true,
     build: (r) => pkg(one(r, "Video", [
       text2(r, `<p><video width="426" height="240" controls="controls" poster="${R}poster.png"><source src="${R}clip.mp4" type="video/mp4" /></video></p>`)
-    ]), { "content/resources/clip.mp4": CLIP, "content/resources/poster.png": png([20, 30, 70], 426, 240) })
+    ]), { "content/resources/clip.mp4": CLIP(), "content/resources/poster.png": png([20, 30, 70], 426, 240) })
   },
   {
     id: "valid/seeded-small",
@@ -1302,7 +1317,7 @@ function buildAll() {
 }
 
 // src/index.ts
-const corpusPath = (file = "") => fileURLToPath(new URL(`../corpus/${file}`, import.meta.url));
+const corpusPath = (file = "") => join(fileURLToPath(new URL("../corpus/", import.meta.url)), file);
 const loadIndex = () => JSON.parse(readFileSync2(corpusPath("index.json"), "utf8"));
 const readCorpusFile = (file) => new Uint8Array(readFileSync2(corpusPath(file)));
 export {
