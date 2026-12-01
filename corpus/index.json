@@ -1,0 +1,1656 @@
+{
+  "schemaVersion": 1,
+  "generator": "elpx-test-corpus",
+  "cases": [
+    {
+      "id": "valid/minimal",
+      "file": "valid/minimal.elpx",
+      "category": "valid",
+      "seed": 1,
+      "description": "One page, one block, one text iDevice. The smallest package eXeLearning 4 writes.",
+      "tags": [
+        "v4",
+        "text"
+      ],
+      "sha256": "f7be9d93b13a77f14788234329a49aab6a4aaa52a5fb7b091acef219779ea950",
+      "size": 2498,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "dbe138aee040e4e06297cc3e2799efa2dd22a6953719b440667fa2c350c70cce"
+      }
+    },
+    {
+      "id": "valid/navigation-tree",
+      "file": "valid/navigation-tree.elpx",
+      "category": "valid",
+      "seed": 2,
+      "description": "Seven pages three levels deep (two units with lessons and an activity), as a flat list linked by odeParentPageId.",
+      "tags": [
+        "v4",
+        "navigation"
+      ],
+      "sha256": "59bbae2895ff4cb80fdeac5801081f54d67988a8a61640bd8f81fbdc7203440c",
+      "size": 3006,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 7,
+        "blocks": 4,
+        "idevices": 4,
+        "ideviceTypes": {
+          "text": 4
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "c0237ebc0149d70f31b68732d460b141b50b36f4e3f7e662f79fec9a14db240c"
+      }
+    },
+    {
+      "id": "valid/metadata-full",
+      "file": "valid/metadata-full.elpx",
+      "category": "valid",
+      "seed": 3,
+      "description": "Every standard odeProperties key, the legacy unprefixed ones, and non-ASCII values (Spanish, Greek, Arabic, emoji).",
+      "tags": [
+        "v4",
+        "metadata",
+        "unicode"
+      ],
+      "sha256": "f81e1ed5d9e8a0f61b8cc981815a9ed98fb6bff8dff89a64f8bab0cdbd2be542",
+      "size": 2927,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "dc7425eed3d9ae5a853e531063429d628ee8fbb2be8e9f35ba97087ef6dbb4c1"
+      }
+    },
+    {
+      "id": "valid/quiz-trueorfalse",
+      "file": "valid/quiz-trueorfalse.elpx",
+      "category": "valid",
+      "seed": 4,
+      "description": "A true/false game: questions, solutions and feedback live in jsonProperties (pattern 1).",
+      "tags": [
+        "v4",
+        "idevice:trueorfalse",
+        "assessment"
+      ],
+      "sha256": "bfb779bbec1077c66644c229f2c0c141e0cc9d9d351e225013dbde8d3517488d",
+      "size": 2744,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "89babd43dbf88daa97fae1f7eb872235b4ab1285c3e7978667e06ac86decc915"
+      }
+    },
+    {
+      "id": "valid/game-flipcards",
+      "file": "valid/game-flipcards.elpx",
+      "category": "valid",
+      "seed": 5,
+      "description": "Flip cards stored as plain JSON in a hidden DataGame div, with image link anchors (pattern 2).",
+      "tags": [
+        "v4",
+        "idevice:flipcards",
+        "datagame",
+        "resources"
+      ],
+      "sha256": "4dcad3a3617205186faae4f3ad78ec9f8fab5ef735416dc48c08ec830b351552",
+      "size": 3087,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "flipcards": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/co2.png",
+            "content/resources/water.png"
+          ],
+          "referenced": [
+            "content/resources/co2.png",
+            "content/resources/water.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "2a04c046a0ef360d504a2436bb6d10ee1e26159b4e73cd7f2ec24886297969a0"
+      }
+    },
+    {
+      "id": "valid/game-quext-encrypted",
+      "file": "valid/game-quext-encrypted.elpx",
+      "category": "valid",
+      "seed": 6,
+      "description": "Quick questions whose questions and answers are XOR-obfuscated in the DataGame div; a plain-text scan cannot see them.",
+      "tags": [
+        "v4",
+        "idevice:quick-questions",
+        "datagame",
+        "encrypted",
+        "assessment"
+      ],
+      "sha256": "c691f23e75637b7f1b14a05a192e6e00d977a106d02600a3bc46254c6d67a588",
+      "size": 2822,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "quick-questions": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "a1fc496e10464c0fbf707e75dd052d0e5058ff479ed1b85ecf8def4d9e1ea8bb"
+      }
+    },
+    {
+      "id": "valid/interactive-video",
+      "file": "valid/interactive-video.elpx",
+      "category": "valid",
+      "seed": 7,
+      "description": "Interactive video: slides as JSON embedded in htmlView, an image slide that references a resource (pattern 3).",
+      "tags": [
+        "v4",
+        "idevice:interactive-video",
+        "resources"
+      ],
+      "sha256": "c82054d9d8ac24bc21789369506e4aa5424317ed5035afcba6a105e7caa5d95f",
+      "size": 2939,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "interactive-video": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/slide-0.png"
+          ],
+          "referenced": [
+            "content/resources/slide-0.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "eab505f1ee46d7b454b85f4a5103b1ba1fa7214046baa3a896d303bdb4eeafe0"
+      }
+    },
+    {
+      "id": "valid/resources-mixed",
+      "file": "valid/resources-mixed.elpx",
+      "category": "valid",
+      "seed": 8,
+      "description": "PNG, SVG, PDF and WAV resources referenced from img, a, audio and from JSON-escaped HTML in jsonProperties, in subfolders.",
+      "tags": [
+        "v4",
+        "resources",
+        "media"
+      ],
+      "sha256": "1074632019f57bc40b45232882fb434eac05131c0361fb38561003b72e69d9a2",
+      "size": 8106,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/audio/tone.wav",
+            "content/resources/docs/worksheet.pdf",
+            "content/resources/images/diagram.svg",
+            "content/resources/images/photo.png"
+          ],
+          "referenced": [
+            "content/resources/audio/tone.wav",
+            "content/resources/docs/worksheet.pdf",
+            "content/resources/images/diagram.svg",
+            "content/resources/images/photo.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "f5f287cb0a8cd1e359a4b5b314cfce183adf6e61b34001fa245e4e3b6b738914"
+      }
+    },
+    {
+      "id": "valid/visibility",
+      "file": "valid/visibility.elpx",
+      "category": "valid",
+      "seed": 9,
+      "description": "A hidden page, a teacher-only block, a minimized block and an invisible iDevice: properties a transformation must keep.",
+      "tags": [
+        "v4",
+        "properties"
+      ],
+      "sha256": "0b64d3a531fc1c9edfab7ac35596c08a94f78a4e2d61f755ba3a32458356cd63",
+      "size": 2873,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 4,
+        "idevices": 5,
+        "ideviceTypes": {
+          "text": 5
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "cf8885458e3e505360876b3daa6939d00fd43c5cce61756f8921bdfbfb336af9"
+      }
+    },
+    {
+      "id": "valid/v3-entity-escaped",
+      "file": "valid/v3-entity-escaped.elpx",
+      "category": "valid",
+      "seed": 10,
+      "description": "An eXeLearning 3.0-era package: bare <ode> on one line, htmlView and jsonProperties entity-escaped instead of CDATA.",
+      "tags": [
+        "v3",
+        "text"
+      ],
+      "sha256": "ec4c772723b0374692d9557ea9c0c9e48907b782ad87c22a9a119782ff06fb59",
+      "size": 1059,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v3",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "ba26c7aa567d046f01dbbc89fe68f5b3699af850bd04e4e566c5d32d1fd1a553"
+      }
+    },
+    {
+      "id": "valid/seeded-small",
+      "file": "valid/seeded-small.elpx",
+      "category": "valid",
+      "seed": 101,
+      "description": "Seeded random course: 8 pages, depth ≤ 2.",
+      "tags": [
+        "v4",
+        "seeded",
+        "resources"
+      ],
+      "sha256": "f8b72311d2fed9deef7783785905f5ff40d5d4afb68cc83bcf2c9fb457b518ec",
+      "size": 6898,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 8,
+        "blocks": 14,
+        "idevices": 28,
+        "ideviceTypes": {
+          "quick-questions": 1,
+          "text": 22,
+          "trueorfalse": 5
+        },
+        "resources": {
+          "present": [
+            "content/resources/img-1.png",
+            "content/resources/img-2.png",
+            "content/resources/img-3.png",
+            "content/resources/img-4.png",
+            "content/resources/img-5.png",
+            "content/resources/img-6.png"
+          ],
+          "referenced": [
+            "content/resources/img-1.png",
+            "content/resources/img-2.png",
+            "content/resources/img-3.png",
+            "content/resources/img-4.png",
+            "content/resources/img-5.png",
+            "content/resources/img-6.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "d63384006441f5854a7ec7bf9a8887f52706b088fd4fb64b39840ee39ecdf135"
+      }
+    },
+    {
+      "id": "valid/seeded-medium",
+      "file": "valid/seeded-medium.elpx",
+      "category": "valid",
+      "seed": 202,
+      "description": "Seeded random course: 40 pages, depth ≤ 4.",
+      "tags": [
+        "v4",
+        "seeded",
+        "resources"
+      ],
+      "sha256": "133540dd9490f9f1230a08b570e608604a3d1e2a6bcdb5d23eaa5f4fe83054ad",
+      "size": 26601,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 40,
+        "blocks": 70,
+        "idevices": 153,
+        "ideviceTypes": {
+          "quick-questions": 12,
+          "text": 115,
+          "trueorfalse": 26
+        },
+        "resources": {
+          "present": [
+            "content/resources/img-1.png",
+            "content/resources/img-10.png",
+            "content/resources/img-11.png",
+            "content/resources/img-12.png",
+            "content/resources/img-13.png",
+            "content/resources/img-14.png",
+            "content/resources/img-15.png",
+            "content/resources/img-16.png",
+            "content/resources/img-17.png",
+            "content/resources/img-18.png",
+            "content/resources/img-19.png",
+            "content/resources/img-2.png",
+            "content/resources/img-20.png",
+            "content/resources/img-21.png",
+            "content/resources/img-22.png",
+            "content/resources/img-23.png",
+            "content/resources/img-24.png",
+            "content/resources/img-25.png",
+            "content/resources/img-26.png",
+            "content/resources/img-27.png",
+            "content/resources/img-28.png",
+            "content/resources/img-29.png",
+            "content/resources/img-3.png",
+            "content/resources/img-30.png",
+            "content/resources/img-31.png",
+            "content/resources/img-32.png",
+            "content/resources/img-33.png",
+            "content/resources/img-34.png",
+            "content/resources/img-35.png",
+            "content/resources/img-36.png",
+            "content/resources/img-37.png",
+            "content/resources/img-38.png",
+            "content/resources/img-39.png",
+            "content/resources/img-4.png",
+            "content/resources/img-40.png",
+            "content/resources/img-41.png",
+            "content/resources/img-42.png",
+            "content/resources/img-43.png",
+            "content/resources/img-5.png",
+            "content/resources/img-6.png",
+            "content/resources/img-7.png",
+            "content/resources/img-8.png",
+            "content/resources/img-9.png"
+          ],
+          "referenced": [
+            "content/resources/img-1.png",
+            "content/resources/img-10.png",
+            "content/resources/img-11.png",
+            "content/resources/img-12.png",
+            "content/resources/img-13.png",
+            "content/resources/img-14.png",
+            "content/resources/img-15.png",
+            "content/resources/img-16.png",
+            "content/resources/img-17.png",
+            "content/resources/img-18.png",
+            "content/resources/img-19.png",
+            "content/resources/img-2.png",
+            "content/resources/img-20.png",
+            "content/resources/img-21.png",
+            "content/resources/img-22.png",
+            "content/resources/img-23.png",
+            "content/resources/img-24.png",
+            "content/resources/img-25.png",
+            "content/resources/img-26.png",
+            "content/resources/img-27.png",
+            "content/resources/img-28.png",
+            "content/resources/img-29.png",
+            "content/resources/img-3.png",
+            "content/resources/img-30.png",
+            "content/resources/img-31.png",
+            "content/resources/img-32.png",
+            "content/resources/img-33.png",
+            "content/resources/img-34.png",
+            "content/resources/img-35.png",
+            "content/resources/img-36.png",
+            "content/resources/img-37.png",
+            "content/resources/img-38.png",
+            "content/resources/img-39.png",
+            "content/resources/img-4.png",
+            "content/resources/img-40.png",
+            "content/resources/img-41.png",
+            "content/resources/img-42.png",
+            "content/resources/img-43.png",
+            "content/resources/img-5.png",
+            "content/resources/img-6.png",
+            "content/resources/img-7.png",
+            "content/resources/img-8.png",
+            "content/resources/img-9.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "23c052481c0851edd7c2f7b2708484ae1d7260f664ac437566751c8cff96561a"
+      }
+    },
+    {
+      "id": "valid/seeded-large",
+      "file": "valid/seeded-large.elpx",
+      "category": "valid",
+      "seed": 303,
+      "description": "Seeded random course: 200 pages, depth ≤ 6. For performance and scale.",
+      "tags": [
+        "v4",
+        "seeded",
+        "resources",
+        "large"
+      ],
+      "sha256": "dd96455d396f812a6c832d703b11b0ff049a9ba2c8443bfe97fa77442d6c5292",
+      "size": 117838,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 200,
+        "blocks": 393,
+        "idevices": 809,
+        "ideviceTypes": {
+          "quick-questions": 79,
+          "text": 583,
+          "trueorfalse": 147
+        },
+        "resources": {
+          "present": [
+            "content/resources/img-1.png",
+            "content/resources/img-10.png",
+            "content/resources/img-100.png",
+            "content/resources/img-101.png",
+            "content/resources/img-102.png",
+            "content/resources/img-103.png",
+            "content/resources/img-104.png",
+            "content/resources/img-105.png",
+            "content/resources/img-106.png",
+            "content/resources/img-107.png",
+            "content/resources/img-108.png",
+            "content/resources/img-109.png",
+            "content/resources/img-11.png",
+            "content/resources/img-110.png",
+            "content/resources/img-111.png",
+            "content/resources/img-112.png",
+            "content/resources/img-113.png",
+            "content/resources/img-114.png",
+            "content/resources/img-115.png",
+            "content/resources/img-116.png",
+            "content/resources/img-117.png",
+            "content/resources/img-118.png",
+            "content/resources/img-119.png",
+            "content/resources/img-12.png",
+            "content/resources/img-120.png",
+            "content/resources/img-121.png",
+            "content/resources/img-122.png",
+            "content/resources/img-123.png",
+            "content/resources/img-124.png",
+            "content/resources/img-125.png",
+            "content/resources/img-126.png",
+            "content/resources/img-127.png",
+            "content/resources/img-128.png",
+            "content/resources/img-129.png",
+            "content/resources/img-13.png",
+            "content/resources/img-130.png",
+            "content/resources/img-131.png",
+            "content/resources/img-132.png",
+            "content/resources/img-133.png",
+            "content/resources/img-134.png",
+            "content/resources/img-135.png",
+            "content/resources/img-136.png",
+            "content/resources/img-137.png",
+            "content/resources/img-138.png",
+            "content/resources/img-139.png",
+            "content/resources/img-14.png",
+            "content/resources/img-140.png",
+            "content/resources/img-141.png",
+            "content/resources/img-142.png",
+            "content/resources/img-143.png",
+            "content/resources/img-144.png",
+            "content/resources/img-145.png",
+            "content/resources/img-146.png",
+            "content/resources/img-147.png",
+            "content/resources/img-148.png",
+            "content/resources/img-149.png",
+            "content/resources/img-15.png",
+            "content/resources/img-150.png",
+            "content/resources/img-151.png",
+            "content/resources/img-152.png",
+            "content/resources/img-153.png",
+            "content/resources/img-154.png",
+            "content/resources/img-155.png",
+            "content/resources/img-156.png",
+            "content/resources/img-157.png",
+            "content/resources/img-158.png",
+            "content/resources/img-159.png",
+            "content/resources/img-16.png",
+            "content/resources/img-160.png",
+            "content/resources/img-161.png",
+            "content/resources/img-162.png",
+            "content/resources/img-163.png",
+            "content/resources/img-17.png",
+            "content/resources/img-18.png",
+            "content/resources/img-19.png",
+            "content/resources/img-2.png",
+            "content/resources/img-20.png",
+            "content/resources/img-21.png",
+            "content/resources/img-22.png",
+            "content/resources/img-23.png",
+            "content/resources/img-24.png",
+            "content/resources/img-25.png",
+            "content/resources/img-26.png",
+            "content/resources/img-27.png",
+            "content/resources/img-28.png",
+            "content/resources/img-29.png",
+            "content/resources/img-3.png",
+            "content/resources/img-30.png",
+            "content/resources/img-31.png",
+            "content/resources/img-32.png",
+            "content/resources/img-33.png",
+            "content/resources/img-34.png",
+            "content/resources/img-35.png",
+            "content/resources/img-36.png",
+            "content/resources/img-37.png",
+            "content/resources/img-38.png",
+            "content/resources/img-39.png",
+            "content/resources/img-4.png",
+            "content/resources/img-40.png",
+            "content/resources/img-41.png",
+            "content/resources/img-42.png",
+            "content/resources/img-43.png",
+            "content/resources/img-44.png",
+            "content/resources/img-45.png",
+            "content/resources/img-46.png",
+            "content/resources/img-47.png",
+            "content/resources/img-48.png",
+            "content/resources/img-49.png",
+            "content/resources/img-5.png",
+            "content/resources/img-50.png",
+            "content/resources/img-51.png",
+            "content/resources/img-52.png",
+            "content/resources/img-53.png",
+            "content/resources/img-54.png",
+            "content/resources/img-55.png",
+            "content/resources/img-56.png",
+            "content/resources/img-57.png",
+            "content/resources/img-58.png",
+            "content/resources/img-59.png",
+            "content/resources/img-6.png",
+            "content/resources/img-60.png",
+            "content/resources/img-61.png",
+            "content/resources/img-62.png",
+            "content/resources/img-63.png",
+            "content/resources/img-64.png",
+            "content/resources/img-65.png",
+            "content/resources/img-66.png",
+            "content/resources/img-67.png",
+            "content/resources/img-68.png",
+            "content/resources/img-69.png",
+            "content/resources/img-7.png",
+            "content/resources/img-70.png",
+            "content/resources/img-71.png",
+            "content/resources/img-72.png",
+            "content/resources/img-73.png",
+            "content/resources/img-74.png",
+            "content/resources/img-75.png",
+            "content/resources/img-76.png",
+            "content/resources/img-77.png",
+            "content/resources/img-78.png",
+            "content/resources/img-79.png",
+            "content/resources/img-8.png",
+            "content/resources/img-80.png",
+            "content/resources/img-81.png",
+            "content/resources/img-82.png",
+            "content/resources/img-83.png",
+            "content/resources/img-84.png",
+            "content/resources/img-85.png",
+            "content/resources/img-86.png",
+            "content/resources/img-87.png",
+            "content/resources/img-88.png",
+            "content/resources/img-89.png",
+            "content/resources/img-9.png",
+            "content/resources/img-90.png",
+            "content/resources/img-91.png",
+            "content/resources/img-92.png",
+            "content/resources/img-93.png",
+            "content/resources/img-94.png",
+            "content/resources/img-95.png",
+            "content/resources/img-96.png",
+            "content/resources/img-97.png",
+            "content/resources/img-98.png",
+            "content/resources/img-99.png"
+          ],
+          "referenced": [
+            "content/resources/img-1.png",
+            "content/resources/img-10.png",
+            "content/resources/img-100.png",
+            "content/resources/img-101.png",
+            "content/resources/img-102.png",
+            "content/resources/img-103.png",
+            "content/resources/img-104.png",
+            "content/resources/img-105.png",
+            "content/resources/img-106.png",
+            "content/resources/img-107.png",
+            "content/resources/img-108.png",
+            "content/resources/img-109.png",
+            "content/resources/img-11.png",
+            "content/resources/img-110.png",
+            "content/resources/img-111.png",
+            "content/resources/img-112.png",
+            "content/resources/img-113.png",
+            "content/resources/img-114.png",
+            "content/resources/img-115.png",
+            "content/resources/img-116.png",
+            "content/resources/img-117.png",
+            "content/resources/img-118.png",
+            "content/resources/img-119.png",
+            "content/resources/img-12.png",
+            "content/resources/img-120.png",
+            "content/resources/img-121.png",
+            "content/resources/img-122.png",
+            "content/resources/img-123.png",
+            "content/resources/img-124.png",
+            "content/resources/img-125.png",
+            "content/resources/img-126.png",
+            "content/resources/img-127.png",
+            "content/resources/img-128.png",
+            "content/resources/img-129.png",
+            "content/resources/img-13.png",
+            "content/resources/img-130.png",
+            "content/resources/img-131.png",
+            "content/resources/img-132.png",
+            "content/resources/img-133.png",
+            "content/resources/img-134.png",
+            "content/resources/img-135.png",
+            "content/resources/img-136.png",
+            "content/resources/img-137.png",
+            "content/resources/img-138.png",
+            "content/resources/img-139.png",
+            "content/resources/img-14.png",
+            "content/resources/img-140.png",
+            "content/resources/img-141.png",
+            "content/resources/img-142.png",
+            "content/resources/img-143.png",
+            "content/resources/img-144.png",
+            "content/resources/img-145.png",
+            "content/resources/img-146.png",
+            "content/resources/img-147.png",
+            "content/resources/img-148.png",
+            "content/resources/img-149.png",
+            "content/resources/img-15.png",
+            "content/resources/img-150.png",
+            "content/resources/img-151.png",
+            "content/resources/img-152.png",
+            "content/resources/img-153.png",
+            "content/resources/img-154.png",
+            "content/resources/img-155.png",
+            "content/resources/img-156.png",
+            "content/resources/img-157.png",
+            "content/resources/img-158.png",
+            "content/resources/img-159.png",
+            "content/resources/img-16.png",
+            "content/resources/img-160.png",
+            "content/resources/img-161.png",
+            "content/resources/img-162.png",
+            "content/resources/img-163.png",
+            "content/resources/img-17.png",
+            "content/resources/img-18.png",
+            "content/resources/img-19.png",
+            "content/resources/img-2.png",
+            "content/resources/img-20.png",
+            "content/resources/img-21.png",
+            "content/resources/img-22.png",
+            "content/resources/img-23.png",
+            "content/resources/img-24.png",
+            "content/resources/img-25.png",
+            "content/resources/img-26.png",
+            "content/resources/img-27.png",
+            "content/resources/img-28.png",
+            "content/resources/img-29.png",
+            "content/resources/img-3.png",
+            "content/resources/img-30.png",
+            "content/resources/img-31.png",
+            "content/resources/img-32.png",
+            "content/resources/img-33.png",
+            "content/resources/img-34.png",
+            "content/resources/img-35.png",
+            "content/resources/img-36.png",
+            "content/resources/img-37.png",
+            "content/resources/img-38.png",
+            "content/resources/img-39.png",
+            "content/resources/img-4.png",
+            "content/resources/img-40.png",
+            "content/resources/img-41.png",
+            "content/resources/img-42.png",
+            "content/resources/img-43.png",
+            "content/resources/img-44.png",
+            "content/resources/img-45.png",
+            "content/resources/img-46.png",
+            "content/resources/img-47.png",
+            "content/resources/img-48.png",
+            "content/resources/img-49.png",
+            "content/resources/img-5.png",
+            "content/resources/img-50.png",
+            "content/resources/img-51.png",
+            "content/resources/img-52.png",
+            "content/resources/img-53.png",
+            "content/resources/img-54.png",
+            "content/resources/img-55.png",
+            "content/resources/img-56.png",
+            "content/resources/img-57.png",
+            "content/resources/img-58.png",
+            "content/resources/img-59.png",
+            "content/resources/img-6.png",
+            "content/resources/img-60.png",
+            "content/resources/img-61.png",
+            "content/resources/img-62.png",
+            "content/resources/img-63.png",
+            "content/resources/img-64.png",
+            "content/resources/img-65.png",
+            "content/resources/img-66.png",
+            "content/resources/img-67.png",
+            "content/resources/img-68.png",
+            "content/resources/img-69.png",
+            "content/resources/img-7.png",
+            "content/resources/img-70.png",
+            "content/resources/img-71.png",
+            "content/resources/img-72.png",
+            "content/resources/img-73.png",
+            "content/resources/img-74.png",
+            "content/resources/img-75.png",
+            "content/resources/img-76.png",
+            "content/resources/img-77.png",
+            "content/resources/img-78.png",
+            "content/resources/img-79.png",
+            "content/resources/img-8.png",
+            "content/resources/img-80.png",
+            "content/resources/img-81.png",
+            "content/resources/img-82.png",
+            "content/resources/img-83.png",
+            "content/resources/img-84.png",
+            "content/resources/img-85.png",
+            "content/resources/img-86.png",
+            "content/resources/img-87.png",
+            "content/resources/img-88.png",
+            "content/resources/img-89.png",
+            "content/resources/img-9.png",
+            "content/resources/img-90.png",
+            "content/resources/img-91.png",
+            "content/resources/img-92.png",
+            "content/resources/img-93.png",
+            "content/resources/img-94.png",
+            "content/resources/img-95.png",
+            "content/resources/img-96.png",
+            "content/resources/img-97.png",
+            "content/resources/img-98.png",
+            "content/resources/img-99.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "fcac81e99def73f9dc3110d20b698d6f543b9863f45f0739040ca48592b61217"
+      }
+    },
+    {
+      "id": "edge/cdata-terminator",
+      "file": "edge/cdata-terminator.elpx",
+      "category": "edge",
+      "seed": 1001,
+      "description": "Content containing \"]]>\", which the writer must split across CDATA sections.",
+      "tags": [
+        "v4",
+        "xml",
+        "escaping"
+      ],
+      "sha256": "4db561ad415e4a3d2fa66bfd0c94939d328bb800e3d17adfdc7d3c75a82e5ccc",
+      "size": 2525,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "6fc32d8c29b57a9ae09b2f870c2a2e0a4b6212d344ee48ad61d2cc01564b32f4"
+      }
+    },
+    {
+      "id": "edge/malformed-json-properties",
+      "file": "edge/malformed-json-properties.elpx",
+      "category": "edge",
+      "seed": 1002,
+      "description": "A trueorfalse iDevice whose jsonProperties is not valid JSON; eXeLearning keeps it verbatim and the text iDevice beside it must still load.",
+      "tags": [
+        "v4",
+        "json",
+        "idevice:trueorfalse"
+      ],
+      "sha256": "205401bf2a5368a64fc6c45d0d393564b375a799a29159416fbf3f363451b668",
+      "size": 2708,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 2,
+        "ideviceTypes": {
+          "text": 1,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "MALFORMED_JSON_PROPERTIES"
+        ],
+        "fingerprint": "215e880a554e7cb2856c67a4beb97a9d1663f548784320d2fc4f398490cf14d0"
+      }
+    },
+    {
+      "id": "edge/missing-resource",
+      "file": "edge/missing-resource.elpx",
+      "category": "edge",
+      "seed": 1003,
+      "description": "References a resource that is not in the package.",
+      "tags": [
+        "v4",
+        "resources"
+      ],
+      "sha256": "6b85730c70ee3d3409c647da28f8d5b19eb5e207d52fbfdfbec8404860c3edb1",
+      "size": 2770,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/present.png"
+          ],
+          "referenced": [
+            "content/resources/ghost.png",
+            "content/resources/present.png"
+          ],
+          "missing": [
+            "content/resources/ghost.png"
+          ],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "MISSING_RESOURCE"
+        ],
+        "fingerprint": "4b5490a3971f353d766a8e13b858309005363604075041ae0de9589fc3632ec0"
+      }
+    },
+    {
+      "id": "edge/unused-resource",
+      "file": "edge/unused-resource.elpx",
+      "category": "edge",
+      "seed": 1004,
+      "description": "Contains a resource nothing references.",
+      "tags": [
+        "v4",
+        "resources"
+      ],
+      "sha256": "944b4039b77f447246a050ab1a4adcad8233c6e531700382c1903ea1d8a6b592",
+      "size": 2953,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/orphan.png",
+            "content/resources/used.png"
+          ],
+          "referenced": [
+            "content/resources/used.png"
+          ],
+          "missing": [],
+          "unused": [
+            "content/resources/orphan.png"
+          ]
+        },
+        "errors": [],
+        "warnings": [
+          "UNUSED_RESOURCE"
+        ],
+        "fingerprint": "8337d7bc4239c78cb6d1324b46594c101ee53e78ab5eb03af31cb7d1435538cb"
+      }
+    },
+    {
+      "id": "edge/duplicate-resources",
+      "file": "edge/duplicate-resources.elpx",
+      "category": "edge",
+      "seed": 1005,
+      "description": "Two resources with identical bytes under different names, both referenced.",
+      "tags": [
+        "v4",
+        "resources"
+      ],
+      "sha256": "2ed4fc46df7b45bad3cc93348d458fd15e317cba0d31bb05395230f8799a2045",
+      "size": 2986,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/a.png",
+            "content/resources/copy/a-copy.png"
+          ],
+          "referenced": [
+            "content/resources/a.png",
+            "content/resources/copy/a-copy.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "DUPLICATE_RESOURCE"
+        ],
+        "fingerprint": "88e2dc72edf9a1ebd6b4b00a367b74a3b804071fb1398260a2d65ee59de42942"
+      }
+    },
+    {
+      "id": "edge/case-collision",
+      "file": "edge/case-collision.elpx",
+      "category": "edge",
+      "seed": 1006,
+      "description": "Photo.png and photo.png, both referenced: distinct on Linux, the same file on macOS and Windows.",
+      "tags": [
+        "v4",
+        "resources",
+        "filenames"
+      ],
+      "sha256": "dd105db06ea46cff8119df5ea33d57ec561a82b238f64b9dbe40fcccf4a09f7c",
+      "size": 2980,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/Photo.png",
+            "content/resources/photo.png"
+          ],
+          "referenced": [
+            "content/resources/Photo.png",
+            "content/resources/photo.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "CASE_COLLISION"
+        ],
+        "fingerprint": "57de90c5a84ad505a35b4d68c35ca191f88121a01d482b08e11249212fbe5796"
+      }
+    },
+    {
+      "id": "edge/unicode-filenames",
+      "file": "edge/unicode-filenames.elpx",
+      "category": "edge",
+      "seed": 1007,
+      "description": "Resource names with spaces, accents and non-Latin script, referenced percent-encoded.",
+      "tags": [
+        "v4",
+        "resources",
+        "filenames",
+        "unicode"
+      ],
+      "sha256": "5405daf016527c5a7ed429818cfd86d2641e6f986c06f977df2509f8723dd535",
+      "size": 3290,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/mapa de España.png",
+            "content/resources/niño año.png",
+            "content/resources/κύτταρο.png"
+          ],
+          "referenced": [
+            "content/resources/mapa de España.png",
+            "content/resources/niño año.png",
+            "content/resources/κύτταρο.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "0786967cc349cb9802a6e042c2b60ae209c2adb55c8400b54dda35502b807b5e"
+      }
+    },
+    {
+      "id": "edge/orphan-parent",
+      "file": "edge/orphan-parent.elpx",
+      "category": "edge",
+      "seed": 1008,
+      "description": "A page whose odeParentPageId points at no page. eXeLearning drops it silently on import.",
+      "tags": [
+        "v4",
+        "navigation"
+      ],
+      "sha256": "977906f6a86429ede8823e25dba5f5a103f51804b8befce6f7668b637c73dcf9",
+      "size": 2614,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 2,
+        "idevices": 2,
+        "ideviceTypes": {
+          "text": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "ORPHAN_PAGE"
+        ],
+        "fingerprint": "21bd4b31df6a841a7a1c81b91dda0f768fc3b5e1c9aad7b9460dad27a9c4b3bc"
+      }
+    },
+    {
+      "id": "edge/empty-project",
+      "file": "edge/empty-project.elpx",
+      "category": "edge",
+      "seed": 1009,
+      "description": "An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.5 cannot save it again.",
+      "tags": [
+        "v4",
+        "navigation"
+      ],
+      "sha256": "78f30b5a93f3cbffdff621caa550f174201d91bd28f4177f3e8fd17a133b5776",
+      "size": 2029,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "NO_PAGES"
+        ],
+        "fingerprint": "5b0b346935fd4631f971f795ca60d23d38def203ca15fb828ffa283539869347"
+      }
+    },
+    {
+      "id": "edge/unknown-idevice-type",
+      "file": "edge/unknown-idevice-type.elpx",
+      "category": "edge",
+      "seed": 1010,
+      "description": "An iDevice type no eXeLearning version ships; tools must carry it through unchanged.",
+      "tags": [
+        "v4",
+        "idevice:unknown"
+      ],
+      "sha256": "71ccc29177c10186e21cb5ed91f3578c3e0cafcaa3151783f0adef6cee74f012",
+      "size": 2485,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "future-widget": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "4d381f8174369c3e927613e1577c1ff42c21583277dd984dfb1185ab818b5c08"
+      }
+    },
+    {
+      "id": "edge/wrapped-in-folder",
+      "file": "edge/wrapped-in-folder.elpx",
+      "category": "edge",
+      "seed": 1011,
+      "description": "Every entry under one top-level folder, as GitHub \"Download ZIP\" produces. The importer strips the prefix.",
+      "tags": [
+        "v4",
+        "zip"
+      ],
+      "sha256": "ed3ae8375843caa9a8b12a0926dfd6117ed5a30f7437011d163470a7da56f9e0",
+      "size": 2848,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/pic.png"
+          ],
+          "referenced": [
+            "content/resources/pic.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "5d6f06836af732ae547331234f106f2e1a872cc0783b33f368a3d41bc333ade1"
+      }
+    },
+    {
+      "id": "edge/nested-package",
+      "file": "edge/nested-package.zip",
+      "category": "edge",
+      "seed": 1012,
+      "description": "A ZIP whose only content is an .elpx. The importer opens the inner package.",
+      "tags": [
+        "v4",
+        "zip"
+      ],
+      "sha256": "9f821c1b4c7307304e835ec2607adbe547894abf983b4cd7c1cbc8aab3bba31b",
+      "size": 2709,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "ef01de03b08c3e7c5d768b95840fd9bdd68ed2c4805f93d98e7a8bd92c36ae59"
+      }
+    },
+    {
+      "id": "invalid/not-a-zip",
+      "file": "invalid/not-a-zip.elpx",
+      "category": "invalid",
+      "seed": 2001,
+      "description": "Random bytes with an .elpx extension.",
+      "tags": [
+        "zip"
+      ],
+      "sha256": "bc2167ebcf9fcef0e3636bb9cdd70c785925683a209fcf909a74d3d7c496f292",
+      "size": 512,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_INVALID"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/truncated-zip",
+      "file": "invalid/truncated-zip.elpx",
+      "category": "invalid",
+      "seed": 2002,
+      "description": "A valid package cut in half: no central directory.",
+      "tags": [
+        "zip"
+      ],
+      "sha256": "a3610a97ad6c72117d3ffe6492b335dbb79073037df8c9b27329c31d524ce454",
+      "size": 1237,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_INVALID"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/missing-content-xml",
+      "file": "invalid/missing-content-xml.elpx",
+      "category": "invalid",
+      "seed": 2003,
+      "description": "A ZIP with a web export but no content.xml.",
+      "tags": [
+        "zip",
+        "structure"
+      ],
+      "sha256": "dfe43846dc7460f570d8cc31b2ac11acbd78f1804f27bd0abc82f4a9790165c2",
+      "size": 281,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "CONTENT_XML_MISSING"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/malformed-xml",
+      "file": "invalid/malformed-xml.elpx",
+      "category": "invalid",
+      "seed": 2004,
+      "description": "content.xml that is not well-formed (an unclosed element).",
+      "tags": [
+        "xml"
+      ],
+      "sha256": "d8931d49015d0b30cbfc4636c030074a24e66c7d7093b49f1f5291250750de5d",
+      "size": 2479,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": "v4",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "XML_MALFORMED"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/missing-nav-structures",
+      "file": "invalid/missing-nav-structures.elpx",
+      "category": "invalid",
+      "seed": 2005,
+      "description": "No <odeNavStructures> element, required by the DTD. eXeLearning imports it as 0 pages with a warning.",
+      "tags": [
+        "xml",
+        "structure"
+      ],
+      "sha256": "cb238d507ba28cd93ec9557fbfabd61564a6bbeb6a2b218c70ce5dff04ffeba9",
+      "size": 2012,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "MISSING_NAV_STRUCTURES"
+        ],
+        "warnings": [],
+        "fingerprint": "e0464c37d4d84eb565190e41153604c58141a866639aff6afd63404a117652a1"
+      }
+    },
+    {
+      "id": "invalid/missing-page-id",
+      "file": "invalid/missing-page-id.elpx",
+      "category": "invalid",
+      "seed": 2006,
+      "description": "A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.5 fails to import it (stack overflow).",
+      "tags": [
+        "xml",
+        "structure"
+      ],
+      "sha256": "6ba5b263c8012ab2e722b56a088f8f7c406ffc36756bb1228fa26f809eb2de26",
+      "size": 2466,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "MISSING_BLOCK_PAGE_ID",
+          "MISSING_COMP_PAGE_ID",
+          "MISSING_PAGE_ID"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/duplicate-ids",
+      "file": "invalid/duplicate-ids.elpx",
+      "category": "invalid",
+      "seed": 2007,
+      "description": "Two pages and two iDevices sharing ids; navigation and links become ambiguous.",
+      "tags": [
+        "xml",
+        "structure",
+        "ids"
+      ],
+      "sha256": "368b6fbea86f32672c3287ee78d59853229f4b39fed3cee4fa4a2924077ebb8d",
+      "size": 2563,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 2,
+        "idevices": 2,
+        "ideviceTypes": {
+          "text": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "DUPLICATE_ID"
+        ],
+        "warnings": [],
+        "fingerprint": "b5faa8841a12dfe39c0cb7bee322e0ea3d40b51d9b43ceeb78c5f1dbf76c31e7"
+      }
+    },
+    {
+      "id": "invalid/zip-slip",
+      "file": "invalid/zip-slip.elpx",
+      "category": "invalid",
+      "seed": 2008,
+      "description": "An entry whose path climbs out of the extraction folder (\"../\"). eXeLearning ignores it; a tool must never write it to disk.",
+      "tags": [
+        "zip",
+        "security"
+      ],
+      "sha256": "da255b1552bb0ab539a4dfaa742c0ea1a4a5c39a3d99bf39a0bf634fc50303ff",
+      "size": 1080,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "UNSAFE_PATH"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/multiple-nested-packages",
+      "file": "invalid/multiple-nested-packages.zip",
+      "category": "invalid",
+      "seed": 2009,
+      "description": "A ZIP holding two .elpx and no content.xml; the importer refuses to guess.",
+      "tags": [
+        "zip"
+      ],
+      "sha256": "2d62154269e8bd10e757bd79e748065f97f8a6dc72a573f9c8ff25adcd1c155c",
+      "size": 5118,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "NESTED_PACKAGE_AMBIGUOUS"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    }
+  ]
+}

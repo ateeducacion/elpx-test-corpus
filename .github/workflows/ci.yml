@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly against eXeLearning main: shows when upstream changes or fixes a known issue.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same branch or pull request cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # bun lint, bun fmt and bun check are the canary tool chain.
+          bun-version: canary
+      - run: sudo apt-get install -y --no-install-recommends libxml2-utils # xmllint, for the DTD test
+      - run: bun ci
+      # Dependabot's bun ecosystem rejects lockfileVersion 2 (dependabot-core#16026).
+      - run: |
+          grep -q '"lockfileVersion": 1' bun.lock
+      - run: bun audit --audit-level=high
+      - run: bun run lint
+      - run: bun run typecheck
+      # Byte-for-byte: proves corpus/ is up to date and reproducible on another machine and time zone.
+      - run: bun run check:corpus
+      - run: bun test
+
+  upstream:
+    name: eXeLearning round trip
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The revision the expectations were verified against; the weekly run uses main.
+      EXELEARNING_REF: ${{ github.event_name == 'schedule' && 'main' || '406a2158623da1862e9f50fdfd5e358b818c9aa8' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: exelearning/exelearning
+          ref: ${{ env.EXELEARNING_REF }}
+          path: exelearning
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+      - run: bun ci
+      - run: bun install --ignore-scripts
+        working-directory: exelearning
+      - run: bun run test:upstream
+        env:
+          EXELEARNING_DIR: ${{ github.workspace }}/exelearning

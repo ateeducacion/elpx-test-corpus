@@ -1,1 +1,87 @@
 # elpx-test-corpus
+
+[![CI](https://github.com/ateeducacion/elpx-test-corpus/actions/workflows/ci.yml/badge.svg)](https://github.com/ateeducacion/elpx-test-corpus/actions/workflows/ci.yml)
+
+A shared set of [eXeLearning](https://github.com/exelearning/exelearning) projects (`.elpx`) for testing
+the tools that read, write and transform them: valid files, invalid files and edge cases, each with its
+expected results. Every file is generated from a seed and is byte-for-byte reproducible.
+
+**[Browse the cases →](corpus/README.md)**
+
+## Why
+
+The `.elpx` tools each had their own fixtures. One corpus lets them all agree on what a package is,
+and check that they do not break each other's work. For example, optimizing a project's images and
+videos must never change its questions, answers, educational metadata or navigation.
+
+| Tool                                                                           | Uses the corpus to                                   |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| [elpx-sample-generator](https://github.com/ateeducacion/elpx-sample-generator) | compare its output with known-good packages          |
+| [h5p2elpx](https://github.com/ateeducacion/h5p2elpx)                           | check that converted projects open and validate      |
+| [elpx-optimizer](https://github.com/ateeducacion/elpx-optimizer)               | prove that optimizing keeps the semantic fingerprint |
+| [elpx-validator](https://github.com/ateeducacion/elpx-validator)               | report exactly the expected errors and warnings      |
+| [elpx-diff](https://github.com/ateeducacion/elpx-diff)                         | find no differences where the fingerprint is equal   |
+| [eXeLearning](https://github.com/exelearning/exelearning) and its integrations | import, re-save and export real-world shapes         |
+
+## What is in it
+
+- **`valid/`** — what eXeLearning 4 writes: page trees, full metadata, quizzes and games in each storage
+  pattern (JSON, plain and XOR-obfuscated DataGame, interactive video), mixed media, visibility settings,
+  a 3.0-era package and seeded random courses up to 200 pages.
+- **`edge/`** — opens, but stresses readers and writers: `]]>` in content, malformed `jsonProperties`,
+  missing, unused, duplicated and case-colliding resources, Unicode file names, orphan pages, empty
+  projects, unknown iDevice types, wrapped and nested ZIPs.
+- **`invalid/`** — must be reported: not a ZIP, truncated, no `content.xml`, malformed XML, missing
+  required elements, duplicate ids, a zip-slip path, ambiguous nested packages.
+
+Expected results for every file are in [`corpus/index.json`](corpus/index.json):
+whether eXeLearning opens it, counts, resources (present, referenced, missing, unused), diagnostic codes,
+and a **semantic fingerprint** of its content. [Format and codes →](docs/expected-results.md)
+
+The `valid` cases are checked against eXeLearning itself: imported and re-saved by its CLI, they keep the
+same fingerprint.
+
+## Use it
+
+Any language: download the corpus from a [release](https://github.com/ateeducacion/elpx-test-corpus/releases)
+or add the repository as a git submodule, then read `corpus/index.json`.
+
+With Bun:
+
+```bash
+bun add -d github:ateeducacion/elpx-test-corpus
+```
+
+```ts
+import { fingerprint, summarize } from 'elpx-test-corpus';
+import index from 'elpx-test-corpus/index.json';
+
+for (const c of index.cases.filter((c) => c.expected.fingerprint)) {
+  const input = await Bun.file(Bun.fileURLToPath(import.meta.resolve(`elpx-test-corpus/corpus/${c.file}`))).bytes();
+  expect(fingerprint(summarize(await myTool(input)))).toBe(c.expected.fingerprint);
+}
+```
+
+From the command line:
+
+```bash
+bunx elpx-corpus compare original.elpx optimized.elpx   # exit 1 and a list of changes if content differs
+bunx elpx-corpus summary course.elpx                    # semantic summary and fingerprint
+```
+
+## Develop
+
+```bash
+bun install
+bun run generate      # rebuild corpus/ from src/cases.ts
+bun run check         # lint, types, corpus up to date, tests
+EXELEARNING_DIR=../exelearning bun run test:upstream   # round trip through a real eXeLearning checkout
+```
+
+To add a case, append it to `src/cases.ts` with a new seed and run `bun run generate`.
+See [AGENTS.md](AGENTS.md) for the rules.
+
+## License
+
+AGPL-3.0-or-later. `content.dtd` is eXeLearning's, under the same license. Made by the Área de Tecnología
+Educativa of the Government of the Canary Islands.

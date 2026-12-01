@@ -1,0 +1,117 @@
+# Expected results
+
+`corpus/index.json` is the contract between the corpus and the tools that use it. It is generated, never
+edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts from `src/cases.ts`.
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "generator": "elpx-test-corpus",
+  "cases": [
+    {
+      "id": "edge/missing-resource", // <category>/<name>; stable, safe to hard-code in tests
+      "file": "edge/missing-resource.elpx", // path under corpus/
+      "category": "edge", // valid | edge | invalid
+      "seed": 1003, // the seed it was built from
+      "description": "References a resource that is not in the package.",
+      "tags": ["v4", "resources"], // filter cases by feature
+      "sha256": "…", // of the file, to detect corruption or stale copies
+      "size": 2654,
+      "expected": {
+        "opens": true, // eXeLearning 4 imports it
+        "valid": true, // no errors
+        "variant": "v4", // v4 | v3 | legacy | null (not a readable package)
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": { "text": 1 },
+        "resources": {
+          "present": ["content/resources/present.png"],
+          "referenced": ["content/resources/ghost.png", "content/resources/present.png"],
+          "missing": ["content/resources/ghost.png"],
+          "unused": [],
+        },
+        "errors": [],
+        "warnings": ["MISSING_RESOURCE"],
+        "fingerprint": "73914285…", // sha256 of the semantic summary, or null
+      },
+    },
+  ],
+}
+```
+
+## Categories
+
+| Category  | Meaning                                                                                | Guaranteed by the tests                                                             |
+| --------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `valid`   | What eXeLearning 4 writes. A tool must accept it without diagnostics.                  | `opens`, no errors, no warnings; eXeLearning re-saves it with the same fingerprint. |
+| `edge`    | Opens, but stresses readers and writers. A tool must accept it; warnings are expected. | `opens`, no errors.                                                                 |
+| `invalid` | A validator must report at least one error. Some still open in eXeLearning.            | At least one error, and the stated defect is really there.                          |
+
+## Fields
+
+- **`opens`** — whether eXeLearning 4's importer accepts the file. Verified against eXeLearning
+  `v4.0.5-16-g406a2158` by `test/upstream.test.ts`. A package can open and still be invalid
+  (`invalid/duplicate-ids`, `invalid/zip-slip`).
+- **`variant`** — `v4`: `content.xml` with namespace and CDATA. `v3`: the 3.0-era bare `<ode>`,
+  entity-escaped. `legacy`: eXe 2.x `contentv3.xml`. `null`: not a ZIP, no `content.xml`, or not safely
+  readable.
+- **`resources`** — paths inside the package. `referenced` lists every `{{context_path}}/content/resources/…`
+  reference in `htmlView` and `jsonProperties`, percent-decoded. References that live only inside
+  XOR-obfuscated DataGame payloads are not listed: the sibling link anchors carry them, as in eXeLearning.
+- **`errors` / `warnings`** — diagnostic codes, below. A tool may use its own codes; map them to these in
+  its tests. `MISSING_RESOURCE` and `UNUSED_RESOURCE` are derived from `resources`.
+- **`fingerprint`** — see [Semantic fingerprint](#semantic-fingerprint). `null` when the package does
+  not open or cannot be read safely.
+
+## Diagnostic codes
+
+Codes in **bold** are the ones eXeLearning's own `ode-xml-validator.ts` uses; keep the same names.
+
+| Code                                                                           | Severity | Meaning                                                             |
+| ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------- |
+| `ZIP_INVALID`                                                                  | error    | Not a ZIP, or a damaged one.                                        |
+| `UNSAFE_PATH`                                                                  | error    | An entry path is absolute or climbs out with `..`.                  |
+| `NESTED_PACKAGE_AMBIGUOUS`                                                     | error    | A ZIP with several `.elp`/`.elpx` and no `content.xml`.             |
+| `CONTENT_XML_MISSING`                                                          | error    | No `content.xml`, `contentv3.xml` or single nested package.         |
+| `XML_MALFORMED`                                                                | error    | `content.xml` is not well-formed.                                   |
+| **`MISSING_NAV_STRUCTURES`**                                                   | error    | No `<odeNavStructures>`.                                            |
+| **`MISSING_PAGE_ID`**, **`MISSING_BLOCK_PAGE_ID`**, **`MISSING_COMP_PAGE_ID`** | error    | Required ids missing.                                               |
+| `DUPLICATE_ID`                                                                 | error    | Two pages, blocks or iDevices share an id.                          |
+| `MISSING_RESOURCE`                                                             | warning  | A reference points at a file that is not in the package.            |
+| `UNUSED_RESOURCE`                                                              | warning  | A file under `content/resources/` nothing references.               |
+| `DUPLICATE_RESOURCE`                                                           | warning  | Two resources with identical bytes.                                 |
+| `CASE_COLLISION`                                                               | warning  | Two paths that differ only in case.                                 |
+| `MALFORMED_JSON_PROPERTIES`                                                    | warning  | `jsonProperties` is not valid JSON (eXeLearning keeps it verbatim). |
+| `ORPHAN_PAGE`                                                                  | warning  | `odeParentPageId` points at no page.                                |
+| `NO_PAGES`                                                                     | warning  | The project has no pages.                                           |
+
+## Semantic fingerprint
+
+`summarize()` in `src/summary.ts` reduces a package to what learners and teachers see:
+
+- `metadata`: every `odeProperties` key, except `pp_modified` and `pp_screenshot`, which change on every save;
+- each page: id, parent, position among its siblings, title, properties (visibility, highlight…);
+- each block: id, name, properties (teacher-only, minimized…), in order;
+- each iDevice: id, type, properties, and `htmlView` and `jsonProperties` as text, in order. Questions,
+  answers, feedback and game data live there, including XOR-obfuscated DataGame payloads.
+
+It ignores ZIP order, compression, timestamps, XML formatting, CDATA versus entity escaping, and the stored
+order numbers. `fingerprint()` is the SHA-256 of its canonical JSON.
+
+The expected fingerprint is computed from the case's model, not from the written file, and the tests check
+that parsing the file gives the same one. The writer and the reader check each other.
+
+### The interoperability rule
+
+A tool that transforms a package (optimizing media, converting, re-saving) must keep the fingerprint,
+unless changing content is its job. When it legitimately rewrites references (renaming or converting a
+file), compare with `elpx-corpus compare` and allow only those changes.
+
+```ts
+// elpx-optimizer, in its own test suite
+for (const c of index.cases.filter((c) => c.expected.fingerprint)) {
+  const out = await optimize(read(c.file));
+  expect(fingerprint(summarize(out))).toBe(c.expected.fingerprint);
+}
+```

@@ -1,0 +1,33 @@
+name: Release
+
+# Attaches the corpus as a ZIP to every published GitHub release, for tools that do not use Bun.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # upload the release asset
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+      - run: bun ci
+      - run: bun run check:corpus
+      - name: Upload corpus
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          zip -qrX "elpx-test-corpus-$TAG.zip" corpus docs/expected-results.md LICENSE
+          gh release upload "$TAG" "elpx-test-corpus-$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber

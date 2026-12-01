@@ -1,0 +1,25 @@
+[test]
+coverageReporter = ["text", "lcov"]
+coverageSkipTestFiles = true
+# cli.ts is exercised in a subprocess (test/cli.test.ts), which coverage cannot see.
+coveragePathIgnorePatterns = ["test/**", "src/cli.ts", "node_modules/**"]
+
+# Lint (bun lint): Bun's defaults (ESLint and typescript-eslint recommended) plus these.
+[lint]
+ignorePatterns = ["corpus/", "coverage/"]
+
+[lint.rules]
+"eqeqeq" = ["error", "smart"]
+"prefer-const" = "error"
+
+# Format (bun fmt): Prettier's output.
+[fmt]
+printWidth = 120
+singleQuote = true
+trailingComma = "all"
+sortImports = true
+ignorePatterns = ["corpus/", "coverage/", "LICENSE", "content.dtd"]
+
+[[fmt.overrides]]
+files = ["**/*.yml", "**/*.yaml"]
+options = { singleQuote = false }

@@ -1,0 +1,797 @@
+// Every case in the corpus. Each one is built from its own seed, so adding, removing or reordering
+// cases never changes the bytes of another.
+import { readFileSync } from 'node:fs';
+
+import { unzipSync } from 'fflate';
+
+import {
+  type Block,
+  contentXml,
+  type Idevice,
+  int,
+  newId,
+  newOdeId,
+  type Page,
+  pick,
+  type Project,
+  type Props,
+  type Rng,
+  zip,
+} from './elpx.ts';
+import { pdf, png, svg, wav } from './media.ts';
+
+export type Category = 'valid' | 'edge' | 'invalid';
+
+export interface Case {
+  /** `<category>/<name>`; also the path of the file under corpus/, without extension. */
+  id: string;
+  seed: number;
+  description: string;
+  tags: string[];
+  /** Defaults to `.elpx`. */
+  ext?: string;
+  /** Would eXeLearning 4's importer open it? */
+  opens: boolean;
+  /** Diagnostic codes a validator should report (docs/expected-results.md). Resource codes are added automatically. */
+  errors?: string[];
+  warnings?: string[];
+  build(r: Rng): { bytes: Uint8Array; project?: Project };
+}
+
+export const category = (c: Case): Category => c.id.split('/')[0] as Category;
+
+// ---------- model helpers ----------
+
+const R = '{{context_path}}/content/resources/';
+const DTD = readFileSync(new URL('../content.dtd', import.meta.url), 'utf8');
+
+const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['format'] = 'v4'): Project => ({
+  format,
+  odeId: newOdeId(r),
+  theme: 'base',
+  // The defaults eXeLearning 4 writes on save, so a round trip through eXeLearning keeps the summary.
+  meta: {
+    pp_title: 'Untitled',
+    pp_lang: 'en',
+    pp_theme: 'base',
+    pp_globalFont: 'default',
+    pp_addExeLink: 'true',
+    pp_addPagination: 'false',
+    pp_addSearchBox: 'false',
+    pp_addAccessibilityToolbar: 'false',
+    pp_addMathJax: 'false',
+    exportSource: 'true',
+    ...meta,
+  },
+  pages,
+});
+
+const page = (
+  r: Rng,
+  title: string,
+  blocks: Block[],
+  o: { parent?: string; props?: Props; id?: string } = {},
+): Page => ({
+  id: o.id ?? newId(r, 'page'),
+  parent: o.parent ?? '',
+  title,
+  props: {
+    titlePage: title,
+    visibility: 'true',
+    highlight: 'false',
+    hidePageTitle: 'false',
+    editableInPage: 'false',
+    titleNode: '',
+    ...o.props,
+  },
+  blocks,
+});
+
+const block = (r: Rng, name: string, idevices: Idevice[], props: Props = {}): Block => ({
+  id: newId(r, 'block'),
+  name,
+  props: { visibility: 'true', teacherOnly: 'false', allowToggle: 'true', minimized: 'false', cssClass: '', ...props },
+  idevices,
+});
+
+const idevice = (id: string, type: string, html: string, json: string, props: Props = {}): Idevice => ({
+  id,
+  type,
+  html,
+  json,
+  props: { visibility: 'true', teacherOnly: 'false', cssClass: '', ...props },
+});
+
+/** Pattern 1: the HTML in htmlView, mirrored as a JSON string in jsonProperties. */
+const text = (r: Rng, html: string, props?: Props): Idevice => {
+  const id = newId(r, 'idevice');
+  return idevice(id, 'text', html, JSON.stringify({ ideviceId: id, textTextarea: html }), props);
+};
+
+/** Pattern 1 game: questions in jsonProperties, a scaffold in htmlView. */
+const trueOrFalse = (r: Rng, questions: [string, 0 | 1, string][]): Idevice => {
+  const id = newId(r, 'idevice');
+  const questionsGame = questions.map(([question, solution, feedback]) => ({
+    question,
+    feedback,
+    suggestion: '',
+    solution,
+  }));
+  return idevice(
+    id,
+    'trueorfalse',
+    `<div class="trueorfalse-Container" data-game="trueorfalse" id="${id}-container">\n  <div class="trueorfalse-Game" id="${id}-game"></div>\n</div>`,
+    JSON.stringify({
+      id,
+      typeGame: 'TrueOrFalse',
+      questionsRandom: false,
+      percentageQuestions: 100,
+      isTest: false,
+      questionsGame,
+      isScorm: 0,
+      ideviceId: id,
+    }),
+  );
+};
+
+/** Pattern 2, plain JSON: the game in a hidden DataGame div, images also in sibling link anchors. */
+const flipcards = (r: Rng, cards: [string, string, string?][]): Idevice => {
+  const id = newId(r, 'idevice');
+  const data = {
+    typeGame: 'FlipCards',
+    id,
+    cardsGame: cards.map(([front, back, image]) => ({
+      id: '',
+      type: 2,
+      url: image ? R + image : '',
+      eText: front,
+      eTextBk: back,
+      urlBk: '',
+    })),
+  };
+  const json = JSON.stringify(data).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+  const links = cards
+    .map(([, , image], i) => (image ? `<a href="${R}${image}" class="js-hidden flipcards-LinkImages">${i}</a>` : ''))
+    .join('');
+  return idevice(
+    id,
+    'flipcards',
+    `<div class="flipcards-IDevice"><div class="flipcards-DataGame js-hidden">${json}</div>${links}</div>`,
+    '',
+  );
+};
+
+/** eXeLearning's `helpers.encrypt`: XOR 146 per UTF-16 code unit, then legacy `escape()`. */
+export const xor146 = (s: string): string => Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) ^ 146)).join('');
+const encrypt = (s: string): string => escape(xor146(s));
+
+/** Pattern 2, XOR-obfuscated (quick questions): answers invisible to a plain-text scan. */
+const quext = (r: Rng, questions: [string, string[], number][]): Idevice => {
+  const id = newId(r, 'idevice');
+  const data = {
+    typeGame: 'QuExt',
+    id,
+    questionsGame: questions.map(([quextion, options, solution]) => ({
+      type: 0,
+      quextion,
+      options,
+      solution,
+      url: '',
+      audio: '',
+    })),
+  };
+  return idevice(
+    id,
+    'quick-questions',
+    `<div class="quext-IDevice"><div class="quext-version js-hidden">2</div><div class="quext-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div></div>`,
+    '',
+  );
+};
+
+/** Pattern 3: interactive video, its slides as JSON inside the HTML, one image slide pointing at a resource. */
+const interactiveVideo = (r: Rng, image: string): Idevice => {
+  const id = newId(r, 'idevice');
+  const contents = {
+    slides: [
+      { type: 'image', url: 0, startTime: 12 },
+      { type: 'text', text: '<p>Pause and think.</p>', startTime: 30 },
+    ],
+    ideviceID: id,
+  };
+  return idevice(
+    id,
+    'interactive-video',
+    [
+      '<div class="exe-interactive-video">',
+      '<p id="exe-interactive-video-file" class="js-hidden"><a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ">youtube</a></p>',
+      `<div id="exe-interactive-video-contents" style="display: none">${JSON.stringify(contents)}</div>`,
+      '</div>',
+      `<p class="exe-interactive-video-img sr-av"><img src="${R}${image}" id="exe-interactive-video-img-0" alt="" /></p>`,
+    ].join('\n'),
+    '',
+  );
+};
+
+/** A complete v4 package: content.xml, content.dtd, a stub index.html and the given files. */
+const pkg = (p: Project, files: Record<string, string | Uint8Array> = {}, xml = contentXml(p)) => ({
+  bytes: zip({
+    'content.xml': xml,
+    'content.dtd': DTD,
+    'index.html': `<!doctype html><title>${p.meta.pp_title}</title>\n`,
+    ...files,
+  }),
+  project: p,
+});
+
+// ---------- seeded projects ----------
+
+const WORDS = [
+  'water',
+  'cycle',
+  'energy',
+  'plant',
+  'cell',
+  'island',
+  'volcano',
+  'fraction',
+  'poem',
+  'map',
+  'river',
+  'atom',
+  'history',
+  'canary',
+  'ocean',
+  'rhythm',
+];
+const sentence = (r: Rng): string => {
+  const s = Array.from({ length: int(r, 4, 10) }, () => pick(r, WORDS)).join(' ');
+  return `${s[0]?.toUpperCase()}${s.slice(1)}.`;
+};
+
+/** A random but reproducible course: page tree, mixed iDevice types, some images. */
+function seeded(r: Rng, pageCount: number, maxDepth: number): { bytes: Uint8Array; project: Project } {
+  const pages: Page[] = [];
+  const files: Record<string, Uint8Array> = {};
+  const depth = new Map<string, number>();
+  for (let i = 0; i < pageCount; i++) {
+    const candidates = pages.filter((p) => (depth.get(p.id) ?? 0) < maxDepth - 1);
+    const parent = i === 0 || r() < 0.3 || candidates.length === 0 ? '' : pick(r, candidates).id;
+    const blocks = Array.from({ length: int(r, 1, 3) }, (_, b) =>
+      block(
+        r,
+        `Section ${b + 1}`,
+        Array.from({ length: int(r, 1, 3) }, () => {
+          const kind = int(r, 0, 9);
+          if (kind < 5) return text(r, `<p>${sentence(r)}</p><p>${sentence(r)}</p>`);
+          if (kind < 7) return trueOrFalse(r, [[`<p>${sentence(r)}</p>`, int(r, 0, 1) as 0 | 1, '']]);
+          if (kind < 8)
+            return quext(r, [[sentence(r), [pick(r, WORDS), pick(r, WORDS), pick(r, WORDS)], int(r, 0, 2)]]);
+          const name = `img-${Object.keys(files).length + 1}.png`;
+          files[`content/resources/${name}`] = png([int(r, 0, 255), int(r, 0, 255), int(r, 0, 255)]);
+          return text(r, `<p><img src="${R}${name}" alt="${pick(r, WORDS)}" /></p>`);
+        }),
+      ),
+    );
+    const p = page(r, `${i + 1}. ${sentence(r).slice(0, 40)}`, blocks, { parent });
+    depth.set(p.id, parent ? (depth.get(parent) ?? 0) + 1 : 0);
+    pages.push(p);
+  }
+  return pkg(
+    project(r, { pp_title: `Seeded course (${pageCount} pages)`, pp_author: 'elpx-test-corpus' }, pages),
+    files,
+  );
+}
+
+// ---------- the corpus ----------
+
+const one = (r: Rng, title: string, idevices: Idevice[], meta: Props = {}): Project =>
+  project(r, { pp_title: title, ...meta }, [page(r, 'Home', [block(r, 'Content', idevices)])]);
+
+export const CASES: Case[] = [
+  // ----- valid: open cleanly, no diagnostics -----
+  {
+    id: 'valid/minimal',
+    seed: 1,
+    description: 'One page, one block, one text iDevice. The smallest package eXeLearning 4 writes.',
+    tags: ['v4', 'text'],
+    opens: true,
+    build: (r) => pkg(one(r, 'Minimal project', [text(r, '<p>Hello, eXeLearning.</p>')])),
+  },
+  {
+    id: 'valid/navigation-tree',
+    seed: 2,
+    description:
+      'Seven pages three levels deep (two units with lessons and an activity), as a flat list linked by odeParentPageId.',
+    tags: ['v4', 'navigation'],
+    opens: true,
+    build: (r) => {
+      const u1 = page(r, 'Unit 1', [block(r, 'Intro', [text(r, '<p>Unit 1</p>')])]);
+      const u2 = page(r, 'Unit 2', [block(r, 'Intro', [text(r, '<p>Unit 2</p>')])]);
+      const l11 = page(r, 'Lesson 1.1', [], { parent: u1.id });
+      const l12 = page(r, 'Lesson 1.2', [], { parent: u1.id });
+      const a = page(r, 'Activity 1.1.a', [block(r, 'Task', [text(r, '<p>Deepest page</p>')])], { parent: l11.id });
+      const l21 = page(r, 'Lesson 2.1', [], { parent: u2.id });
+      const cover = page(r, 'Cover', [block(r, 'Welcome', [text(r, '<p>Start here</p>')])]);
+      return pkg(project(r, { pp_title: 'Navigation tree' }, [cover, u1, l11, a, l12, u2, l21]));
+    },
+  },
+  {
+    id: 'valid/metadata-full',
+    seed: 3,
+    description:
+      'Every standard odeProperties key, the legacy unprefixed ones, and non-ASCII values (Spanish, Greek, Arabic, emoji).',
+    tags: ['v4', 'metadata', 'unicode'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Ciencias Naturales — 1.º ESO', [text(r, '<p>Ἀρχιμήδης · العربية · 🌋</p>')], {
+          pp_subtitle: 'Unidad 3: El ciclo del agua',
+          pp_author: 'Área de Tecnología Educativa',
+          pp_description: 'Recurso educativo abierto con actividades interactivas & evaluación.',
+          pp_lang: 'es',
+          pp_license: 'creative commons: attribution - share alike 4.0',
+          pp_licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          pp_keywords: 'agua, ciclo, ciencias',
+          pp_category: 'Natural sciences',
+          pp_theme: 'base',
+          pp_exelearning_version: '4.0.5',
+          pp_addExeLink: 'true',
+          pp_addPagination: 'true',
+          pp_addSearchBox: 'false',
+          pp_addAccessibilityToolbar: 'true',
+          pp_addMathJax: 'false',
+          pp_globalFont: 'default',
+          pp_extraHeadContent: '<meta name="robots" content="noindex">',
+          exportSource: 'true',
+          footer: '<p>© 2026 <a href="https://example.org">Example</a></p>',
+        }),
+      ),
+  },
+  {
+    id: 'valid/quiz-trueorfalse',
+    seed: 4,
+    description: 'A true/false game: questions, solutions and feedback live in jsonProperties (pattern 1).',
+    tags: ['v4', 'idevice:trueorfalse', 'assessment'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'True or false', [
+          trueOrFalse(r, [
+            ['<p>Water boils at 100 °C at sea level.</p>', 1, '<p>Correct: at 1 atm.</p>'],
+            ['<p>The Sun orbits the Earth.</p>', 0, '<p>It is the other way round.</p>'],
+            ['<p>Teide is the highest peak in Spain.</p>', 1, ''],
+            ['<p>2 &lt; 1</p>', 0, ''],
+          ]),
+        ]),
+      ),
+  },
+  {
+    id: 'valid/game-flipcards',
+    seed: 5,
+    description: 'Flip cards stored as plain JSON in a hidden DataGame div, with image link anchors (pattern 2).',
+    tags: ['v4', 'idevice:flipcards', 'datagame', 'resources'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Flip cards', [
+          flipcards(r, [
+            ['H<sub>2</sub>O', 'Water', 'water.png'],
+            ['NaCl', 'Salt'],
+            ['CO<sub>2</sub>', 'Carbon dioxide', 'co2.png'],
+          ]),
+        ]),
+        { 'content/resources/water.png': png([30, 120, 220]), 'content/resources/co2.png': png([90, 90, 90]) },
+      ),
+  },
+  {
+    id: 'valid/game-quext-encrypted',
+    seed: 6,
+    description:
+      'Quick questions whose questions and answers are XOR-obfuscated in the DataGame div; a plain-text scan cannot see them.',
+    tags: ['v4', 'idevice:quick-questions', 'datagame', 'encrypted', 'assessment'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Quick questions', [
+          quext(r, [
+            ['Which planet is known as the red planet?', ['Venus', 'Mars', 'Jupiter', 'Mercury'], 1],
+            ['¿Cuántos lados tiene un hexágono?', ['5', '6', '8', '10'], 1],
+          ]),
+        ]),
+      ),
+  },
+  {
+    id: 'valid/interactive-video',
+    seed: 7,
+    description:
+      'Interactive video: slides as JSON embedded in htmlView, an image slide that references a resource (pattern 3).',
+    tags: ['v4', 'idevice:interactive-video', 'resources'],
+    opens: true,
+    build: (r) =>
+      pkg(one(r, 'Interactive video', [interactiveVideo(r, 'slide-0.png')]), {
+        'content/resources/slide-0.png': png([250, 200, 0], 32, 18),
+      }),
+  },
+  {
+    id: 'valid/resources-mixed',
+    seed: 8,
+    description:
+      'PNG, SVG, PDF and WAV resources referenced from img, a, audio and from JSON-escaped HTML in jsonProperties, in subfolders.',
+    tags: ['v4', 'resources', 'media'],
+    opens: true,
+    build: (r) => {
+      const html = [
+        `<p><img src="${R}images/photo.png" alt="Photo" width="16" height="16" /></p>`,
+        `<p><img src="${R}images/diagram.svg" alt="Diagram" /></p>`,
+        `<p><a href="${R}docs/worksheet.pdf">Worksheet (PDF)</a></p>`,
+        `<p><audio controls="controls" src="${R}audio/tone.wav"></audio></p>`,
+      ].join('\n');
+      return pkg(one(r, 'Mixed resources', [text(r, html)]), {
+        'content/resources/images/photo.png': png([200, 60, 60]),
+        'content/resources/images/diagram.svg': svg('Diagram'),
+        'content/resources/docs/worksheet.pdf': pdf('Worksheet: the water cycle'),
+        'content/resources/audio/tone.wav': wav(0.25, 440),
+      });
+    },
+  },
+  {
+    id: 'valid/visibility',
+    seed: 9,
+    description:
+      'A hidden page, a teacher-only block, a minimized block and an invisible iDevice: properties a transformation must keep.',
+    tags: ['v4', 'properties'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        project(r, { pp_title: 'Visibility' }, [
+          page(r, 'Visible page', [
+            block(r, 'Teacher notes', [text(r, '<p>Answers: 1b, 2a.</p>')], { teacherOnly: 'true' }),
+            block(r, 'Collapsed', [text(r, '<p>Open me</p>')], { minimized: 'true' }),
+            block(r, 'Mixed', [text(r, '<p>Shown</p>'), text(r, '<p>Hidden</p>', { visibility: 'false' })]),
+          ]),
+          page(r, 'Hidden page', [block(r, 'Draft', [text(r, '<p>Work in progress</p>')])], {
+            props: { visibility: 'false' },
+          }),
+        ]),
+      ),
+  },
+  {
+    id: 'valid/v3-entity-escaped',
+    seed: 10,
+    description:
+      'An eXeLearning 3.0-era package: bare <ode> on one line, htmlView and jsonProperties entity-escaped instead of CDATA.',
+    tags: ['v3', 'text'],
+    opens: true,
+    build: (r) => {
+      const p = project(
+        r,
+        { pp_title: 'Legacy 3.0 project', pp_lang: 'es' },
+        [
+          page(r, 'Inicio', [
+            block(r, 'Texto', [text(r, '<p>Un «texto» con <strong>marcas</strong> y símbolos.</p>')]),
+          ]),
+        ],
+        'v3',
+      );
+      return {
+        bytes: zip({ 'content.xml': contentXml(p), 'index.html': '<!doctype html><title>Legacy</title>\n' }),
+        project: p,
+      };
+    },
+  },
+  {
+    id: 'valid/seeded-small',
+    seed: 101,
+    description: 'Seeded random course: 8 pages, depth ≤ 2.',
+    tags: ['v4', 'seeded', 'resources'],
+    opens: true,
+    build: (r) => seeded(r, 8, 2),
+  },
+  {
+    id: 'valid/seeded-medium',
+    seed: 202,
+    description: 'Seeded random course: 40 pages, depth ≤ 4.',
+    tags: ['v4', 'seeded', 'resources'],
+    opens: true,
+    build: (r) => seeded(r, 40, 4),
+  },
+  {
+    id: 'valid/seeded-large',
+    seed: 303,
+    description: 'Seeded random course: 200 pages, depth ≤ 6. For performance and scale.',
+    tags: ['v4', 'seeded', 'resources', 'large'],
+    opens: true,
+    build: (r) => seeded(r, 200, 6),
+  },
+
+  // ----- edge: open, but stress readers and writers -----
+  {
+    id: 'edge/cdata-terminator',
+    seed: 1001,
+    description: 'Content containing "]]>", which the writer must split across CDATA sections.',
+    tags: ['v4', 'xml', 'escaping'],
+    opens: true,
+    build: (r) => pkg(one(r, 'CDATA terminator', [text(r, '<pre><code>if (a[b[0]]>1) { /* ]]> */ }</code></pre>')])),
+  },
+  {
+    id: 'edge/malformed-json-properties',
+    seed: 1002,
+    description:
+      'A trueorfalse iDevice whose jsonProperties is not valid JSON; eXeLearning keeps it verbatim and the text iDevice beside it must still load.',
+    tags: ['v4', 'json', 'idevice:trueorfalse'],
+    opens: true,
+    warnings: ['MALFORMED_JSON_PROPERTIES'],
+    build: (r) => {
+      const broken = trueOrFalse(r, [['<p>Broken</p>', 1, '']]);
+      broken.json = broken.json.slice(0, -10);
+      return pkg(one(r, 'Malformed JSON', [broken, text(r, '<p>Still here</p>')]));
+    },
+  },
+  {
+    id: 'edge/missing-resource',
+    seed: 1003,
+    description: 'References a resource that is not in the package.',
+    tags: ['v4', 'resources'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Missing resource', [
+          text(r, `<p><img src="${R}ghost.png" alt="" /></p><p><img src="${R}present.png" alt="" /></p>`),
+        ]),
+        { 'content/resources/present.png': png([0, 160, 0]) },
+      ),
+  },
+  {
+    id: 'edge/unused-resource',
+    seed: 1004,
+    description: 'Contains a resource nothing references.',
+    tags: ['v4', 'resources'],
+    opens: true,
+    build: (r) =>
+      pkg(one(r, 'Unused resource', [text(r, `<p><img src="${R}used.png" alt="" /></p>`)]), {
+        'content/resources/used.png': png([0, 0, 200]),
+        'content/resources/orphan.png': png([200, 0, 200]),
+      }),
+  },
+  {
+    id: 'edge/duplicate-resources',
+    seed: 1005,
+    description: 'Two resources with identical bytes under different names, both referenced.',
+    tags: ['v4', 'resources'],
+    opens: true,
+    warnings: ['DUPLICATE_RESOURCE'],
+    build: (r) => {
+      const same = png([10, 20, 30]);
+      return pkg(
+        one(r, 'Duplicate resources', [
+          text(r, `<p><img src="${R}a.png" alt="" /><img src="${R}copy/a-copy.png" alt="" /></p>`),
+        ]),
+        { 'content/resources/a.png': same, 'content/resources/copy/a-copy.png': same },
+      );
+    },
+  },
+  {
+    id: 'edge/case-collision',
+    seed: 1006,
+    description: 'Photo.png and photo.png, both referenced: distinct on Linux, the same file on macOS and Windows.',
+    tags: ['v4', 'resources', 'filenames'],
+    opens: true,
+    warnings: ['CASE_COLLISION'],
+    build: (r) =>
+      pkg(
+        one(r, 'Case collision', [
+          text(r, `<p><img src="${R}Photo.png" alt="upper" /><img src="${R}photo.png" alt="lower" /></p>`),
+        ]),
+        { 'content/resources/Photo.png': png([255, 0, 0]), 'content/resources/photo.png': png([0, 0, 255]) },
+      ),
+  },
+  {
+    id: 'edge/unicode-filenames',
+    seed: 1007,
+    description: 'Resource names with spaces, accents and non-Latin script, referenced percent-encoded.',
+    tags: ['v4', 'resources', 'filenames', 'unicode'],
+    opens: true,
+    build: (r) => {
+      const names = ['mapa de España.png', 'niño año.png', 'κύτταρο.png'];
+      const html = names.map((n) => `<img src="${R}${encodeURIComponent(n)}" alt="" />`).join('');
+      return pkg(
+        one(r, 'Unicode file names', [text(r, `<p>${html}</p>`)]),
+        Object.fromEntries(names.map((n, i) => [`content/resources/${n}`, png([i * 80, 100, 100])])),
+      );
+    },
+  },
+  {
+    id: 'edge/orphan-parent',
+    seed: 1008,
+    description: 'A page whose odeParentPageId points at no page. eXeLearning drops it silently on import.',
+    tags: ['v4', 'navigation'],
+    opens: true,
+    warnings: ['ORPHAN_PAGE'],
+    build: (r) =>
+      pkg(
+        project(r, { pp_title: 'Orphan page' }, [
+          page(r, 'Home', [block(r, 'Text', [text(r, '<p>Home</p>')])]),
+          page(r, 'Lost', [block(r, 'Text', [text(r, '<p>Unreachable</p>')])], { parent: 'page-does-not-exist' }),
+        ]),
+      ),
+  },
+  {
+    id: 'edge/empty-project',
+    seed: 1009,
+    description:
+      'An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.5 cannot save it again.',
+    tags: ['v4', 'navigation'],
+    opens: true,
+    warnings: ['NO_PAGES'],
+    build: (r) => pkg(project(r, { pp_title: 'Empty project' }, [])),
+  },
+  {
+    id: 'edge/unknown-idevice-type',
+    seed: 1010,
+    description: 'An iDevice type no eXeLearning version ships; tools must carry it through unchanged.',
+    tags: ['v4', 'idevice:unknown'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Unknown iDevice', [
+          idevice(newId(r, 'idevice'), 'future-widget', '<div class="future-widget">?</div>', '{"answer":42}'),
+        ]),
+      ),
+  },
+  {
+    id: 'edge/wrapped-in-folder',
+    seed: 1011,
+    description:
+      'Every entry under one top-level folder, as GitHub "Download ZIP" produces. The importer strips the prefix.',
+    tags: ['v4', 'zip'],
+    opens: true,
+    build: (r) => {
+      const p = one(r, 'Wrapped', [text(r, `<p><img src="${R}pic.png" alt="" /></p>`)]);
+      const inner = unzipSync(pkg(p, { 'content/resources/pic.png': png([1, 2, 3]) }).bytes);
+      return {
+        bytes: zip(Object.fromEntries(Object.entries(inner).map(([n, b]) => [`my-course-main/${n}`, b]))),
+        project: p,
+      };
+    },
+  },
+  {
+    id: 'edge/nested-package',
+    seed: 1012,
+    ext: '.zip',
+    description: 'A ZIP whose only content is an .elpx. The importer opens the inner package.',
+    tags: ['v4', 'zip'],
+    opens: true,
+    build: (r) => {
+      const inner = pkg(one(r, 'Nested', [text(r, '<p>Inside a zip</p>')]));
+      return { bytes: zip({ 'course.elpx': inner.bytes, 'README.txt': 'Open course.elpx\n' }), project: inner.project };
+    },
+  },
+
+  // ----- invalid: a validator must report an error -----
+  {
+    id: 'invalid/not-a-zip',
+    seed: 2001,
+    description: 'Random bytes with an .elpx extension.',
+    tags: ['zip'],
+    opens: false,
+    errors: ['ZIP_INVALID'],
+    build: (r) => ({ bytes: Uint8Array.from({ length: 512 }, () => int(r, 0, 255)) }),
+  },
+  {
+    id: 'invalid/truncated-zip',
+    seed: 2002,
+    description: 'A valid package cut in half: no central directory.',
+    tags: ['zip'],
+    opens: false,
+    errors: ['ZIP_INVALID'],
+    build: (r) => {
+      const { bytes } = pkg(one(r, 'Truncated', [text(r, '<p>Cut</p>')]));
+      return { bytes: bytes.slice(0, Math.floor(bytes.length / 2)) };
+    },
+  },
+  {
+    id: 'invalid/missing-content-xml',
+    seed: 2003,
+    description: 'A ZIP with a web export but no content.xml.',
+    tags: ['zip', 'structure'],
+    opens: false,
+    errors: ['CONTENT_XML_MISSING'],
+    build: () => ({
+      bytes: zip({ 'index.html': '<!doctype html><title>Only HTML</title>\n', 'content/css/base.css': 'body{}\n' }),
+    }),
+  },
+  {
+    id: 'invalid/malformed-xml',
+    seed: 2004,
+    description: 'content.xml that is not well-formed (an unclosed element).',
+    tags: ['xml'],
+    opens: false,
+    errors: ['XML_MALFORMED'],
+    build: (r) => {
+      const p = one(r, 'Malformed', [text(r, '<p>Broken XML</p>')]);
+      return { bytes: pkg(p, {}, contentXml(p).replace('</pageName>', '')).bytes };
+    },
+  },
+  {
+    id: 'invalid/missing-nav-structures',
+    seed: 2005,
+    description:
+      'No <odeNavStructures> element, required by the DTD. eXeLearning imports it as 0 pages with a warning.',
+    tags: ['xml', 'structure'],
+    opens: true,
+    errors: ['MISSING_NAV_STRUCTURES'],
+    build: (r) => pkg(project(r, { pp_title: 'No navigation' }, null)),
+  },
+  {
+    id: 'invalid/missing-page-id',
+    seed: 2006,
+    description:
+      'A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.5 fails to import it (stack overflow).',
+    tags: ['xml', 'structure'],
+    opens: false,
+    errors: ['MISSING_PAGE_ID', 'MISSING_BLOCK_PAGE_ID', 'MISSING_COMP_PAGE_ID'],
+    build: (r) =>
+      pkg(
+        project(r, { pp_title: 'No page id' }, [
+          page(r, 'Anonymous', [block(r, 'Text', [text(r, '<p>Who am I?</p>')])], { id: '' }),
+        ]),
+      ),
+  },
+  {
+    id: 'invalid/duplicate-ids',
+    seed: 2007,
+    description: 'Two pages and two iDevices sharing ids; navigation and links become ambiguous.',
+    tags: ['xml', 'structure', 'ids'],
+    opens: true,
+    errors: ['DUPLICATE_ID'],
+    build: (r) => {
+      const a = text(r, '<p>First</p>');
+      const b = { ...text(r, '<p>Second</p>'), id: a.id };
+      return pkg(
+        project(r, { pp_title: 'Duplicate ids' }, [
+          page(r, 'One', [block(r, 'Text', [a])], { id: 'page-dup' }),
+          page(r, 'Two', [block(r, 'Text', [b])], { id: 'page-dup' }),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'invalid/zip-slip',
+    seed: 2008,
+    description:
+      'An entry whose path climbs out of the extraction folder ("../"). eXeLearning ignores it; a tool must never write it to disk.',
+    tags: ['zip', 'security'],
+    opens: true,
+    errors: ['UNSAFE_PATH'],
+    build: (r) => {
+      const p = one(r, 'Zip slip', [text(r, '<p>Innocent</p>')]);
+      return { bytes: zip({ 'content.xml': contentXml(p), '../../evil.txt': 'pwned\n' }) };
+    },
+  },
+  {
+    id: 'invalid/multiple-nested-packages',
+    seed: 2009,
+    ext: '.zip',
+    description: 'A ZIP holding two .elpx and no content.xml; the importer refuses to guess.',
+    tags: ['zip'],
+    opens: false,
+    errors: ['NESTED_PACKAGE_AMBIGUOUS'],
+    build: (r) => ({
+      bytes: zip({
+        'a.elpx': pkg(one(r, 'A', [text(r, '<p>A</p>')])).bytes,
+        'b.elpx': pkg(one(r, 'B', [text(r, '<p>B</p>')])).bytes,
+      }),
+    }),
+  },
+];
+
+/** `{{context_path}}/content/resources/…` references in a project's HTML and JSON, decoded. */
+export function referencedResources(p: Project): string[] {
+  const refs = new Set<string>();
+  for (const page of p.pages ?? [])
+    for (const b of page.blocks)
+      for (const d of b.idevices)
+        for (const m of `${d.html}\n${d.json}`.matchAll(/\{\{context_path\}\}\/(content\/resources\/[^"'\s<>)\\]+)/g))
+          refs.add(decodeURIComponent(m[1] as string));
+  return [...refs].sort();
+}
