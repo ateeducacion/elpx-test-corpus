@@ -186,6 +186,17 @@ function canonical(s: Summary): Summary {
   };
 }
 
+/** A `{{context_path}}/<path>` reference in HTML or JSON text; group 1 is the percent-encoded path. */
+export const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"'\s<>)\\]+)/g;
+
+/**
+ * The summary with every resource reference replaced by a placeholder. Two packages that are equal
+ * after this differ at most in where their files live: what renaming, moving, merging or converting
+ * resources legitimately changes.
+ */
+export const stripResourcePaths = (s: Summary): Summary =>
+  JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, '{{resource}}'));
+
 export const fingerprint = (s: Summary): string => createHash('sha256').update(JSON.stringify(s)).digest('hex');
 
 /** Human-readable differences between two summaries; empty when they are semantically equal. */
@@ -209,3 +220,7 @@ export function compare(a: Summary, b: Summary): string[] {
   walk(a, b, '');
   return out;
 }
+
+/** `compare` without the values: `changed pages[id].title`, `added pages[id]`… */
+export const changedPaths = (a: Summary, b: Summary): string[] =>
+  compare(a, b).map((line) => line.replace(/^(changed [^:]+): [\s\S]*$/, '$1'));

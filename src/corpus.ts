@@ -1,9 +1,19 @@
 // Turns the case definitions into files and their expected results.
 import { createHash } from 'node:crypto';
 
-import { type Case, CASES, category, referencedResources } from './cases.ts';
-import { rng } from './elpx.ts';
-import { detectVariant, fingerprint, openPackage, summaryOf, type Variant } from './summary.ts';
+import { strToU8, unzipSync } from 'fflate';
+
+import { type Case, CASES, category, type Pair, PAIRS, referencedResources } from './cases.ts';
+import { contentXml, rng, zip } from './elpx.ts';
+import {
+  changedPaths,
+  detectVariant,
+  fingerprint,
+  openPackage,
+  stripResourcePaths,
+  summaryOf,
+  type Variant,
+} from './summary.ts';
 
 export interface Expected {
   opens: boolean;
@@ -31,6 +41,28 @@ export interface Entry {
   sha256: string;
   size: number;
   expected: Expected;
+}
+
+export interface PairEntry {
+  id: string;
+  /** The variant, under corpus/. */
+  file: string;
+  /** The case it is a variant of, under corpus/. */
+  base: string;
+  description: string;
+  tags: string[];
+  sha256: string;
+  size: number;
+  expected: {
+    /** Same semantic fingerprint as the base. */
+    equal: boolean;
+    /** Same fingerprint once resource references are replaced by a placeholder (stripResourcePaths). */
+    equalIgnoringResourcePaths: boolean;
+    /** What changed in the summary, as `compare` paths without values. */
+    changes: string[];
+    /** Package files added, removed or with different bytes, content.xml aside. */
+    filesChanged: string[];
+  };
 }
 
 export const SCHEMA_VERSION = 1;
@@ -92,7 +124,7 @@ export function build(c: Case): { entry: Entry; bytes: Uint8Array } {
 }
 
 /** corpus/README.md: the cases at a glance, for people browsing the repository. */
-function table(entries: Entry[]): string {
+function table(entries: Entry[], pairs: PairEntry[]): string {
   const cell = (s: string): string => s.replaceAll('|', '\\|');
   const rows = entries.map((e) => {
     const x = e.expected;
@@ -109,7 +141,55 @@ function table(entries: Entry[]): string {
     '| --- | --- | --- | --- | --- |',
     ...rows,
     '',
+    '## Pairs',
+    '',
+    'A case and a variant of it with one known change, for tools that compare or transform packages.',
+    '',
+    '| Pair | Variant of | What changed | Same content | Same, ignoring resource paths |',
+    '| --- | --- | --- | --- | --- |',
+    ...pairs.map(
+      (p) =>
+        `| [${p.id}](${p.file}) | [${p.base.replace(/\.[a-z]+$/, '')}](${p.base}) | ${cell(p.description)} | ${p.expected.equal ? 'yes' : 'no'} | ${p.expected.equalIgnoringResourcePaths ? 'yes' : 'no'} |`,
+    ),
+    '',
   ].join('\n');
+}
+
+export function buildPair(pair: Pair): { entry: PairEntry; bytes: Uint8Array } {
+  const base = CASES.find((c) => c.id === pair.base);
+  if (!base) throw new Error(`${pair.id}: unknown base ${pair.base}`);
+  const built = base.build(rng(base.seed));
+  if (!built.project) throw new Error(`${pair.id}: ${pair.base} has no project model`);
+  const project = structuredClone(built.project);
+  pair.mutate?.(project);
+  const before: Record<string, Uint8Array> = unzipSync(built.bytes);
+  let files = { ...before };
+  if (pair.mutate) files['content.xml'] = strToU8(contentXml(project));
+  if (pair.repack) files = pair.repack(files);
+  const bytes = zip(files);
+  const [a, b] = [summaryOf(built.project), summaryOf(project)];
+  const same = (x: Uint8Array | undefined, y: Uint8Array | undefined): boolean =>
+    x !== undefined && y !== undefined && Buffer.from(x).equals(y);
+  return {
+    bytes,
+    entry: {
+      id: pair.id,
+      file: `${pair.id}.elpx`,
+      base: `${base.id}${base.ext ?? '.elpx'}`,
+      description: pair.description,
+      tags: pair.tags,
+      sha256: sha256(bytes),
+      size: bytes.length,
+      expected: {
+        equal: fingerprint(a) === fingerprint(b),
+        equalIgnoringResourcePaths: fingerprint(stripResourcePaths(a)) === fingerprint(stripResourcePaths(b)),
+        changes: changedPaths(a, b),
+        filesChanged: [...new Set([...Object.keys(before), ...Object.keys(files)])]
+          .filter((n) => n !== 'content.xml' && !same(before[n], files[n]))
+          .sort(),
+      },
+    },
+  };
 }
 
 /** The whole corpus in memory: index.json, README.md and every file, keyed by path under corpus/. */
@@ -120,8 +200,13 @@ export function buildAll(): Map<string, Uint8Array> {
     out.set(entry.file, bytes);
     return entry;
   });
-  const index = { schemaVersion: SCHEMA_VERSION, generator: 'elpx-test-corpus', cases: entries };
+  const pairs = PAIRS.map((p) => {
+    const { entry, bytes } = buildPair(p);
+    out.set(entry.file, bytes);
+    return entry;
+  });
+  const index = { schemaVersion: SCHEMA_VERSION, generator: 'elpx-test-corpus', cases: entries, pairs };
   out.set('index.json', new TextEncoder().encode(`${JSON.stringify(index, null, 2)}\n`));
-  out.set('README.md', new TextEncoder().encode(table(entries)));
+  out.set('README.md', new TextEncoder().encode(table(entries, pairs)));
   return out;
 }

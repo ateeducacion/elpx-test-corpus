@@ -6,19 +6,28 @@ import { join } from 'node:path';
 
 import { strFromU8, strToU8, unzipSync } from 'fflate';
 
-import { CASES, xor146 } from '../src/cases.ts';
-import { buildAll, type Entry } from '../src/corpus.ts';
+import { CASES, PAIRS, xor146 } from '../src/cases.ts';
+import { buildAll, type Entry, type PairEntry } from '../src/corpus.ts';
 import { zip } from '../src/elpx.ts';
-import { compare, fingerprint, openPackage, parseContentXml, summarize } from '../src/summary.ts';
+import {
+  changedPaths,
+  compare,
+  fingerprint,
+  openPackage,
+  parseContentXml,
+  stripResourcePaths,
+  summarize,
+} from '../src/summary.ts';
 
 const corpus = buildAll();
-const index = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as { cases: Entry[] };
+const index = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as { cases: Entry[]; pairs: PairEntry[] };
 const bytesOf = (id: string): Uint8Array =>
   corpus.get((index.cases.find((c) => c.id === id) as Entry).file) as Uint8Array;
 
 test('ids are unique and seeds are unique', () => {
   expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
   expect(new Set(CASES.map((c) => c.seed)).size).toBe(CASES.length);
+  expect(new Set(PAIRS.map((p) => p.id)).size).toBe(PAIRS.length);
 });
 
 test('generation is deterministic', () => {
@@ -137,4 +146,77 @@ test.skipIf(!xmllint)('every v4 content.xml that should be valid passes the DTD'
     writeFileSync(join(dir, 'content.dtd'), files['content.dtd'] as Uint8Array);
     execFileSync('xmllint', ['--noout', '--valid', join(dir, 'content.xml')]);
   }
+});
+
+describe('resource references', () => {
+  test('short-form references resolve to files under content/resources/', () => {
+    const r = (index.cases.find((c) => c.id === 'edge/references-short-form') as Entry).expected.resources;
+    expect(r.referenced).toEqual(['content/resources/img/deep.png', 'content/resources/pic.png']);
+    expect([r.missing, r.unused]).toEqual([[], []]);
+  });
+  test('the video case carries a real MP4', () => {
+    const clip = openPackage(bytesOf('valid/video'))['content/resources/clip.mp4'] as Uint8Array;
+    expect(strFromU8(clip.slice(4, 8))).toBe('ftyp');
+    expect(clip.length).toBeGreaterThan(100_000);
+  });
+  test('stripResourcePaths hides where files live and nothing else', () => {
+    const s = summarize(bytesOf('valid/resources-mixed'));
+    const stripped = JSON.stringify(stripResourcePaths(s));
+    expect(stripped).not.toContain('content/resources');
+    expect(stripped).toContain('alt=\\"Photo\\"');
+    expect(stripResourcePaths(summarize(bytesOf('valid/minimal')))).toEqual(summarize(bytesOf('valid/minimal')));
+  });
+});
+
+// Each pair: the variant parsed back from its bytes differs from its base exactly as the model says.
+describe.each(index.pairs.map((p) => [p.id, p] as const))('%s', (_, p) => {
+  const base = summarize(corpus.get(p.base) as Uint8Array);
+  const variant = summarize(corpus.get(p.file) as Uint8Array);
+
+  test('differs from its base as expected', () => {
+    expect(changedPaths(base, variant)).toEqual(p.expected.changes);
+    expect(fingerprint(base) === fingerprint(variant)).toBe(p.expected.equal);
+    expect(fingerprint(stripResourcePaths(base)) === fingerprint(stripResourcePaths(variant))).toBe(
+      p.expected.equalIgnoringResourcePaths,
+    );
+    expect(p.expected.equal).toBe(p.expected.changes.length === 0);
+  });
+
+  test('is a different file from its base', () => {
+    expect(Buffer.from(corpus.get(p.file) as Uint8Array).equals(corpus.get(p.base) as Uint8Array)).toBe(false);
+  });
+});
+
+describe('pairs are what they claim', () => {
+  const pair = (id: string): PairEntry => index.pairs.find((p) => p.id === id) as PairEntry;
+  const idevice = (file: string) => summarize(corpus.get(file) as Uint8Array).pages[0]?.blocks[0]?.idevices[0];
+
+  test('answer-changed touches one number in jsonProperties and leaves htmlView alone', () => {
+    const p = pair('pairs/answer-changed');
+    const [a, b] = [idevice(p.base), idevice(p.file)];
+    expect(a?.html).toBe(b?.html as string);
+    expect(a?.html).toContain('Decide whether each sentence');
+    expect(JSON.parse(a?.json ?? '').questionsGame[0].solution).toBe(1);
+    expect(JSON.parse(b?.json ?? '').questionsGame[0].solution).toBe(0);
+  });
+  test('encrypted-answer-changed is only visible after decrypting', () => {
+    const p = pair('pairs/encrypted-answer-changed');
+    const solution = (file: string): number =>
+      JSON.parse(xor146(unescape(/quext-DataGame js-hidden">([^<]+)</.exec(idevice(file)?.html ?? '')?.[1] ?? '')))
+        .questionsGame[0].solution;
+    expect([solution(p.base), solution(p.file)]).toEqual([1, 0]);
+  });
+  test('image-recompressed changes the bytes of one file and nothing else', () => {
+    expect(pair('pairs/image-recompressed').expected).toEqual({
+      equal: true,
+      equalIgnoringResourcePaths: true,
+      changes: [],
+      filesChanged: ['content/resources/images/photo.png'],
+    });
+  });
+  test('resource-renamed is equal only when resource paths are ignored', () => {
+    const e = pair('pairs/resource-renamed').expected;
+    expect([e.equal, e.equalIgnoringResourcePaths]).toEqual([false, true]);
+    expect(e.filesChanged).toEqual(['content/resources/images/foto.png', 'content/resources/images/photo.png']);
+  });
 });

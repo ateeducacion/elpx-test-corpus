@@ -19,6 +19,7 @@ import {
   zip,
 } from './elpx.ts';
 import { pdf, png, svg, wav } from './media.ts';
+import { RESOURCE_REFERENCE } from './summary.ts';
 
 export type Category = 'valid' | 'edge' | 'invalid';
 
@@ -44,6 +45,8 @@ export const category = (c: Case): Category => c.id.split('/')[0] as Category;
 
 const R = '{{context_path}}/content/resources/';
 const DTD = readFileSync(new URL('../content.dtd', import.meta.url), 'utf8');
+/** See assets/README.md. */
+const CLIP = new Uint8Array(readFileSync(new URL('../assets/clip.mp4', import.meta.url)));
 
 const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['format'] = 'v4'): Project => ({
   format,
@@ -111,7 +114,7 @@ const text = (r: Rng, html: string, props?: Props): Idevice => {
 };
 
 /** Pattern 1 game: questions in jsonProperties, a scaffold in htmlView. */
-const trueOrFalse = (r: Rng, questions: [string, 0 | 1, string][]): Idevice => {
+const trueOrFalse = (r: Rng, questions: [string, 0 | 1, string][], instructions?: string): Idevice => {
   const id = newId(r, 'idevice');
   const questionsGame = questions.map(([question, solution, feedback]) => ({
     question,
@@ -122,10 +125,23 @@ const trueOrFalse = (r: Rng, questions: [string, 0 | 1, string][]): Idevice => {
   return idevice(
     id,
     'trueorfalse',
-    `<div class="trueorfalse-Container" data-game="trueorfalse" id="${id}-container">\n  <div class="trueorfalse-Game" id="${id}-game"></div>\n</div>`,
+    instructions === undefined
+      ? `<div class="trueorfalse-Container" data-game="trueorfalse" id="${id}-container">\n  <div class="trueorfalse-Game" id="${id}-game"></div>\n</div>`
+      : // The scaffold the editor saves: the instructions are the only text in htmlView.
+        [
+          '<div class="exe-trueorfalse-container">',
+          `  <div class="game-evaluation-ids js-hidden" data-id="${id}" data-evaluationb="false" data-evaluationid=""></div>`,
+          `  <div class="TOFP-instructions">${instructions}</div>`,
+          `  <div class="TOFP-MainContainer" data-instance="${id}" id="tofPMainContainer-${id}">`,
+          `    <div class="TOFP-GameContainer" id="tofPGameContainer-${id}"></div>`,
+          '  </div>',
+          '  <div class="TOFP-After"></div>',
+          '</div>',
+        ].join('\n'),
     JSON.stringify({
       id,
       typeGame: 'TrueOrFalse',
+      ...(instructions === undefined ? {} : { eXeGameInstructions: instructions }),
       questionsRandom: false,
       percentageQuestions: 100,
       isTest: false,
@@ -482,6 +498,44 @@ export const CASES: Case[] = [
     },
   },
   {
+    id: 'valid/quiz-trueorfalse-instructions',
+    seed: 11,
+    description:
+      'A true/false game as the editor saves it: the instructions are the only text in htmlView; questions and solutions are only in jsonProperties.',
+    tags: ['v4', 'idevice:trueorfalse', 'assessment'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'True or false with instructions', [
+          trueOrFalse(
+            r,
+            [
+              ['<p>The Earth is the third planet from the Sun.</p>', 1, '<p>After Mercury and Venus.</p>'],
+              ['<p>Sound travels faster than light.</p>', 0, ''],
+            ],
+            '<p>Decide whether each sentence is true or false.</p>',
+          ),
+        ]),
+      ),
+  },
+  {
+    id: 'valid/video',
+    seed: 12,
+    description: 'A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice.',
+    tags: ['v4', 'resources', 'media', 'video'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Video', [
+          text(
+            r,
+            `<p><video width="426" height="240" controls="controls" poster="${R}poster.png"><source src="${R}clip.mp4" type="video/mp4" /></video></p>`,
+          ),
+        ]),
+        { 'content/resources/clip.mp4': CLIP, 'content/resources/poster.png': png([20, 30, 70], 426, 240) },
+      ),
+  },
+  {
     id: 'valid/seeded-small',
     seed: 101,
     description: 'Seeded random course: 8 pages, depth ≤ 2.',
@@ -668,6 +722,24 @@ export const CASES: Case[] = [
       return { bytes: zip({ 'course.elpx': inner.bytes, 'README.txt': 'Open course.elpx\n' }), project: inner.project };
     },
   },
+  {
+    id: 'edge/references-short-form',
+    seed: 1013,
+    description:
+      'References written as {{context_path}}/<path>, without content/resources/: the form of eXeLearning 4.0.0-4.0.2 packages and of some converters. eXeLearning resolves both forms.',
+    tags: ['v4', 'resources', 'references'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Short-form references', [
+          text(
+            r,
+            '<p><img src="{{context_path}}/pic.png" alt="" /><img src="{{context_path}}/img/deep.png" alt="" /></p>',
+          ),
+        ]),
+        { 'content/resources/pic.png': png([120, 0, 120]), 'content/resources/img/deep.png': png([0, 120, 120]) },
+      ),
+  },
 
   // ----- invalid: a validator must report an error -----
   {
@@ -787,13 +859,160 @@ export const CASES: Case[] = [
   },
 ];
 
-/** `{{context_path}}/content/resources/…` references in a project's HTML and JSON, decoded. */
+/**
+ * Resources a project's HTML and JSON reference, as package paths, decoded. Both forms count:
+ * `{{context_path}}/content/resources/<path>` and the short `{{context_path}}/<path>`.
+ */
 export function referencedResources(p: Project): string[] {
   const refs = new Set<string>();
   for (const page of p.pages ?? [])
     for (const b of page.blocks)
       for (const d of b.idevices)
-        for (const m of `${d.html}\n${d.json}`.matchAll(/\{\{context_path\}\}\/(content\/resources\/[^"'\s<>)\\]+)/g))
-          refs.add(decodeURIComponent(m[1] as string));
+        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) {
+          const path = decodeURIComponent(m[1] as string);
+          refs.add(path.startsWith('content/resources/') ? path : `content/resources/${path}`);
+        }
   return [...refs].sort();
 }
+
+// ---------- pairs ----------
+
+/** A variant of a case with one known change, for tools that compare or transform packages. */
+export interface Pair {
+  /** `pairs/<name>`; the variant is written to corpus/<id>.elpx. */
+  id: string;
+  /** Id of the case it is a variant of. */
+  base: string;
+  description: string;
+  tags: string[];
+  /** Changes the project model; content.xml is rewritten from it. */
+  mutate?(p: Project): void;
+  /** Changes the package files, after content.xml is rewritten. */
+  repack?(files: Record<string, Uint8Array>): Record<string, Uint8Array>;
+}
+
+const firstIdevice = (p: Project): Idevice => p.pages?.[0]?.blocks[0]?.idevices[0] as Idevice;
+const pageTitled = (p: Project, title: string): Page => p.pages?.find((x) => x.title === title) as Page;
+interface Game {
+  questionsGame: [{ question: string; solution: number }, ...unknown[]];
+}
+const editJson = (d: Idevice, edit: (game: Game) => void): void => {
+  const game = JSON.parse(d.json) as Game;
+  edit(game);
+  d.json = JSON.stringify(game);
+};
+
+export const PAIRS: Pair[] = [
+  // ----- nothing a learner or teacher sees changes -----
+  {
+    id: 'pairs/repacked',
+    base: 'valid/resources-mixed',
+    description: 'The same project with its ZIP entries and its odeProperties in reverse order.',
+    tags: ['equal', 'zip', 'xml'],
+    mutate: (p) => {
+      p.meta = Object.fromEntries(Object.entries(p.meta).reverse());
+    },
+    repack: (files) => Object.fromEntries(Object.entries(files).reverse()),
+  },
+  {
+    id: 'pairs/image-recompressed',
+    base: 'valid/resources-mixed',
+    description: 'One PNG encoded again: the same pixels in different bytes, as an optimizer leaves it.',
+    tags: ['equal', 'resources'],
+    repack: (files) => ({ ...files, 'content/resources/images/photo.png': png([200, 60, 60], 16, 16, 0) }),
+  },
+  {
+    id: 'pairs/resource-renamed',
+    base: 'valid/resources-mixed',
+    description: 'A resource renamed and every reference to it rewritten. Equal once resource paths are ignored.',
+    tags: ['resources', 'references'],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      d.html = d.html.replaceAll('images/photo.png', 'images/foto.png');
+      d.json = d.json.replaceAll('images/photo.png', 'images/foto.png');
+    },
+    repack: (files) =>
+      Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace('images/photo.png', 'images/foto.png'), b])),
+  },
+
+  // ----- content changes -----
+  {
+    id: 'pairs/answer-changed',
+    base: 'valid/quiz-trueorfalse-instructions',
+    description: 'The correct answer of the first question flipped from true to false: one number in jsonProperties.',
+    tags: ['assessment', 'json'],
+    mutate: (p) =>
+      editJson(firstIdevice(p), (j) => {
+        j.questionsGame[0].solution = 0;
+      }),
+  },
+  {
+    id: 'pairs/question-text-changed',
+    base: 'valid/quiz-trueorfalse-instructions',
+    description: 'The statement of the first question reworded; htmlView is untouched.',
+    tags: ['assessment', 'json'],
+    mutate: (p) =>
+      editJson(firstIdevice(p), (j) => {
+        j.questionsGame[0].question = '<p>The Earth is the fourth planet from the Sun.</p>';
+      }),
+  },
+  {
+    id: 'pairs/encrypted-answer-changed',
+    base: 'valid/game-quext-encrypted',
+    description: 'The right option of the first question changed inside the XOR-obfuscated DataGame payload.',
+    tags: ['assessment', 'datagame', 'encrypted'],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      d.html = d.html.replace(/(quext-DataGame js-hidden">)([^<]+)/, (_, open: string, payload: string) => {
+        const game = JSON.parse(xor146(unescape(payload))) as Game;
+        game.questionsGame[0].solution = 0;
+        return open + encrypt(JSON.stringify(game));
+      });
+    },
+  },
+
+  // ----- settings, navigation and metadata change -----
+  {
+    id: 'pairs/teacher-only-exposed',
+    base: 'valid/visibility',
+    description: 'The teacher-only block (the answers) made visible to learners.',
+    tags: ['properties'],
+    mutate: (p) => {
+      const block = p.pages?.flatMap((x) => x.blocks).find((b) => b.props.teacherOnly === 'true') as Block;
+      block.props.teacherOnly = 'false';
+    },
+  },
+  {
+    id: 'pairs/page-moved',
+    base: 'valid/navigation-tree',
+    description: 'Lesson 1.2 moved from Unit 1 to Unit 2.',
+    tags: ['navigation'],
+    mutate: (p) => {
+      pageTitled(p, 'Lesson 1.2').parent = pageTitled(p, 'Unit 2').id;
+    },
+  },
+  {
+    id: 'pairs/pages-reordered',
+    base: 'valid/navigation-tree',
+    description: 'Unit 1 and Unit 2 swapped; their lessons follow them.',
+    tags: ['navigation'],
+    mutate: (p) => {
+      const pages = p.pages as Page[];
+      const [a, b] = [pages.indexOf(pageTitled(p, 'Unit 1')), pages.indexOf(pageTitled(p, 'Unit 2'))] as [
+        number,
+        number,
+      ];
+      [pages[a], pages[b]] = [pages[b] as Page, pages[a] as Page];
+    },
+  },
+  {
+    id: 'pairs/license-changed',
+    base: 'valid/metadata-full',
+    description: 'The license (and its URL) changed from share-alike to non-commercial.',
+    tags: ['metadata'],
+    mutate: (p) => {
+      p.meta.pp_license = 'creative commons: attribution - non commercial 4.0';
+      p.meta.pp_licenseUrl = 'https://creativecommons.org/licenses/by-nc/4.0/';
+    },
+  },
+];

@@ -56,8 +56,9 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
 - **`variant`** — `v4`: `content.xml` with namespace and CDATA. `v3`: the 3.0-era bare `<ode>`,
   entity-escaped. `legacy`: eXe 2.x `contentv3.xml`. `null`: not a ZIP, no `content.xml`, or not safely
   readable.
-- **`resources`** — paths inside the package. `referenced` lists every `{{context_path}}/content/resources/…`
-  reference in `htmlView` and `jsonProperties`, percent-decoded. References that live only inside
+- **`resources`** — paths inside the package. `referenced` lists every reference in `htmlView` and
+  `jsonProperties`, percent-decoded, in both forms eXeLearning resolves: the long
+  `{{context_path}}/content/resources/<path>` and the short `{{context_path}}/<path>`. References that live only inside
   XOR-obfuscated DataGame payloads are not listed: the sibling link anchors carry them, as in eXeLearning.
 - **`errors` / `warnings`** — diagnostic codes, below. A tool may use its own codes; map them to these in
   its tests. `MISSING_RESOURCE` and `UNUSED_RESOURCE` are derived from `resources`.
@@ -102,6 +103,9 @@ order numbers. `fingerprint()` is the SHA-256 of its canonical JSON.
 The expected fingerprint is computed from the case's model, not from the written file, and the tests check
 that parsing the file gives the same one. The writer and the reader check each other.
 
+`stripResourcePaths(summary)` replaces every resource reference with a placeholder. Two packages that are
+equal after it differ at most in where their files live.
+
 ### The interoperability rule
 
 A tool that transforms a package (optimizing media, converting, re-saving) must keep the fingerprint,
@@ -115,3 +119,32 @@ for (const c of index.cases.filter((c) => c.expected.fingerprint)) {
   expect(fingerprint(summarize(out))).toBe(c.expected.fingerprint);
 }
 ```
+
+## Pairs
+
+`index.json` also has `pairs`: a case and a variant of it with one known change. They tell a diff tool
+what it must report, and a transforming tool what it may and may not change.
+
+```jsonc
+{
+  "id": "pairs/answer-changed",
+  "file": "pairs/answer-changed.elpx", // the variant
+  "base": "valid/quiz-trueorfalse-instructions.elpx", // the case it was made from
+  "description": "The correct answer of the first question flipped from true to false: one number in jsonProperties.",
+  "tags": ["assessment", "json"],
+  "sha256": "…",
+  "size": 2876,
+  "expected": {
+    "equal": false, // same fingerprint as the base?
+    "equalIgnoringResourcePaths": false, // same once stripResourcePaths is applied?
+    "changes": ["changed pages[…].blocks[…].idevices[…].json"], // `compare` paths, without values
+    "filesChanged": [], // files added, removed or with other bytes (content.xml aside)
+  },
+}
+```
+
+| `equal` | `equalIgnoringResourcePaths` | Meaning                                                                       | A diff tool                 | An optimizer may produce it           |
+| ------- | ---------------------------- | ----------------------------------------------------------------------------- | --------------------------- | ------------------------------------- |
+| true    | true                         | Nothing a learner or teacher sees changed (`repacked`, `image-recompressed`). | reports no content change   | yes                                   |
+| false   | true                         | Only where files live changed (`resource-renamed`).                           | may report the renamed file | yes, when it renames, moves or merges |
+| false   | false                        | Content, settings, navigation or metadata changed.                            | must report it              | never                                 |

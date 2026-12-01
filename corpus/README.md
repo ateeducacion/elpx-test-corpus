@@ -15,6 +15,8 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/resources-mixed](valid/resources-mixed.elpx) | PNG, SVG, PDF and WAV resources referenced from img, a, audio and from JSON-escaped HTML in jsonProperties, in subfolders. | yes | 1 / 1 |  |
 | [valid/visibility](valid/visibility.elpx) | A hidden page, a teacher-only block, a minimized block and an invisible iDevice: properties a transformation must keep. | yes | 2 / 5 |  |
 | [valid/v3-entity-escaped](valid/v3-entity-escaped.elpx) | An eXeLearning 3.0-era package: bare <ode> on one line, htmlView and jsonProperties entity-escaped instead of CDATA. | yes | 1 / 1 |  |
+| [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | A true/false game as the editor saves it: the instructions are the only text in htmlView; questions and solutions are only in jsonProperties. | yes | 1 / 1 |  |
+| [valid/video](valid/video.elpx) | A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice. | yes | 1 / 1 |  |
 | [valid/seeded-small](valid/seeded-small.elpx) | Seeded random course: 8 pages, depth ≤ 2. | yes | 8 / 28 |  |
 | [valid/seeded-medium](valid/seeded-medium.elpx) | Seeded random course: 40 pages, depth ≤ 4. | yes | 40 / 153 |  |
 | [valid/seeded-large](valid/seeded-large.elpx) | Seeded random course: 200 pages, depth ≤ 6. For performance and scale. | yes | 200 / 809 |  |
@@ -30,6 +32,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [edge/unknown-idevice-type](edge/unknown-idevice-type.elpx) | An iDevice type no eXeLearning version ships; tools must carry it through unchanged. | yes | 1 / 1 |  |
 | [edge/wrapped-in-folder](edge/wrapped-in-folder.elpx) | Every entry under one top-level folder, as GitHub "Download ZIP" produces. The importer strips the prefix. | yes | 1 / 1 |  |
 | [edge/nested-package](edge/nested-package.zip) | A ZIP whose only content is an .elpx. The importer opens the inner package. | yes | 1 / 1 |  |
+| [edge/references-short-form](edge/references-short-form.elpx) | References written as {{context_path}}/<path>, without content/resources/: the form of eXeLearning 4.0.0-4.0.2 packages and of some converters. eXeLearning resolves both forms. | yes | 1 / 1 |  |
 | [invalid/not-a-zip](invalid/not-a-zip.elpx) | Random bytes with an .elpx extension. | no | 0 / 0 | ❌ ZIP_INVALID |
 | [invalid/truncated-zip](invalid/truncated-zip.elpx) | A valid package cut in half: no central directory. | no | 0 / 0 | ❌ ZIP_INVALID |
 | [invalid/missing-content-xml](invalid/missing-content-xml.elpx) | A ZIP with a web export but no content.xml. | no | 0 / 0 | ❌ CONTENT_XML_MISSING |
@@ -39,3 +42,20 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [invalid/duplicate-ids](invalid/duplicate-ids.elpx) | Two pages and two iDevices sharing ids; navigation and links become ambiguous. | yes | 2 / 2 | ❌ DUPLICATE_ID |
 | [invalid/zip-slip](invalid/zip-slip.elpx) | An entry whose path climbs out of the extraction folder ("../"). eXeLearning ignores it; a tool must never write it to disk. | yes | 0 / 0 | ❌ UNSAFE_PATH |
 | [invalid/multiple-nested-packages](invalid/multiple-nested-packages.zip) | A ZIP holding two .elpx and no content.xml; the importer refuses to guess. | no | 0 / 0 | ❌ NESTED_PACKAGE_AMBIGUOUS |
+
+## Pairs
+
+A case and a variant of it with one known change, for tools that compare or transform packages.
+
+| Pair | Variant of | What changed | Same content | Same, ignoring resource paths |
+| --- | --- | --- | --- | --- |
+| [pairs/repacked](pairs/repacked.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | The same project with its ZIP entries and its odeProperties in reverse order. | yes | yes |
+| [pairs/image-recompressed](pairs/image-recompressed.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | One PNG encoded again: the same pixels in different bytes, as an optimizer leaves it. | yes | yes |
+| [pairs/resource-renamed](pairs/resource-renamed.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | A resource renamed and every reference to it rewritten. Equal once resource paths are ignored. | no | yes |
+| [pairs/answer-changed](pairs/answer-changed.elpx) | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | The correct answer of the first question flipped from true to false: one number in jsonProperties. | no | no |
+| [pairs/question-text-changed](pairs/question-text-changed.elpx) | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | The statement of the first question reworded; htmlView is untouched. | no | no |
+| [pairs/encrypted-answer-changed](pairs/encrypted-answer-changed.elpx) | [valid/game-quext-encrypted](valid/game-quext-encrypted.elpx) | The right option of the first question changed inside the XOR-obfuscated DataGame payload. | no | no |
+| [pairs/teacher-only-exposed](pairs/teacher-only-exposed.elpx) | [valid/visibility](valid/visibility.elpx) | The teacher-only block (the answers) made visible to learners. | no | no |
+| [pairs/page-moved](pairs/page-moved.elpx) | [valid/navigation-tree](valid/navigation-tree.elpx) | Lesson 1.2 moved from Unit 1 to Unit 2. | no | no |
+| [pairs/pages-reordered](pairs/pages-reordered.elpx) | [valid/navigation-tree](valid/navigation-tree.elpx) | Unit 1 and Unit 2 swapped; their lessons follow them. | no | no |
+| [pairs/license-changed](pairs/license-changed.elpx) | [valid/metadata-full](valid/metadata-full.elpx) | The license (and its URL) changed from share-alike to non-commercial. | no | no |

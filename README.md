@@ -27,12 +27,15 @@ videos must never change its questions, answers, educational metadata or navigat
 
 - **`valid/`** — what eXeLearning 4 writes: page trees, full metadata, quizzes and games in each storage
   pattern (JSON, plain and XOR-obfuscated DataGame, interactive video), mixed media, visibility settings,
-  a 3.0-era package and seeded random courses up to 200 pages.
+  a local video, a 3.0-era package and seeded random courses up to 200 pages.
 - **`edge/`** — opens, but stresses readers and writers: `]]>` in content, malformed `jsonProperties`,
-  missing, unused, duplicated and case-colliding resources, Unicode file names, orphan pages, empty
-  projects, unknown iDevice types, wrapped and nested ZIPs.
+  missing, unused, duplicated and case-colliding resources, Unicode file names, short-form references,
+  orphan pages, empty projects, unknown iDevice types, wrapped and nested ZIPs.
 - **`invalid/`** — must be reported: not a ZIP, truncated, no `content.xml`, malformed XML, missing
   required elements, duplicate ids, a zip-slip path, ambiguous nested packages.
+- **`pairs/`** — a case and a variant with one known change: a flipped answer (plain and inside an
+  XOR-obfuscated game), a reworded question, a teacher-only block exposed, pages moved or reordered, a
+  changed license; and changes that must _not_ count: a repacked ZIP, a recompressed image, a renamed file.
 
 Expected results for every file are in [`corpus/index.json`](corpus/index.json):
 whether eXeLearning opens it, counts, resources (present, referenced, missing, unused), diagnostic codes,
@@ -49,16 +52,23 @@ or add the repository as a git submodule, then read `corpus/index.json`.
 With Bun:
 
 ```bash
-bun add -d github:ateeducacion/elpx-test-corpus
+bun add -d github:ateeducacion/elpx-test-corpus#v0.2.0
 ```
 
 ```ts
-import { fingerprint, summarize } from 'elpx-test-corpus';
-import index from 'elpx-test-corpus/index.json';
+import { fingerprint, loadIndex, readCorpusFile, summarize } from 'elpx-test-corpus';
 
-for (const c of index.cases.filter((c) => c.expected.fingerprint)) {
-  const input = await Bun.file(Bun.fileURLToPath(import.meta.resolve(`elpx-test-corpus/corpus/${c.file}`))).bytes();
-  expect(fingerprint(summarize(await myTool(input)))).toBe(c.expected.fingerprint);
+const { cases, pairs } = loadIndex();
+
+// A transformation keeps what learners and teachers see.
+for (const c of cases.filter((c) => c.expected.fingerprint)) {
+  const output = await myTool(readCorpusFile(c.file));
+  expect(fingerprint(summarize(output))).toBe(c.expected.fingerprint);
+}
+
+// A comparison reports a change exactly when there is one.
+for (const p of pairs) {
+  expect(myDiff(readCorpusFile(p.base), readCorpusFile(p.file)).hasChanges).toBe(!p.expected.equal);
 }
 ```
 

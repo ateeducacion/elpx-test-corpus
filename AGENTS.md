@@ -6,13 +6,15 @@ A shared test corpus of eXeLearning `.elpx` packages, with expected results, for
 ## Map
 
 - `src/cases.ts` — every case: id, seed, description, tags, expected `opens`, errors and warnings, and a
-  `build(rng)` that returns the bytes and, when it has one, the project model. iDevice helpers (`text`,
+  `build(rng)` that returns the bytes and, when it has one, the project model. Also `PAIRS`: a base case
+  plus a `mutate(project)` and/or `repack(files)` that makes one known change. iDevice helpers (`text`,
   `trueOrFalse`, `flipcards`, `quext`, `interactiveVideo`) write the shapes eXeLearning 4 writes.
 - `src/elpx.ts` — seeded RNG (mulberry32), ids, the project model, the `content.xml` writer (v4 and the
   3.0-era v3) and the deterministic ZIP.
-- `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS.
+- `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS. `assets/` — media that cannot be
+  written in pure JS (the MP4), committed with its provenance.
 - `src/summary.ts` — `openPackage` (unwrap, nested, rejects unsafe paths), `summarize`, `fingerprint`,
-  `compare`. This is the semantic contract other tools test against.
+  `compare`, `changedPaths`, `stripResourcePaths`. This is the semantic contract other tools test against.
 - `src/corpus.ts` — turns cases into files, `corpus/index.json` and `corpus/README.md`.
 - `src/cli.ts` — `generate`, `check`, `summary`, `compare`. `src/index.ts` — library exports.
 - `corpus/` — **generated; never edit by hand.** Committed so any language can use it.
@@ -53,6 +55,9 @@ checkout; it needs `bun install` there).
 3. Add diagnostic codes from `docs/expected-results.md`; add a new code there first if none fits.
 4. `bun run generate`, then add a test in `test/corpus.test.ts` that proves the defect is really there.
 5. Run `test:upstream` if you can, and set `opens` to what eXeLearning does.
+
+A pair is one change to one base case: append to `PAIRS`, change the model in `mutate` (never the
+written XML), and let the generator compute what changed. A pair never changes its base.
 
 Do not commit `node_modules/` or `coverage/`. `bun.lock` must stay at `lockfileVersion` 1 for
 Dependabot: regenerate it with `rm bun.lock && bunx bun@1.3.14 install`.

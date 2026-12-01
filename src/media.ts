@@ -14,8 +14,8 @@ const crc32 = (b: Uint8Array): number => {
 const be32 = (n: number): number[] => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
 const le = (n: number, bytes: number): number[] => Array.from({ length: bytes }, (_, i) => (n >>> (8 * i)) & 255);
 
-/** A solid-colour RGB PNG. */
-export function png(rgb: [number, number, number], w = 16, h = 16): Uint8Array {
+/** A solid-colour RGB PNG. `level` changes the bytes, not the pixels. */
+export function png(rgb: [number, number, number], w = 16, h = 16, level: 0 | 9 = 9): Uint8Array {
   const chunk = (type: string, data: Uint8Array): number[] => {
     const td = new Uint8Array([...strToU8(type), ...data]);
     return [...be32(data.length), ...td, ...be32(crc32(td))];
@@ -32,7 +32,7 @@ export function png(rgb: [number, number, number], w = 16, h = 16): Uint8Array {
     26,
     10,
     ...chunk('IHDR', new Uint8Array([...be32(w), ...be32(h), 8, 2, 0, 0, 0])),
-    ...chunk('IDAT', zlibSync(raw, { level: 9 })),
+    ...chunk('IDAT', zlibSync(raw, { level })),
     ...chunk('IEND', new Uint8Array()),
   ]);
 }

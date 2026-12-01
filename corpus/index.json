@@ -362,6 +362,81 @@
       }
     },
     {
+      "id": "valid/quiz-trueorfalse-instructions",
+      "file": "valid/quiz-trueorfalse-instructions.elpx",
+      "category": "valid",
+      "seed": 11,
+      "description": "A true/false game as the editor saves it: the instructions are the only text in htmlView; questions and solutions are only in jsonProperties.",
+      "tags": [
+        "v4",
+        "idevice:trueorfalse",
+        "assessment"
+      ],
+      "sha256": "d38b8cae1bf5fa60cd511888ef67cba051ff3d522dece0d423dfdfcadcb103a4",
+      "size": 2866,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "ff1a2d46a959f97fd7a9af64ec06e0c2d49cf3efd1671fbab923b180dba63b40"
+      }
+    },
+    {
+      "id": "valid/video",
+      "file": "valid/video.elpx",
+      "category": "valid",
+      "seed": 12,
+      "description": "A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice.",
+      "tags": [
+        "v4",
+        "resources",
+        "media",
+        "video"
+      ],
+      "sha256": "3d5ecdc2c7721f3885afdbaf7838b09874f9353bf89a1212f0c19c7e115508e2",
+      "size": 371273,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/clip.mp4",
+            "content/resources/poster.png"
+          ],
+          "referenced": [
+            "content/resources/clip.mp4",
+            "content/resources/poster.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "c4f38557ca329db163ed493242a46f8c98863f1d064e4315d70f2bd41d82b65b"
+      }
+    },
+    {
       "id": "valid/seeded-small",
       "file": "valid/seeded-small.elpx",
       "category": "valid",
@@ -1353,6 +1428,46 @@
       }
     },
     {
+      "id": "edge/references-short-form",
+      "file": "edge/references-short-form.elpx",
+      "category": "edge",
+      "seed": 1013,
+      "description": "References written as {{context_path}}/<path>, without content/resources/: the form of eXeLearning 4.0.0-4.0.2 packages and of some converters. eXeLearning resolves both forms.",
+      "tags": [
+        "v4",
+        "resources",
+        "references"
+      ],
+      "sha256": "9933aff935e52aab428c3e4c39fb37b7c5dc96bc7f8d8f8766ccd2d5e793b828",
+      "size": 2998,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/img/deep.png",
+            "content/resources/pic.png"
+          ],
+          "referenced": [
+            "content/resources/img/deep.png",
+            "content/resources/pic.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "e3b6e3cd22a38e9946b66944c39bcaeaab23936d5c96db7d5dc0d29664ee4fd6"
+      }
+    },
+    {
       "id": "invalid/not-a-zip",
       "file": "invalid/not-a-zip.elpx",
       "category": "invalid",
@@ -1650,6 +1765,212 @@
         ],
         "warnings": [],
         "fingerprint": null
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "id": "pairs/repacked",
+      "file": "pairs/repacked.elpx",
+      "base": "valid/resources-mixed.elpx",
+      "description": "The same project with its ZIP entries and its odeProperties in reverse order.",
+      "tags": [
+        "equal",
+        "zip",
+        "xml"
+      ],
+      "sha256": "cff23fe85d49b5c4f40366742035fbf5c4b10d2ff0e05891086e48ce0746ebd6",
+      "size": 8127,
+      "expected": {
+        "equal": true,
+        "equalIgnoringResourcePaths": true,
+        "changes": [],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/image-recompressed",
+      "file": "pairs/image-recompressed.elpx",
+      "base": "valid/resources-mixed.elpx",
+      "description": "One PNG encoded again: the same pixels in different bytes, as an optimizer leaves it.",
+      "tags": [
+        "equal",
+        "resources"
+      ],
+      "sha256": "f7351133c23ca0407e7adfa7b2723b99722154b56f3917d8b08e1ed72d0a6b36",
+      "size": 8901,
+      "expected": {
+        "equal": true,
+        "equalIgnoringResourcePaths": true,
+        "changes": [],
+        "filesChanged": [
+          "content/resources/images/photo.png"
+        ]
+      }
+    },
+    {
+      "id": "pairs/resource-renamed",
+      "file": "pairs/resource-renamed.elpx",
+      "base": "valid/resources-mixed.elpx",
+      "description": "A resource renamed and every reference to it rewritten. Equal once resource paths are ignored.",
+      "tags": [
+        "resources",
+        "references"
+      ],
+      "sha256": "8706187928aee97344927304dbadb8b1b624fbff31cfd759c517b9267f2d7c26",
+      "size": 8125,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": true,
+        "changes": [
+          "changed pages[page-wiornb93-bzke1fsz8].blocks[block-341kfrr1-gcibi4ubq].idevices[idevice-5maplgt8-i2i2k75yo].html",
+          "changed pages[page-wiornb93-bzke1fsz8].blocks[block-341kfrr1-gcibi4ubq].idevices[idevice-5maplgt8-i2i2k75yo].json"
+        ],
+        "filesChanged": [
+          "content/resources/images/foto.png",
+          "content/resources/images/photo.png"
+        ]
+      }
+    },
+    {
+      "id": "pairs/answer-changed",
+      "file": "pairs/answer-changed.elpx",
+      "base": "valid/quiz-trueorfalse-instructions.elpx",
+      "description": "The correct answer of the first question flipped from true to false: one number in jsonProperties.",
+      "tags": [
+        "assessment",
+        "json"
+      ],
+      "sha256": "048e76c549eb6f7c2fd602ebaaab828ff9b1d3b910ddc3d3954e06a9166b316d",
+      "size": 2864,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-a5qcjku5-utd02uhi9].blocks[block-9edk4lkf-usrbm92qz].idevices[idevice-ijlluj2j-lghufoo56].json"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/question-text-changed",
+      "file": "pairs/question-text-changed.elpx",
+      "base": "valid/quiz-trueorfalse-instructions.elpx",
+      "description": "The statement of the first question reworded; htmlView is untouched.",
+      "tags": [
+        "assessment",
+        "json"
+      ],
+      "sha256": "5e66228255c9f4fbeff140062fe131ee85b1a89d2141e08644697893fccb34df",
+      "size": 2866,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-a5qcjku5-utd02uhi9].blocks[block-9edk4lkf-usrbm92qz].idevices[idevice-ijlluj2j-lghufoo56].json"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/encrypted-answer-changed",
+      "file": "pairs/encrypted-answer-changed.elpx",
+      "base": "valid/game-quext-encrypted.elpx",
+      "description": "The right option of the first question changed inside the XOR-obfuscated DataGame payload.",
+      "tags": [
+        "assessment",
+        "datagame",
+        "encrypted"
+      ],
+      "sha256": "ef78e3f269e2660973544c45ec176861d35abf302379b7df3c85a775cac3ad32",
+      "size": 2845,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-7tekkvkv-pk9ut7fdn].blocks[block-he7zy9yu-zpyyx7j7a].idevices[idevice-i0n7j20x-y7xd01gsm].html"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/teacher-only-exposed",
+      "file": "pairs/teacher-only-exposed.elpx",
+      "base": "valid/visibility.elpx",
+      "description": "The teacher-only block (the answers) made visible to learners.",
+      "tags": [
+        "properties"
+      ],
+      "sha256": "2e42f44656480a8620c82c636a27388d1a75a15cdb860d6fa35424a15b6f2cec",
+      "size": 2891,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-yth9xx2c-cwfftqjt2].blocks[block-djwvgv6o-c1v7ih2up].props.teacherOnly"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/page-moved",
+      "file": "pairs/page-moved.elpx",
+      "base": "valid/navigation-tree.elpx",
+      "description": "Lesson 1.2 moved from Unit 1 to Unit 2.",
+      "tags": [
+        "navigation"
+      ],
+      "sha256": "a67cf9761ddf9f7f290bb2c99bb12d8f7f7e630bf692b522a947299dfd407e52",
+      "size": 3029,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-2vg8kgki-a7wli759t].parent",
+          "changed pages[page-2vg8kgki-a7wli759t].position",
+          "changed pages[page-w093x3nj-i0ciw5nl6].position"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/pages-reordered",
+      "file": "pairs/pages-reordered.elpx",
+      "base": "valid/navigation-tree.elpx",
+      "description": "Unit 1 and Unit 2 swapped; their lessons follow them.",
+      "tags": [
+        "navigation"
+      ],
+      "sha256": "38e663d07b091d7264dc7490fa4fd05d769078d36ac43c8505ceadf4618ea8a9",
+      "size": 3032,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-32ys0z2z-i7o1swtgy].position",
+          "changed pages[page-t6refeuh-z93p0qsna].position"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/license-changed",
+      "file": "pairs/license-changed.elpx",
+      "base": "valid/metadata-full.elpx",
+      "description": "The license (and its URL) changed from share-alike to non-commercial.",
+      "tags": [
+        "metadata"
+      ],
+      "sha256": "7990c308e4c8cc75ca1ba582d201ec3470f90cfa3d02d5e141789486e3880dd3",
+      "size": 2952,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed metadata.pp_license",
+          "changed metadata.pp_licenseUrl"
+        ],
+        "filesChanged": []
       }
     }
   ]
