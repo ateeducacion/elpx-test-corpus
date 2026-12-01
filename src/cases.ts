@@ -49,7 +49,7 @@ const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['for
   format,
   odeId: newOdeId(r),
   theme: 'base',
-  // The defaults eXeLearning 4 writes on save, so a round trip through eXeLearning keeps the summary.
+  // The defaults eXeLearning 4.0.6 writes on save, so a round trip through eXeLearning keeps the summary.
   meta: {
     pp_title: 'Untitled',
     pp_lang: 'en',
@@ -61,6 +61,8 @@ const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['for
     pp_addAccessibilityToolbar: 'false',
     pp_addMathJax: 'false',
     exportSource: 'true',
+    pp_passScore: '5',
+    pp_passScoreEveryActivity: 'false',
     ...meta,
   },
   pages,
@@ -334,7 +336,7 @@ export const CASES: Case[] = [
           pp_keywords: 'agua, ciclo, ciencias',
           pp_category: 'Natural sciences',
           pp_theme: 'base',
-          pp_exelearning_version: '4.0.5',
+          pp_exelearning_version: '4.0.6',
           pp_addExeLink: 'true',
           pp_addPagination: 'true',
           pp_addSearchBox: 'false',
@@ -619,7 +621,7 @@ export const CASES: Case[] = [
     id: 'edge/empty-project',
     seed: 1009,
     description:
-      'An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.5 cannot save it again.',
+      'An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.6 cannot save it again.',
     tags: ['v4', 'navigation'],
     opens: true,
     warnings: ['NO_PAGES'],
@@ -726,7 +728,7 @@ export const CASES: Case[] = [
     id: 'invalid/missing-page-id',
     seed: 2006,
     description:
-      'A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.5 fails to import it (stack overflow).',
+      'A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.6 fails to import it (stack overflow, exelearning#2865).',
     tags: ['xml', 'structure'],
     opens: false,
     errors: ['MISSING_PAGE_ID', 'MISSING_BLOCK_PAGE_ID', 'MISSING_COMP_PAGE_ID'],

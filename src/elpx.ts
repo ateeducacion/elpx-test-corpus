@@ -139,7 +139,7 @@ export function contentXml(p: Project): string {
       'odeResource',
       v3
         ? { odeId: p.odeId, odeVersionName: '1', isDownload: 'false', eXeVersion: 'v3.0.2' }
-        : { odeId: p.odeId, odeVersionId: p.odeId, exe_version: '4.0.5' },
+        : { odeId: p.odeId, odeVersionId: p.odeId, exe_version: '4.0.6' },
     ),
     kv('odeProperties', 'odeProperty', p.meta),
     p.pages === null ? '' : `<odeNavStructures>${nl}${pages.join(nl)}${nl}</odeNavStructures>`,

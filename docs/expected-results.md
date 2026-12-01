@@ -51,7 +51,7 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
 ## Fields
 
 - **`opens`** — whether eXeLearning 4's importer accepts the file. Verified against eXeLearning
-  `v4.0.5-16-g406a2158` by `test/upstream.test.ts`. A package can open and still be invalid
+  v4.0.6 by `test/upstream.test.ts`. A package can open and still be invalid
   (`invalid/duplicate-ids`, `invalid/zip-slip`).
 - **`variant`** — `v4`: `content.xml` with namespace and CDATA. `v3`: the 3.0-era bare `<ode>`,
   entity-escaped. `legacy`: eXe 2.x `contentv3.xml`. `null`: not a ZIP, no `content.xml`, or not safely

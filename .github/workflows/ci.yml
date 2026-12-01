@@ -46,8 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # The revision the expectations were verified against; the weekly run uses main.
-      EXELEARNING_REF: ${{ github.event_name == 'schedule' && 'main' || '406a2158623da1862e9f50fdfd5e358b818c9aa8' }}
+      # The release the expectations were verified against; the weekly run uses main.
+      EXELEARNING_REF: ${{ github.event_name == 'schedule' && 'main' || 'v4.0.6' }}
     steps:
       - uses: actions/checkout@v7
         with:

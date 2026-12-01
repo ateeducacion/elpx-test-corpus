@@ -13,27 +13,18 @@ import { compare, summarize, type Summary } from '../src/summary.ts';
 
 const EXE = process.env.EXELEARNING_DIR;
 
-// Known eXeLearning behaviors (verified at v4.0.5-16-g406a2158), undone before comparing so the test
-// still catches anything new. Remove an entry once upstream fixes it.
+// Known eXeLearning issues (verified on v4.0.6), undone before comparing so the test still catches anything
+// new. Remove an entry once upstream fixes it.
 const KNOWN_UPSTREAM_ISSUES: { why: string; undo: (original: Summary, resaved: Summary) => Summary }[] = [
   {
-    why: 'The importer does not read back pp_keywords, pp_category or pp_exelearning_version, so a re-save loses them.',
-    undo: (original, resaved) => ({
-      ...resaved,
-      metadata: {
-        ...resaved.metadata,
-        ...Object.fromEntries(
-          ['pp_keywords', 'pp_category', 'pp_exelearning_version']
-            .filter((k) => k in original.metadata)
-            .map((k) => [k, original.metadata[k] as string]),
-        ),
-      },
-    }),
-  },
-  {
-    why: 'Re-export rewrites references as content/resources/resources/… (always in jsonProperties, in htmlView for subfolders) while the files stay in place: the references break.',
-    undo: (_, resaved) =>
-      JSON.parse(JSON.stringify(resaved).replaceAll('content/resources/resources/', 'content/resources/')),
+    why: 'exelearning#2864: the importer does not read back pp_keywords, pp_category, pp_customStyles, pp_licenseUrl or pp_exelearning_version.',
+    undo: (original, resaved) => {
+      const keys = ['pp_keywords', 'pp_category', 'pp_customStyles', 'pp_licenseUrl', 'pp_exelearning_version'];
+      const restored = Object.fromEntries(
+        keys.filter((k) => k in original.metadata).map((k) => [k, original.metadata[k] as string]),
+      );
+      return { ...resaved, metadata: { ...resaved.metadata, ...restored } };
+    },
   },
 ];
 

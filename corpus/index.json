@@ -12,8 +12,8 @@
         "v4",
         "text"
       ],
-      "sha256": "f7be9d93b13a77f14788234329a49aab6a4aaa52a5fb7b091acef219779ea950",
-      "size": 2498,
+      "sha256": "256c1eb5398d6ba59a44f85c5bdef759be54e642db0954aa79af4eb162df3c22",
+      "size": 2520,
       "expected": {
         "opens": true,
         "valid": true,
@@ -32,7 +32,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "dbe138aee040e4e06297cc3e2799efa2dd22a6953719b440667fa2c350c70cce"
+        "fingerprint": "0260b1e7aee2f0443356ca4954d3968d3b66d8e1e6fa61061e8a403c179f39fb"
       }
     },
     {
@@ -45,8 +45,8 @@
         "v4",
         "navigation"
       ],
-      "sha256": "59bbae2895ff4cb80fdeac5801081f54d67988a8a61640bd8f81fbdc7203440c",
-      "size": 3006,
+      "sha256": "bb03c3d4b17f01486add513c399804ec1a04b12500b7c694bbda76b42ed314c7",
+      "size": 3028,
       "expected": {
         "opens": true,
         "valid": true,
@@ -65,7 +65,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "c0237ebc0149d70f31b68732d460b141b50b36f4e3f7e662f79fec9a14db240c"
+        "fingerprint": "cfb547ad6cb7b826620093503e5ef2fdf324eae38374e6ff663e65747ec1d308"
       }
     },
     {
@@ -79,8 +79,8 @@
         "metadata",
         "unicode"
       ],
-      "sha256": "f81e1ed5d9e8a0f61b8cc981815a9ed98fb6bff8dff89a64f8bab0cdbd2be542",
-      "size": 2927,
+      "sha256": "1b2ee82c9ef48286c56ce25577c9b3c43bb55c155170746a13c025a7c08d492c",
+      "size": 2951,
       "expected": {
         "opens": true,
         "valid": true,
@@ -99,7 +99,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "dc7425eed3d9ae5a853e531063429d628ee8fbb2be8e9f35ba97087ef6dbb4c1"
+        "fingerprint": "ed1d953f754797a787103bb28057015efe2904ec8176ed4c84a63912df90ca00"
       }
     },
     {
@@ -113,8 +113,8 @@
         "idevice:trueorfalse",
         "assessment"
       ],
-      "sha256": "bfb779bbec1077c66644c229f2c0c141e0cc9d9d351e225013dbde8d3517488d",
-      "size": 2744,
+      "sha256": "0488d3332725d05ffeab3da84566571400a8485fd0e06b101be900e8393348ca",
+      "size": 2767,
       "expected": {
         "opens": true,
         "valid": true,
@@ -133,7 +133,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "89babd43dbf88daa97fae1f7eb872235b4ab1285c3e7978667e06ac86decc915"
+        "fingerprint": "5e4a1605553334a3751ae31d647022b9a276555a38e9e82e23f63da1652572eb"
       }
     },
     {
@@ -148,8 +148,8 @@
         "datagame",
         "resources"
       ],
-      "sha256": "4dcad3a3617205186faae4f3ad78ec9f8fab5ef735416dc48c08ec830b351552",
-      "size": 3087,
+      "sha256": "c517c7fb263d4a6f96c3f37dd0ed9318a65797b44bd4983f7ef6d0104749d509",
+      "size": 3109,
       "expected": {
         "opens": true,
         "valid": true,
@@ -174,7 +174,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "2a04c046a0ef360d504a2436bb6d10ee1e26159b4e73cd7f2ec24886297969a0"
+        "fingerprint": "bb07a72cd2a4be394fd84797d81a5e157941cffe35d45b9a9929a2c666587252"
       }
     },
     {
@@ -190,8 +190,8 @@
         "encrypted",
         "assessment"
       ],
-      "sha256": "c691f23e75637b7f1b14a05a192e6e00d977a106d02600a3bc46254c6d67a588",
-      "size": 2822,
+      "sha256": "84a54888c8d9ab25f22121fbf5fd24b433d5e39739aede2aad0872af8979cdb4",
+      "size": 2843,
       "expected": {
         "opens": true,
         "valid": true,
@@ -210,7 +210,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "a1fc496e10464c0fbf707e75dd052d0e5058ff479ed1b85ecf8def4d9e1ea8bb"
+        "fingerprint": "967d196fce6ce494bf3a2ba46ea291365777062d0ebbefd5ed7a269add64ca6f"
       }
     },
     {
@@ -224,8 +224,8 @@
         "idevice:interactive-video",
         "resources"
       ],
-      "sha256": "c82054d9d8ac24bc21789369506e4aa5424317ed5035afcba6a105e7caa5d95f",
-      "size": 2939,
+      "sha256": "41950fdb14a306c42bc3bb7370560fe76fece3a877855b542024b3ee61e9db0a",
+      "size": 2962,
       "expected": {
         "opens": true,
         "valid": true,
@@ -248,7 +248,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "eab505f1ee46d7b454b85f4a5103b1ba1fa7214046baa3a896d303bdb4eeafe0"
+        "fingerprint": "402e5912f9f6caebc64b7fdb29aea26bd0470582803677f78366a543baa10a05"
       }
     },
     {
@@ -262,8 +262,8 @@
         "resources",
         "media"
       ],
-      "sha256": "1074632019f57bc40b45232882fb434eac05131c0361fb38561003b72e69d9a2",
-      "size": 8106,
+      "sha256": "f4d4b2a438b06d9d3f7b27cae728184ca9fbe12aa3c95c0db69d9fd3ab4d9e2b",
+      "size": 8127,
       "expected": {
         "opens": true,
         "valid": true,
@@ -292,7 +292,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "f5f287cb0a8cd1e359a4b5b314cfce183adf6e61b34001fa245e4e3b6b738914"
+        "fingerprint": "4547ee0d6dcb0f562904ef47eeffa022572dc710614a2c8fef452b37faef2903"
       }
     },
     {
@@ -305,8 +305,8 @@
         "v4",
         "properties"
       ],
-      "sha256": "0b64d3a531fc1c9edfab7ac35596c08a94f78a4e2d61f755ba3a32458356cd63",
-      "size": 2873,
+      "sha256": "0f1c0ceab7144d5b0fbcaaf4f7d5eb342cac40d742a9e8feea0ef06b5578eba6",
+      "size": 2896,
       "expected": {
         "opens": true,
         "valid": true,
@@ -325,7 +325,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "cf8885458e3e505360876b3daa6939d00fd43c5cce61756f8921bdfbfb336af9"
+        "fingerprint": "e03d8d2e3a150e2ad42217b878f8e73e00375c89b798f1e6dc889b72895e7d0c"
       }
     },
     {
@@ -338,8 +338,8 @@
         "v3",
         "text"
       ],
-      "sha256": "ec4c772723b0374692d9557ea9c0c9e48907b782ad87c22a9a119782ff06fb59",
-      "size": 1059,
+      "sha256": "a996e47cbb2da7f574ea3cad5a84aa98890a38120d777aa112c725f6a09fd65c",
+      "size": 1078,
       "expected": {
         "opens": true,
         "valid": true,
@@ -358,7 +358,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "ba26c7aa567d046f01dbbc89fe68f5b3699af850bd04e4e566c5d32d1fd1a553"
+        "fingerprint": "e71f54a0307385501090637507e188315d65266c3893821c40ffb419c8397d6c"
       }
     },
     {
@@ -372,8 +372,8 @@
         "seeded",
         "resources"
       ],
-      "sha256": "f8b72311d2fed9deef7783785905f5ff40d5d4afb68cc83bcf2c9fb457b518ec",
-      "size": 6898,
+      "sha256": "767415002fa3303bcbb4a27ea08a804c8bbcbf7e99d5bbc8f44d86930318176b",
+      "size": 6918,
       "expected": {
         "opens": true,
         "valid": true,
@@ -408,7 +408,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "d63384006441f5854a7ec7bf9a8887f52706b088fd4fb64b39840ee39ecdf135"
+        "fingerprint": "1a37a738e1eafed38604555463c1742b85b21669324baab5a91a2488e9295d6f"
       }
     },
     {
@@ -422,8 +422,8 @@
         "seeded",
         "resources"
       ],
-      "sha256": "133540dd9490f9f1230a08b570e608604a3d1e2a6bcdb5d23eaa5f4fe83054ad",
-      "size": 26601,
+      "sha256": "8763f6b10c59b5d45e63501f276c169da886ec50089f8488894e1654ebd3f973",
+      "size": 26626,
       "expected": {
         "opens": true,
         "valid": true,
@@ -532,7 +532,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "23c052481c0851edd7c2f7b2708484ae1d7260f664ac437566751c8cff96561a"
+        "fingerprint": "a2fc98340c6232b2cba5b721605d5d8008c1e7e54b21085edf2e3d9aba8f2223"
       }
     },
     {
@@ -547,8 +547,8 @@
         "resources",
         "large"
       ],
-      "sha256": "dd96455d396f812a6c832d703b11b0ff049a9ba2c8443bfe97fa77442d6c5292",
-      "size": 117838,
+      "sha256": "e93f5d6a4b8da48253d86f2f99dc94fbfca0159fc7d62cee0734129d3baa2b17",
+      "size": 117861,
       "expected": {
         "opens": true,
         "valid": true,
@@ -897,7 +897,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "fcac81e99def73f9dc3110d20b698d6f543b9863f45f0739040ca48592b61217"
+        "fingerprint": "7f33ce87c4d6aac603718d4d75dd50142177688b0e24d2048aaf11aa106b2710"
       }
     },
     {
@@ -911,8 +911,8 @@
         "xml",
         "escaping"
       ],
-      "sha256": "4db561ad415e4a3d2fa66bfd0c94939d328bb800e3d17adfdc7d3c75a82e5ccc",
-      "size": 2525,
+      "sha256": "87fbfae44c36e56232e2fa7d4af0438bb6ea78664fc9d9ad3d020e75da6f8cf7",
+      "size": 2547,
       "expected": {
         "opens": true,
         "valid": true,
@@ -931,7 +931,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "6fc32d8c29b57a9ae09b2f870c2a2e0a4b6212d344ee48ad61d2cc01564b32f4"
+        "fingerprint": "59cc6edd1153325e004fc1bdee14eaa12a863aafd2b73f9f509b6833eed21440"
       }
     },
     {
@@ -945,8 +945,8 @@
         "json",
         "idevice:trueorfalse"
       ],
-      "sha256": "205401bf2a5368a64fc6c45d0d393564b375a799a29159416fbf3f363451b668",
-      "size": 2708,
+      "sha256": "086aeb9d440d17ab1e69c18c67f7d1e9dfdbc5f053f9108f25056ac8c6ed2e51",
+      "size": 2732,
       "expected": {
         "opens": true,
         "valid": true,
@@ -968,7 +968,7 @@
         "warnings": [
           "MALFORMED_JSON_PROPERTIES"
         ],
-        "fingerprint": "215e880a554e7cb2856c67a4beb97a9d1663f548784320d2fc4f398490cf14d0"
+        "fingerprint": "00e5bc249eb75f1ba69c965e177f9a23bb16e6317a8e53ed16fbf44e54985d7f"
       }
     },
     {
@@ -981,8 +981,8 @@
         "v4",
         "resources"
       ],
-      "sha256": "6b85730c70ee3d3409c647da28f8d5b19eb5e207d52fbfdfbec8404860c3edb1",
-      "size": 2770,
+      "sha256": "cf3a8d5b7d86b9b312bf19c3ed4de3e89e9f29c857fee282eca086763fb77027",
+      "size": 2791,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1010,7 +1010,7 @@
         "warnings": [
           "MISSING_RESOURCE"
         ],
-        "fingerprint": "4b5490a3971f353d766a8e13b858309005363604075041ae0de9589fc3632ec0"
+        "fingerprint": "f66a6c0985fa188433b81d5b14e95c8b0171c2204464e9682e274d33a58d8171"
       }
     },
     {
@@ -1023,8 +1023,8 @@
         "v4",
         "resources"
       ],
-      "sha256": "944b4039b77f447246a050ab1a4adcad8233c6e531700382c1903ea1d8a6b592",
-      "size": 2953,
+      "sha256": "4f2decc5407305933612ede7af85fd99f098276f99332ddbdba209ba37648bc0",
+      "size": 2980,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1052,7 +1052,7 @@
         "warnings": [
           "UNUSED_RESOURCE"
         ],
-        "fingerprint": "8337d7bc4239c78cb6d1324b46594c101ee53e78ab5eb03af31cb7d1435538cb"
+        "fingerprint": "27a248f7ddf82d0fbcd768fac0cf40e3d5ca5fbc022fa8f1753c3704108e6d3e"
       }
     },
     {
@@ -1065,8 +1065,8 @@
         "v4",
         "resources"
       ],
-      "sha256": "2ed4fc46df7b45bad3cc93348d458fd15e317cba0d31bb05395230f8799a2045",
-      "size": 2986,
+      "sha256": "c81ad759e99c44814e6bed34c66721800b133e27b4ed561a9c42cdfc7b3a13e4",
+      "size": 3007,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1093,7 +1093,7 @@
         "warnings": [
           "DUPLICATE_RESOURCE"
         ],
-        "fingerprint": "88e2dc72edf9a1ebd6b4b00a367b74a3b804071fb1398260a2d65ee59de42942"
+        "fingerprint": "360f78337c82f90ce4bb9c806857dfd6316bf774d3927433a4cd51d4166b3d4c"
       }
     },
     {
@@ -1107,8 +1107,8 @@
         "resources",
         "filenames"
       ],
-      "sha256": "dd105db06ea46cff8119df5ea33d57ec561a82b238f64b9dbe40fcccf4a09f7c",
-      "size": 2980,
+      "sha256": "f5a49e06816fadfe33e1f8666f173be5f46b34421a6bacb183aa0d3210ca91cb",
+      "size": 3006,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1135,7 +1135,7 @@
         "warnings": [
           "CASE_COLLISION"
         ],
-        "fingerprint": "57de90c5a84ad505a35b4d68c35ca191f88121a01d482b08e11249212fbe5796"
+        "fingerprint": "61445195135afddf7e290befacd1ef60e5670d79c8315776030fc3ed45cc6efa"
       }
     },
     {
@@ -1150,8 +1150,8 @@
         "filenames",
         "unicode"
       ],
-      "sha256": "5405daf016527c5a7ed429818cfd86d2641e6f986c06f977df2509f8723dd535",
-      "size": 3290,
+      "sha256": "3d695bf577268ca7090414232b565f5e95f56db1735c005ff03e23ec6bf1c47f",
+      "size": 3312,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1178,7 +1178,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "0786967cc349cb9802a6e042c2b60ae209c2adb55c8400b54dda35502b807b5e"
+        "fingerprint": "72597a73de9e5706be3cad20a541945c8a278c5408efbdf04b555381c4082a03"
       }
     },
     {
@@ -1191,8 +1191,8 @@
         "v4",
         "navigation"
       ],
-      "sha256": "977906f6a86429ede8823e25dba5f5a103f51804b8befce6f7668b637c73dcf9",
-      "size": 2614,
+      "sha256": "03674b4a4a92d861a81b8a380c0cf275edc36ef49cba123cc26685fb501173f5",
+      "size": 2638,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1213,7 +1213,7 @@
         "warnings": [
           "ORPHAN_PAGE"
         ],
-        "fingerprint": "21bd4b31df6a841a7a1c81b91dda0f768fc3b5e1c9aad7b9460dad27a9c4b3bc"
+        "fingerprint": "99ccf3aeec45008f1526ed9ad039bc4fd8cbf2dfd971fa9a5744cdf2df7e2f64"
       }
     },
     {
@@ -1221,13 +1221,13 @@
       "file": "edge/empty-project.elpx",
       "category": "edge",
       "seed": 1009,
-      "description": "An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.5 cannot save it again.",
+      "description": "An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.6 cannot save it again.",
       "tags": [
         "v4",
         "navigation"
       ],
-      "sha256": "78f30b5a93f3cbffdff621caa550f174201d91bd28f4177f3e8fd17a133b5776",
-      "size": 2029,
+      "sha256": "90f71117dcf4559657cd231223ce1f415e7d32d80aa861edbb740928487e01ca",
+      "size": 2054,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1246,7 +1246,7 @@
         "warnings": [
           "NO_PAGES"
         ],
-        "fingerprint": "5b0b346935fd4631f971f795ca60d23d38def203ca15fb828ffa283539869347"
+        "fingerprint": "70aadb65744ee63a18c5309cc757c376d6e0c5af010dd83bee59f7b53bd1d167"
       }
     },
     {
@@ -1259,8 +1259,8 @@
         "v4",
         "idevice:unknown"
       ],
-      "sha256": "71ccc29177c10186e21cb5ed91f3578c3e0cafcaa3151783f0adef6cee74f012",
-      "size": 2485,
+      "sha256": "3909a9dc475f70b02ec2dfa4508b1d6cec5e7cd28e263723d053ea9bcca428a0",
+      "size": 2508,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1279,7 +1279,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "4d381f8174369c3e927613e1577c1ff42c21583277dd984dfb1185ab818b5c08"
+        "fingerprint": "ce3b26e62e6b31f6ee9e888738965ee7b844df9d838a3e0aad1ef36b6d457b78"
       }
     },
     {
@@ -1292,8 +1292,8 @@
         "v4",
         "zip"
       ],
-      "sha256": "ed3ae8375843caa9a8b12a0926dfd6117ed5a30f7437011d163470a7da56f9e0",
-      "size": 2848,
+      "sha256": "c7ee78b7781b6b87a12fd9edaa320846e590b181fff0d304e1a7a6217b332f6a",
+      "size": 2875,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1316,7 +1316,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "5d6f06836af732ae547331234f106f2e1a872cc0783b33f368a3d41bc333ade1"
+        "fingerprint": "78745a54007021d08b3e267deaa73c2582dbadf5034c4b7eb85a0623556d0635"
       }
     },
     {
@@ -1329,8 +1329,8 @@
         "v4",
         "zip"
       ],
-      "sha256": "9f821c1b4c7307304e835ec2607adbe547894abf983b4cd7c1cbc8aab3bba31b",
-      "size": 2709,
+      "sha256": "414edf6d1cd280dd89464c75581902dbd29f25161bfdd9405f8b677f3cc9cd80",
+      "size": 2732,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1349,7 +1349,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "ef01de03b08c3e7c5d768b95840fd9bdd68ed2c4805f93d98e7a8bd92c36ae59"
+        "fingerprint": "6d6ce00ef8500393e94232902e2873871b7bafa2e36b14664a5b0a401173eb4e"
       }
     },
     {
@@ -1393,8 +1393,8 @@
       "tags": [
         "zip"
       ],
-      "sha256": "a3610a97ad6c72117d3ffe6492b335dbb79073037df8c9b27329c31d524ce454",
-      "size": 1237,
+      "sha256": "c39a52dfce180cbac7c4390f99b7dc97616b034afa4a97e684dc1bc61a07ea58",
+      "size": 1249,
       "expected": {
         "opens": false,
         "valid": false,
@@ -1458,8 +1458,8 @@
       "tags": [
         "xml"
       ],
-      "sha256": "d8931d49015d0b30cbfc4636c030074a24e66c7d7093b49f1f5291250750de5d",
-      "size": 2479,
+      "sha256": "7dbd80cd740dd3d9c2f5200d4820b0949f4e053ae819f87b417e54bdd6bd3ceb",
+      "size": 2502,
       "expected": {
         "opens": false,
         "valid": false,
@@ -1491,8 +1491,8 @@
         "xml",
         "structure"
       ],
-      "sha256": "cb238d507ba28cd93ec9557fbfabd61564a6bbeb6a2b218c70ce5dff04ffeba9",
-      "size": 2012,
+      "sha256": "f7fa7a8cc59c4bf35a9c91b84a4d1a6c37dc168babc57a65ec05936b8e05d7f4",
+      "size": 2034,
       "expected": {
         "opens": true,
         "valid": false,
@@ -1511,7 +1511,7 @@
           "MISSING_NAV_STRUCTURES"
         ],
         "warnings": [],
-        "fingerprint": "e0464c37d4d84eb565190e41153604c58141a866639aff6afd63404a117652a1"
+        "fingerprint": "54e00b8b0ccfb86f91f20350c58dc456fdb458e62eedaf93b86b6d0b0c8ff62d"
       }
     },
     {
@@ -1519,13 +1519,13 @@
       "file": "invalid/missing-page-id.elpx",
       "category": "invalid",
       "seed": 2006,
-      "description": "A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.5 fails to import it (stack overflow).",
+      "description": "A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.6 fails to import it (stack overflow, exelearning#2865).",
       "tags": [
         "xml",
         "structure"
       ],
-      "sha256": "6ba5b263c8012ab2e722b56a088f8f7c406ffc36756bb1228fa26f809eb2de26",
-      "size": 2466,
+      "sha256": "3647f357bc311958fb80045f153c65676a2bfbe60042962c419689793ad9a6ab",
+      "size": 2488,
       "expected": {
         "opens": false,
         "valid": false,
@@ -1562,8 +1562,8 @@
         "structure",
         "ids"
       ],
-      "sha256": "368b6fbea86f32672c3287ee78d59853229f4b39fed3cee4fa4a2924077ebb8d",
-      "size": 2563,
+      "sha256": "9ce0e2f125f13c2cbc6d61d658c836dd347e85ff0e444bb6386bcacdebeb2dae",
+      "size": 2584,
       "expected": {
         "opens": true,
         "valid": false,
@@ -1584,7 +1584,7 @@
           "DUPLICATE_ID"
         ],
         "warnings": [],
-        "fingerprint": "b5faa8841a12dfe39c0cb7bee322e0ea3d40b51d9b43ceeb78c5f1dbf76c31e7"
+        "fingerprint": "cb2971aae5ad879acdeed14b76bc18fc536897d64985e2766923e54fbb26f31c"
       }
     },
     {
@@ -1597,8 +1597,8 @@
         "zip",
         "security"
       ],
-      "sha256": "da255b1552bb0ab539a4dfaa742c0ea1a4a5c39a3d99bf39a0bf634fc50303ff",
-      "size": 1080,
+      "sha256": "f557d09449bc001fb5e2d78c22f30894d6487628ebabd31cae36193fd639ed48",
+      "size": 1103,
       "expected": {
         "opens": true,
         "valid": false,
@@ -1629,8 +1629,8 @@
       "tags": [
         "zip"
       ],
-      "sha256": "2d62154269e8bd10e757bd79e748065f97f8a6dc72a573f9c8ff25adcd1c155c",
-      "size": 5118,
+      "sha256": "25afd71f74143e08a935bf4edfc52bdf10a4b644056158870b5ecf5c4a2c2573",
+      "size": 5164,
       "expected": {
         "opens": false,
         "valid": false,

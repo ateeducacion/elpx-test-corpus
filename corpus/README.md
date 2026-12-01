@@ -26,7 +26,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [edge/case-collision](edge/case-collision.elpx) | Photo.png and photo.png, both referenced: distinct on Linux, the same file on macOS and Windows. | yes | 1 / 1 | ⚠️ CASE_COLLISION |
 | [edge/unicode-filenames](edge/unicode-filenames.elpx) | Resource names with spaces, accents and non-Latin script, referenced percent-encoded. | yes | 1 / 1 |  |
 | [edge/orphan-parent](edge/orphan-parent.elpx) | A page whose odeParentPageId points at no page. eXeLearning drops it silently on import. | yes | 2 / 2 | ⚠️ ORPHAN_PAGE |
-| [edge/empty-project](edge/empty-project.elpx) | An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.5 cannot save it again. | yes | 0 / 0 | ⚠️ NO_PAGES |
+| [edge/empty-project](edge/empty-project.elpx) | An empty <odeNavStructures/>: valid per the DTD and imported, but eXeLearning 4.0.6 cannot save it again. | yes | 0 / 0 | ⚠️ NO_PAGES |
 | [edge/unknown-idevice-type](edge/unknown-idevice-type.elpx) | An iDevice type no eXeLearning version ships; tools must carry it through unchanged. | yes | 1 / 1 |  |
 | [edge/wrapped-in-folder](edge/wrapped-in-folder.elpx) | Every entry under one top-level folder, as GitHub "Download ZIP" produces. The importer strips the prefix. | yes | 1 / 1 |  |
 | [edge/nested-package](edge/nested-package.zip) | A ZIP whose only content is an .elpx. The importer opens the inner package. | yes | 1 / 1 |  |
@@ -35,7 +35,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [invalid/missing-content-xml](invalid/missing-content-xml.elpx) | A ZIP with a web export but no content.xml. | no | 0 / 0 | ❌ CONTENT_XML_MISSING |
 | [invalid/malformed-xml](invalid/malformed-xml.elpx) | content.xml that is not well-formed (an unclosed element). | no | 0 / 0 | ❌ XML_MALFORMED |
 | [invalid/missing-nav-structures](invalid/missing-nav-structures.elpx) | No <odeNavStructures> element, required by the DTD. eXeLearning imports it as 0 pages with a warning. | yes | 0 / 0 | ❌ MISSING_NAV_STRUCTURES |
-| [invalid/missing-page-id](invalid/missing-page-id.elpx) | A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.5 fails to import it (stack overflow). | no | 1 / 1 | ❌ MISSING_BLOCK_PAGE_ID<br>❌ MISSING_COMP_PAGE_ID<br>❌ MISSING_PAGE_ID |
+| [invalid/missing-page-id](invalid/missing-page-id.elpx) | A page (and its block and iDevice) without <odePageId>. eXeLearning 4.0.6 fails to import it (stack overflow, exelearning#2865). | no | 1 / 1 | ❌ MISSING_BLOCK_PAGE_ID<br>❌ MISSING_COMP_PAGE_ID<br>❌ MISSING_PAGE_ID |
 | [invalid/duplicate-ids](invalid/duplicate-ids.elpx) | Two pages and two iDevices sharing ids; navigation and links become ambiguous. | yes | 2 / 2 | ❌ DUPLICATE_ID |
 | [invalid/zip-slip](invalid/zip-slip.elpx) | An entry whose path climbs out of the extraction folder ("../"). eXeLearning ignores it; a tool must never write it to disk. | yes | 0 / 0 | ❌ UNSAFE_PATH |
 | [invalid/multiple-nested-packages](invalid/multiple-nested-packages.zip) | A ZIP holding two .elpx and no content.xml; the importer refuses to guess. | no | 0 / 0 | ❌ NESTED_PACKAGE_AMBIGUOUS |
