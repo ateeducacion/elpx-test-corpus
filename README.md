@@ -52,7 +52,7 @@ or add the repository as a git submodule, then read `corpus/index.json`.
 With Bun:
 
 ```bash
-bun add -d github:ateeducacion/elpx-test-corpus#v0.2.1
+bun add -d github:ateeducacion/elpx-test-corpus#v0.2.2
 ```
 
 ```ts

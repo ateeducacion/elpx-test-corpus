@@ -1,6 +1,6 @@
 {
   "name": "elpx-test-corpus",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Shared test corpus of eXeLearning .elpx projects: valid, invalid and edge cases with expected results, generated deterministically from seeds.",
   "license": "AGPL-3.0-or-later",
   "private": true,
@@ -39,7 +39,7 @@
     "typecheck": "bun check --no-script",
     "test": "bun test",
     "test:upstream": "bun test test/upstream.test.ts",
-    "check": "bun run lint && bun run typecheck && bun run check:corpus && bun run build && bun test"
+    "check": "bun run lint && bun run build && bun run typecheck && bun run check:corpus && bun test"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",

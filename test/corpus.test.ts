@@ -15,6 +15,7 @@ import {
   fingerprint,
   openPackage,
   parseContentXml,
+  resourcesOf,
   stripResourcePaths,
   summarize,
 } from '../src/summary.ts';
@@ -44,6 +45,10 @@ describe.each(index.cases.map((c) => [c.id, c] as const))('%s', (_, c) => {
     if (c.category === 'edge') expect([e.opens, e.errors.length]).toEqual([true, 0]);
     if (c.category === 'invalid') expect(e.errors.length).toBeGreaterThan(0);
   });
+
+  if (e.fingerprint) {
+    test('resources read back from the package match the model', () => expect(resourcesOf(bytes)).toEqual(e.resources));
+  }
 
   // The independent check: the summary parsed back from the written bytes equals the one computed from the model.
   if (e.fingerprint) {

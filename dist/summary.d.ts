@@ -55,3 +55,20 @@ export declare const fingerprint: (s: Summary) => string;
 export declare function compare(a: Summary, b: Summary): string[];
 /** `compare` without the values: `changed pages[id].title`, `added pages[id]`… */
 export declare const changedPaths: (a: Summary, b: Summary) => string[];
+export interface Resources {
+    /** Files under content/resources/. */
+    present: string[];
+    /** Files the content refers to, as package paths. */
+    referenced: string[];
+    /** Referenced, not present. */
+    missing: string[];
+    /** Present, not referenced. */
+    unused: string[];
+}
+/** The package path a `{{context_path}}/<path>` reference points at, in its long or its short form. */
+export declare const resourcePath: (reference: string) => string;
+/**
+ * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
+ * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
+ */
+export declare function resourcesOf(bytes: Uint8Array): Resources;

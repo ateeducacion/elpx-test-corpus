@@ -339,6 +339,34 @@ function compare(a, b) {
   return out;
 }
 const changedPaths = (a, b) => compare(a, b).map((line) => line.replace(/^(changed [^:]+): [\s\S]*$/, "$1"));
+const decodePath = (path) => {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+};
+const resourcePath = (reference) => {
+  const path = decodePath(reference);
+  return path.startsWith("content/resources/") ? path : `content/resources/${path}`;
+};
+function resourcesOf(bytes) {
+  const present = Object.keys(openPackage(bytes)).filter((n) => n.startsWith("content/resources/") && !n.endsWith("/")).sort();
+  const refs = new Set;
+  for (const page of summarize(bytes).pages)
+    for (const block of page.blocks)
+      for (const d of block.idevices)
+        for (const m of `${d.html}
+${d.json}`.matchAll(RESOURCE_REFERENCE))
+          refs.add(resourcePath(m[1]));
+  const referenced = [...refs].sort();
+  return {
+    present,
+    referenced,
+    missing: referenced.filter((n) => !present.includes(n)),
+    unused: present.filter((n) => !refs.has(n))
+  };
+}
 
 // src/cases.ts
 const category = (c) => c.id.split("/")[0];
@@ -1018,10 +1046,8 @@ function referencedResources(p) {
     for (const b of page.blocks)
       for (const d of b.idevices)
         for (const m of `${d.html}
-${d.json}`.matchAll(RESOURCE_REFERENCE)) {
-          const path = decodeURIComponent(m[1]);
-          refs.add(path.startsWith("content/resources/") ? path : `content/resources/${path}`);
-        }
+${d.json}`.matchAll(RESOURCE_REFERENCE))
+          refs.add(resourcePath(m[1]));
   return [...refs].sort();
 }
 const firstIdevice = (p) => p.pages?.[0]?.blocks[0]?.idevices[0];
@@ -1293,6 +1319,7 @@ export {
   loadIndex,
   openPackage,
   readCorpusFile,
+  resourcesOf,
   stripResourcePaths,
   summarize
 };

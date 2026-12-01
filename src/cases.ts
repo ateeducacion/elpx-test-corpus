@@ -19,7 +19,7 @@ import {
   zip,
 } from './elpx.ts';
 import { pdf, png, svg, wav } from './media.ts';
-import { RESOURCE_REFERENCE } from './summary.ts';
+import { RESOURCE_REFERENCE, resourcePath } from './summary.ts';
 
 export type Category = 'valid' | 'edge' | 'invalid';
 
@@ -868,10 +868,7 @@ export function referencedResources(p: Project): string[] {
   for (const page of p.pages ?? [])
     for (const b of page.blocks)
       for (const d of b.idevices)
-        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) {
-          const path = decodeURIComponent(m[1] as string);
-          refs.add(path.startsWith('content/resources/') ? path : `content/resources/${path}`);
-        }
+        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) refs.add(resourcePath(m[1] as string));
   return [...refs].sort();
 }
 

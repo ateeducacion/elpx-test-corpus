@@ -60,6 +60,7 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
   `jsonProperties`, percent-decoded, in both forms eXeLearning resolves: the long
   `{{context_path}}/content/resources/<path>` and the short `{{context_path}}/<path>`. References that live only inside
   XOR-obfuscated DataGame payloads are not listed: the sibling link anchors carry them, as in eXeLearning.
+  `resourcesOf(bytes)` computes the same four lists for any package, for example a tool's output.
 - **`errors` / `warnings`** — diagnostic codes, below. A tool may use its own codes; map them to these in
   its tests. `MISSING_RESOURCE` and `UNUSED_RESOURCE` are derived from `resources`.
 - **`fingerprint`** — see [Semantic fingerprint](#semantic-fingerprint). `null` when the package does

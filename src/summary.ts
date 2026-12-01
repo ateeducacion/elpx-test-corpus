@@ -224,3 +224,51 @@ export function compare(a: Summary, b: Summary): string[] {
 /** `compare` without the values: `changed pages[id].title`, `added pages[id]`… */
 export const changedPaths = (a: Summary, b: Summary): string[] =>
   compare(a, b).map((line) => line.replace(/^(changed [^:]+): [\s\S]*$/, '$1'));
+
+export interface Resources {
+  /** Files under content/resources/. */
+  present: string[];
+  /** Files the content refers to, as package paths. */
+  referenced: string[];
+  /** Referenced, not present. */
+  missing: string[];
+  /** Present, not referenced. */
+  unused: string[];
+}
+
+/** A reference's path, percent-decoded; kept as written when it is not valid percent-encoding ("100%"). */
+const decodePath = (path: string): string => {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+};
+
+/** The package path a `{{context_path}}/<path>` reference points at, in its long or its short form. */
+export const resourcePath = (reference: string): string => {
+  const path = decodePath(reference);
+  return path.startsWith('content/resources/') ? path : `content/resources/${path}`;
+};
+
+/**
+ * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
+ * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
+ */
+export function resourcesOf(bytes: Uint8Array): Resources {
+  const present = Object.keys(openPackage(bytes))
+    .filter((n) => n.startsWith('content/resources/') && !n.endsWith('/'))
+    .sort();
+  const refs = new Set<string>();
+  for (const page of summarize(bytes).pages)
+    for (const block of page.blocks)
+      for (const d of block.idevices)
+        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) refs.add(resourcePath(m[1] as string));
+  const referenced = [...refs].sort();
+  return {
+    present,
+    referenced,
+    missing: referenced.filter((n) => !present.includes(n)),
+    unused: present.filter((n) => !refs.has(n)),
+  };
+}

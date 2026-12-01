@@ -14,7 +14,7 @@ A shared test corpus of eXeLearning `.elpx` packages, with expected results, for
 - `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS. `assets/` — media that cannot be
   written in pure JS (the MP4), committed with its provenance.
 - `src/summary.ts` — `openPackage` (unwrap, nested, rejects unsafe paths), `summarize`, `fingerprint`,
-  `compare`, `changedPaths`, `stripResourcePaths`. This is the semantic contract other tools test against.
+  `compare`, `changedPaths`, `stripResourcePaths`, `resourcesOf`. This is the semantic contract other tools test against.
 - `src/corpus.ts` — turns cases into files, `corpus/index.json` and `corpus/README.md`.
 - `src/cli.ts` — `generate`, `check`, `summary`, `compare`. `src/index.ts` — library exports.
 - `dist/` — the library compiled (`bun run build`: one JS file and its `.d.ts`). Committed, because other

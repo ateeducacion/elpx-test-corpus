@@ -12,6 +12,8 @@ export {
   detectVariant,
   fingerprint,
   openPackage,
+  type Resources,
+  resourcesOf,
   stripResourcePaths,
   type Summary,
   summarize,
