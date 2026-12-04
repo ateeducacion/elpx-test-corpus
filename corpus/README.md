@@ -17,6 +17,9 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/v3-entity-escaped](valid/v3-entity-escaped.elpx) | An eXeLearning 3.0-era package: bare <ode> on one line, htmlView and jsonProperties entity-escaped instead of CDATA. | yes | 1 / 1 |  |
 | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | A true/false game as the editor saves it: the instructions are the only text in htmlView; questions and solutions are only in jsonProperties. | yes | 1 / 1 |  |
 | [valid/video](valid/video.elpx) | A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice. | yes | 1 / 1 |  |
+| [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe. | yes | 1 / 2 |  |
+| [valid/lomloe-interdisciplinary](valid/lomloe-interdisciplinary.elpx) | An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial. | yes | 1 / 1 |  |
+| [valid/lomloe-teacher-only](valid/lomloe-teacher-only.elpx) | The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it. | yes | 1 / 2 |  |
 | [valid/seeded-small](valid/seeded-small.elpx) | Seeded random course: 8 pages, depth ≤ 2. | yes | 8 / 28 |  |
 | [valid/seeded-medium](valid/seeded-medium.elpx) | Seeded random course: 40 pages, depth ≤ 4. | yes | 40 / 153 |  |
 | [valid/seeded-large](valid/seeded-large.elpx) | Seeded random course: 200 pages, depth ≤ 6. For performance and scale. | yes | 200 / 809 |  |
@@ -33,6 +36,11 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [edge/wrapped-in-folder](edge/wrapped-in-folder.elpx) | Every entry under one top-level folder, as GitHub "Download ZIP" produces. The importer strips the prefix. | yes | 1 / 1 |  |
 | [edge/nested-package](edge/nested-package.zip) | A ZIP whose only content is an .elpx. The importer opens the inner package. | yes | 1 / 1 |  |
 | [edge/references-short-form](edge/references-short-form.elpx) | References written as {{context_path}}/<path>, without content/resources/: the form of eXeLearning 4.0.0-4.0.2 packages and of some converters. eXeLearning resolves both forms. | yes | 1 / 1 |  |
+| [edge/lomloe-unknown-code](edge/lomloe-unknown-code.elpx) | A saber whose code is malformed in the dataset itself ("BLAM02SBII.1." with a trailing dot, shared by five saberes): no curriculum element has that code. | yes | 1 / 1 |  |
+| [edge/lomloe-stale-text](edge/lomloe-stale-text.elpx) | A criterio whose copied description differs from the official one: B6RO01CE3.3 as the dataset has it, without its first word ("Identificar"). | yes | 1 / 1 |  |
+| [edge/lomloe-summary-mismatch](edge/lomloe-summary-mismatch.elpx) | lomloeSummaryHtml (what the export shows) lists a criterio that lomloeSelections (what the editor reloads) does not have. | yes | 1 / 1 |  |
+| [edge/lomloe-malformed-selections](edge/lomloe-malformed-selections.elpx) | lomloeSelections with a criterio missing its codigoCriterio and an element of an unknown type; the summary was rendered from them. | yes | 1 / 1 |  |
+| [edge/lomloe-empty](edge/lomloe-empty.elpx) | A lomloe iDevice added and saved with nothing selected: no curriculum declared. | yes | 1 / 1 |  |
 | [invalid/not-a-zip](invalid/not-a-zip.elpx) | Random bytes with an .elpx extension. | no | 0 / 0 | ❌ ZIP_INVALID |
 | [invalid/truncated-zip](invalid/truncated-zip.elpx) | A valid package cut in half: no central directory. | no | 0 / 0 | ❌ ZIP_INVALID |
 | [invalid/missing-content-xml](invalid/missing-content-xml.elpx) | A ZIP with a web export but no content.xml. | no | 0 / 0 | ❌ CONTENT_XML_MISSING |
@@ -58,4 +66,6 @@ A case and a variant of it with one known change, for tools that compare or tran
 | [pairs/teacher-only-exposed](pairs/teacher-only-exposed.elpx) | [valid/visibility](valid/visibility.elpx) | The teacher-only block (the answers) made visible to learners. | no | no |
 | [pairs/page-moved](pairs/page-moved.elpx) | [valid/navigation-tree](valid/navigation-tree.elpx) | Lesson 1.2 moved from Unit 1 to Unit 2. | no | no |
 | [pairs/pages-reordered](pairs/pages-reordered.elpx) | [valid/navigation-tree](valid/navigation-tree.elpx) | Unit 1 and Unit 2 swapped; their lessons follow them. | no | no |
+| [pairs/lomloe-partial-changed](pairs/lomloe-partial-changed.elpx) | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | The declared criterio marked as only partially addressed, as the editor saves it: selection and summary. | no | no |
+| [pairs/lomloe-criterion-removed](pairs/lomloe-criterion-removed.elpx) | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | The declared criterio removed; only the two saberes remain. | no | no |
 | [pairs/license-changed](pairs/license-changed.elpx) | [valid/metadata-full](valid/metadata-full.elpx) | The license (and its URL) changed from share-alike to non-commercial. | no | no |

@@ -21,6 +21,14 @@ export interface Case {
 export declare const category: (c: Case) => Category;
 /** eXeLearning's `helpers.encrypt`: XOR 146 per UTF-16 code unit, then legacy `escape()`. */
 export declare const xor146: (s: string) => string;
+/** One curriculum element as the lomloe editor stores it in `lomloeSelections`. */
+type LomloeSelection = Record<string, unknown> & {
+    type: string;
+};
+/** The official text, as curriculo_lomloe_canarias v1.1.5 has it; the dataset dropped its first word. */
+export declare const B6RO01CE3_3_OFFICIAL = "Identificar oportunidades de desarrollo personal, social, acad\u00E9mico o profesional relacionadas con el \u00E1mbito art\u00EDstico, comprendiendo su valor a\u00F1adido y expresando la opini\u00F3n personal de forma cr\u00EDtica y respetuosa.";
+/** `generateSummaryHtml()` of the lomloe editor (lomloe/edition/lomloe.js), with its English UI strings. */
+export declare function lomloeSummary(sels: LomloeSelection[]): string;
 export declare const CASES: Case[];
 /**
  * Resources a project's HTML and JSON reference, as package paths, decoded. Both forms count:
@@ -41,3 +49,4 @@ export interface Pair {
     repack?(files: Record<string, Uint8Array>): Record<string, Uint8Array>;
 }
 export declare const PAIRS: Pair[];
+export {};
