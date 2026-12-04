@@ -542,6 +542,44 @@
       }
     },
     {
+      "id": "valid/lomloe-with-quiz",
+      "file": "valid/lomloe-with-quiz.elpx",
+      "category": "valid",
+      "seed": 16,
+      "description": "A small learning situation: the curriculum declaration on its own \"Fundamentación curricular\" page, sibling of the pages with the task and with a visible true/false quiz.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "assessment"
+      ],
+      "sha256": "136a818291ad12801cbde9f0c212515e8c54b139a343a41942f00be9f6341218",
+      "size": 4035,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 3,
+        "blocks": 3,
+        "idevices": 3,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 1,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "45afd25fb213c3475ca9373a1f50fbc48908111c0c9cd870b861e88680225aac"
+      }
+    },
+    {
       "id": "valid/seeded-small",
       "file": "valid/seeded-small.elpx",
       "category": "valid",

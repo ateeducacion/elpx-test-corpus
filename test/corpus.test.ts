@@ -139,6 +139,14 @@ describe('edge cases are what they claim', () => {
     const b = blocks.find((x) => x.idevices.some((d) => d.type === 'lomloe'));
     expect(b?.props.teacherOnly).toBe('true');
   });
+  test('lomloe-with-quiz declares criterios on their own page, beside a visible quiz on another page', () => {
+    const pages = summarize(bytesOf('valid/lomloe-with-quiz')).pages;
+    const pageOf = (type: string) => pages.find((p) => p.blocks.some((b) => b.idevices.some((d) => d.type === type)));
+    expect(pageOf('lomloe')?.title).toBe('Fundamentación curricular');
+    expect(pageOf('trueorfalse')?.title).toBe('Comprueba lo aprendido');
+    expect(pageOf('trueorfalse')?.parent).toBe('');
+    expect(lomloeOf('valid/lomloe-with-quiz').lomloeSelections.map((s) => s.codigoCriterio)).toEqual(['SBIG01CE1.1']);
+  });
   test('v3 has entity-escaped content and no CDATA', () => {
     const xml = strFromU8(openPackage(bytesOf('valid/v3-entity-escaped'))['content.xml'] as Uint8Array);
     expect(xml).not.toContain('CDATA');

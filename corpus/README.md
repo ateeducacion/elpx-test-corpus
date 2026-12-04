@@ -20,6 +20,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe. | yes | 1 / 2 |  |
 | [valid/lomloe-interdisciplinary](valid/lomloe-interdisciplinary.elpx) | An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial. | yes | 1 / 1 |  |
 | [valid/lomloe-teacher-only](valid/lomloe-teacher-only.elpx) | The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it. | yes | 1 / 2 |  |
+| [valid/lomloe-with-quiz](valid/lomloe-with-quiz.elpx) | A small learning situation: the curriculum declaration on its own "Fundamentación curricular" page, sibling of the pages with the task and with a visible true/false quiz. | yes | 3 / 3 |  |
 | [valid/seeded-small](valid/seeded-small.elpx) | Seeded random course: 8 pages, depth ≤ 2. | yes | 8 / 28 |  |
 | [valid/seeded-medium](valid/seeded-medium.elpx) | Seeded random course: 40 pages, depth ≤ 4. | yes | 40 / 153 |  |
 | [valid/seeded-large](valid/seeded-large.elpx) | Seeded random course: 200 pages, depth ≤ 6. For performance and scale. | yes | 200 / 809 |  |
