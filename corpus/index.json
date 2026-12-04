@@ -437,6 +437,111 @@
       }
     },
     {
+      "id": "valid/lomloe-es-cn",
+      "file": "valid/lomloe-es-cn.elpx",
+      "category": "valid",
+      "seed": 13,
+      "description": "A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "04147a63523b2b62d5bf02144dd942bc658068cb824d881c60731be2da103f71",
+      "size": 3894,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 2,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "6a796086a240ef7eaf1399fc018cab0d4ed79d41f3b4630550ca248efd8a5d4d"
+      }
+    },
+    {
+      "id": "valid/lomloe-interdisciplinary",
+      "file": "valid/lomloe-interdisciplinary.elpx",
+      "category": "valid",
+      "seed": 14,
+      "description": "An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "b5730d45489dda9218a9592eabeaa2577d3e05acc4665e3b1d17ca78f6349473",
+      "size": 3938,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "e0d6d8964585ade202f62ca3f9d0f154115f606a7189e85b3e32042550340ae4"
+      }
+    },
+    {
+      "id": "valid/lomloe-teacher-only",
+      "file": "valid/lomloe-teacher-only.elpx",
+      "category": "valid",
+      "seed": 15,
+      "description": "The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum",
+        "properties"
+      ],
+      "sha256": "900e24d48d40a19031284f13bae434dbf8815d6967893b103fca4cb22786e4a4",
+      "size": 3818,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 2,
+        "idevices": 2,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "324661cee09db802e7c581de91400f6dc5071a28b599ddd7e5b8bc3b85d68c1f"
+      }
+    },
+    {
       "id": "valid/seeded-small",
       "file": "valid/seeded-small.elpx",
       "category": "valid",
@@ -1468,6 +1573,177 @@
       }
     },
     {
+      "id": "edge/lomloe-unknown-code",
+      "file": "edge/lomloe-unknown-code.elpx",
+      "category": "edge",
+      "seed": 1014,
+      "description": "A saber whose code is malformed in the dataset itself (\"BLAM02SBII.1.\" with a trailing dot, shared by five saberes): no curriculum element has that code.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "2a2143cbf9a226b4f4563385c98c737500a18a31daa00313d7d064bb90320c91",
+      "size": 3103,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "9143595278c8b07e5af1e3296c9870186f69eb4b403204931d97d5895fd70254"
+      }
+    },
+    {
+      "id": "edge/lomloe-stale-text",
+      "file": "edge/lomloe-stale-text.elpx",
+      "category": "edge",
+      "seed": 1015,
+      "description": "A criterio whose copied description differs from the official one: B6RO01CE3.3 as the dataset has it, without its first word (\"Identificar\").",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "1320c71fd7d3b3e57d5d7d15511a3eab1983e8ead2e1ac5921d8e0cfd654b628",
+      "size": 3592,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "3deb7f4a1fc5d3dea6f5bbeaae7220aa6bd3e13890161834b0f643b8593c6302"
+      }
+    },
+    {
+      "id": "edge/lomloe-summary-mismatch",
+      "file": "edge/lomloe-summary-mismatch.elpx",
+      "category": "edge",
+      "seed": 1016,
+      "description": "lomloeSummaryHtml (what the export shows) lists a criterio that lomloeSelections (what the editor reloads) does not have.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "95ebba6af6bd543fa3818fac6b06bde81355f8e15312f1548a90bdd633233e30",
+      "size": 3568,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "ba828e1089974d32394fafb7b7fcd07b50b1ee7df2698f07cb797d10472f8dca"
+      }
+    },
+    {
+      "id": "edge/lomloe-malformed-selections",
+      "file": "edge/lomloe-malformed-selections.elpx",
+      "category": "edge",
+      "seed": 1017,
+      "description": "lomloeSelections with a criterio missing its codigoCriterio and an element of an unknown type; the summary was rendered from them.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum",
+        "json"
+      ],
+      "sha256": "679cd4ea47769724abae80a25bf8470db14ff7c4ddd8ca15946b62599563e081",
+      "size": 3454,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "92dab2f84a491ff7c0bcb3212c2da28fafcdd416f3eb788375b51a7e32a3b911"
+      }
+    },
+    {
+      "id": "edge/lomloe-empty",
+      "file": "edge/lomloe-empty.elpx",
+      "category": "edge",
+      "seed": 1018,
+      "description": "A lomloe iDevice added and saved with nothing selected: no curriculum declared.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "curriculum"
+      ],
+      "sha256": "1a72f59da8931ea33047d58b4d0af973d863aca459d875f3913eecce38af3474",
+      "size": 2642,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "lomloe": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "df3e2c091830959b98f109adc649d9f7f149b50eb76fccd42eef2069bc980a57"
+      }
+    },
+    {
       "id": "invalid/not-a-zip",
       "file": "invalid/not-a-zip.elpx",
       "category": "invalid",
@@ -1949,6 +2225,48 @@
         "changes": [
           "changed pages[page-32ys0z2z-i7o1swtgy].position",
           "changed pages[page-t6refeuh-z93p0qsna].position"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/lomloe-partial-changed",
+      "file": "pairs/lomloe-partial-changed.elpx",
+      "base": "valid/lomloe-es-cn.elpx",
+      "description": "The declared criterio marked as only partially addressed, as the editor saves it: selection and summary.",
+      "tags": [
+        "curriculum",
+        "json"
+      ],
+      "sha256": "305cbebb7a8b6849a1304d72cdaab16c7dafc411fa3c63e49635f2d68067a2e4",
+      "size": 3929,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-39wzr4d1-s584ptyde].blocks[block-7dap0j26-e469x46r5].idevices[idevice-kc21103c-kvnra5kdk].html",
+          "changed pages[page-39wzr4d1-s584ptyde].blocks[block-7dap0j26-e469x46r5].idevices[idevice-kc21103c-kvnra5kdk].json"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/lomloe-criterion-removed",
+      "file": "pairs/lomloe-criterion-removed.elpx",
+      "base": "valid/lomloe-es-cn.elpx",
+      "description": "The declared criterio removed; only the two saberes remain.",
+      "tags": [
+        "curriculum",
+        "json"
+      ],
+      "sha256": "28723b291dc4380bdcb434d70e1312819e6021890372dd2a2d10d47c5175fff3",
+      "size": 3334,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-39wzr4d1-s584ptyde].blocks[block-7dap0j26-e469x46r5].idevices[idevice-kc21103c-kvnra5kdk].html",
+          "changed pages[page-39wzr4d1-s584ptyde].blocks[block-7dap0j26-e469x46r5].idevices[idevice-kc21103c-kvnra5kdk].json"
         ],
         "filesChanged": []
       }

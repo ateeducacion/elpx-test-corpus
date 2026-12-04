@@ -532,6 +532,118 @@ const interactiveVideo = (r, image) => {
   ].join(`
 `), "");
 };
+const BIG = { etapa: "ESO", nivel: "1º ESO", codArea: "BIG", denominacion: "Biología y Geología" };
+const MAT = { etapa: "ESO", nivel: "1º ESO", codArea: "MAT", denominacion: "Matemáticas" };
+const SEP = "\x1F";
+const criterio = (a, codigoComp, descripcionComp, codigoCriterio, descripcionCriterio, competenciasClave, partial = false) => ({
+  id: ["criterio", a.etapa, a.nivel, a.codArea, codigoComp, codigoCriterio].join(SEP),
+  type: "criterio",
+  dataset: "ES-CN",
+  ...a,
+  codigoComp,
+  descripcionComp,
+  codigoCriterio,
+  descripcionCriterio,
+  competenciasClave,
+  partial
+});
+const saber = (a, bloque, nombre, subtitulo1, subtitulo2 = "") => ({
+  id: ["saber", a.etapa, a.nivel, a.codArea, bloque, nombre].join(SEP),
+  type: "saber",
+  dataset: "ES-CN",
+  ...a,
+  bloque,
+  nombre,
+  subtitulo1,
+  subtitulo2
+});
+const SBIG01CE1_1 = criterio(BIG, "SBIGC1", "Interpretar y transmitir información y datos científicos, argumentando sobre ellos y utilizando diferentes formatos, para analizar conceptos y procesos de las ciencias biológicas y geológicas.", "SBIG01CE1.1", "Explicar conceptos y procesos biológicos y geológicos interpretando información en diferentes formatos, con el fin de elaborar conclusiones y compartir conocimiento con actitud cooperativa y respetuosa.", ["CCL1", "CCL2", "STEM4"]);
+const SBIG01SBI_1 = saber(BIG, "I. Proyecto científico", "SBIG01SBI.1", "1. Aproximación a los pasos del método científico (hipótesis, preguntas y conjeturas) a través de ejemplos de la vida cotidiana.");
+const SBIG01SBI_2 = saber(BIG, "I. Proyecto científico", "SBIG01SBI.2", "2. Utilización de estrategias para la búsqueda de información, la colaboración y la comunicación de procesos, resultados o ideas científicas.");
+const SMAT01CE1_1 = criterio(MAT, "SMATC1", "Interpretar, modelizar y resolver problemas de la vida cotidiana y propios de las matemáticas, aplicando diferentes estrategias y formas de razonamiento, para explorar distintas maneras de proceder y obtener posibles soluciones.", "SMAT01CE1.1", "Interpretar problemas matemáticos, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas manuales o digitales, compartiendo ideas y escuchando las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder.", ["CCL1", "CCL2", "STEM1", "CD2", "CC2", "CE3"]);
+const B6RO01CE3_3_OFFICIAL = "Identificar oportunidades de desarrollo personal, social, académico o profesional relacionadas con el ámbito artístico, comprendiendo su valor añadido y expresando la opinión personal de forma crítica y respetuosa.";
+const esc = (s) => s ? escapeXml(String(s)) : "";
+const tip = (s) => s ? ` data-lomloe-tip="${esc(s)}"` : "";
+function lomloeSummary(sels) {
+  if (!sels.length)
+    return "<p>No curriculum elements selected.</p>";
+  const crits = sels.filter((s) => s.type === "criterio");
+  const sabs = sels.filter((s) => s.type === "saber");
+  const sabBadge = (s) => `<span class="lomloe-saber-link-badge"${tip(`${s.subtitulo1 || ""}${s.subtitulo2 ? ` — ${s.subtitulo2}` : ""}`)}>${esc(s.nombre)}</span>`;
+  let h = '<h3 class="lomloe-export-title">LOMLOE Curriculum Foundations</h3><p class="lomloe-export-meta">';
+  h += `Foundations: <strong>LOMLOE — Islas Canarias</strong> &nbsp;|&nbsp; Selected elements: <strong>${sels.length}</strong>`;
+  if (crits.length)
+    h += ` (${crits.length} criteria`;
+  if (sabs.length && crits.length)
+    h += `, ${sabs.length} knowledge)`;
+  else if (crits.length)
+    h += ")";
+  else if (sabs.length)
+    h += ` (${sabs.length} knowledge)`;
+  h += "</p>";
+  if (crits.length) {
+    const groups = new Map;
+    for (const c of crits)
+      groups.set(c.codigoComp ?? "", [...groups.get(c.codigoComp ?? "") ?? [], c]);
+    h += '<table class="lomloe-export-table"><thead><tr>';
+    h += `<th${tip("Specific Competencies")}>Spec. Comp.</th><th${tip("Assessment criteria")}>Eval. Criteria</th>`;
+    h += `<th${tip("Operational descriptors")}>Operational descriptors</th>`;
+    if (sabs.length)
+      h += "<th>Basic knowledge</th>";
+    h += "</tr></thead><tbody>";
+    let first = true;
+    for (const items of groups.values()) {
+      items.forEach((c, i) => {
+        h += "<tr>";
+        if (i === 0) {
+          const where = [c.etapa, c.nivel, c.denominacion].filter(Boolean).join(" · ");
+          const compTip = c.descripcionComp ? `${where}
+
+${c.descripcionComp}` : where;
+          h += `<td rowspan="${items.length}"><strong${tip(compTip)}>${esc(c.codigoComp)}</strong></td>`;
+        }
+        h += `<td><span class="lomloe-criterio-code-badge"${tip(c.descripcionCriterio)}>${esc(c.codigoCriterio)}</span>`;
+        if (c.partial)
+          h += ' <span class="lomloe-partial-indicator">(partial)</span>';
+        h += "</td><td>";
+        for (const cc of c.competenciasClave ?? [])
+          h += `<span class="lomloe-cc-badge"${tip(cc)}>${esc(cc)}</span>`;
+        h += "</td>";
+        if (sabs.length && first) {
+          h += `<td rowspan="${crits.length}" class="lomloe-saberes-cell">${sabs.map(sabBadge).join("")}</td>`;
+          first = false;
+        }
+        h += "</tr>";
+      });
+    }
+    h += "</tbody></table>";
+  }
+  if (sabs.length && !crits.length) {
+    h += '<table class="lomloe-export-table"><thead><tr><th>Basic knowledge</th></tr></thead><tbody>';
+    for (const s of sabs)
+      h += `<tr><td>${sabBadge(s)}</td></tr>`;
+    h += "</tbody></table>";
+  }
+  return h;
+}
+const lomloe = (r, selections, o = {}) => {
+  const id = newId(r, "idevice");
+  const last = selections.at(-1);
+  const summary = o.summary ?? lomloeSummary(selections);
+  return idevice(id, "lomloe", `<div class="lomloeIdeviceContent">
+${summary}
+</div>`, JSON.stringify({
+    ideviceId: id,
+    lomloeDataset: "ES-CN",
+    lomloeActiveTab: last?.type === "saber" ? "saberes" : "competencias",
+    lomloeSelectedEtapa: last?.etapa ?? null,
+    lomloeSelectedNivel: last?.nivel ?? null,
+    lomloeSelectedMateria: last ? { codArea: last.codArea, denominacion: last.denominacion } : null,
+    lomloeSelections: selections,
+    lomloeDescriptors: {},
+    lomloeSummaryHtml: summary
+  }), o.props);
+};
 const pkg = (p, files = {}, xml = contentXml(p)) => ({
   bytes: zip({
     "content.xml": xml,
@@ -778,6 +890,40 @@ const CASES = [
     ]), { "content/resources/clip.mp4": CLIP(), "content/resources/poster.png": png([20, 30, 70], 426, 240) })
   },
   {
+    id: "valid/lomloe-es-cn",
+    seed: 13,
+    description: "A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe.",
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "El método científico", [
+      lomloe(r, [SBIG01CE1_1, SBIG01SBI_1, SBIG01SBI_2]),
+      text2(r, "<p>Formula una pregunta sobre las plantas de tu barrio y diseña cómo comprobarla.</p>")
+    ], { pp_lang: "es" }))
+  },
+  {
+    id: "valid/lomloe-interdisciplinary",
+    seed: 14,
+    description: "An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial.",
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "Datos de un ecosistema", [lomloe(r, [SBIG01CE1_1, { ...SMAT01CE1_1, partial: true }])], {
+      pp_lang: "es"
+    }))
+  },
+  {
+    id: "valid/lomloe-teacher-only",
+    seed: 15,
+    description: "The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it.",
+    tags: ["v4", "idevice:lomloe", "curriculum", "properties"],
+    opens: true,
+    build: (r) => pkg(project(r, { pp_title: "Fundamentación para el docente", pp_lang: "es" }, [
+      page(r, "Inicio", [
+        block(r, "Actividad", [text2(r, "<p>Busca información sobre un volcán de Canarias.</p>")]),
+        block(r, "Fundamentación curricular", [lomloe(r, [SBIG01CE1_1, SBIG01SBI_2])], { teacherOnly: "true" })
+      ])
+    ]))
+  },
+  {
     id: "valid/seeded-small",
     seed: 101,
     description: "Seeded random course: 8 pages, depth ≤ 2.",
@@ -950,6 +1096,71 @@ const CASES = [
     ]), { "content/resources/pic.png": png([120, 0, 120]), "content/resources/img/deep.png": png([0, 120, 120]) })
   },
   {
+    id: "edge/lomloe-unknown-code",
+    seed: 1014,
+    description: 'A saber whose code is malformed in the dataset itself ("BLAM02SBII.1." with a trailing dot, shared by five saberes): no curriculum element has that code.',
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "Dioses y diosas", [
+      lomloe(r, [
+        saber({
+          etapa: "Bachillerato",
+          nivel: "2º Bachillerato",
+          codArea: "LAM",
+          denominacion: "La Mitología y las Artes"
+        }, "II. Personajes de la mitología clásica", "BLAM02SBII.1.", "1  Dioses y diosas:", "1.1  Reconocimiento de los dioses y las diosas preolímpicos, analizando el mito de la sucesión y la Titanomaquia.")
+      ])
+    ], { pp_lang: "es" }))
+  },
+  {
+    id: "edge/lomloe-stale-text",
+    seed: 1015,
+    description: 'A criterio whose copied description differs from the official one: B6RO01CE3.3 as the dataset has it, without its first word ("Identificar").',
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "Proyectos artísticos", [
+      lomloe(r, [
+        criterio({
+          etapa: "Bachillerato",
+          nivel: "1º Bachillerato",
+          codArea: "6RO",
+          denominacion: "Proyectos Artísticos"
+        }, "B6ROC3", "Realizar proyectos artísticos, individuales o colectivos, asumiendo diferentes funciones, seleccionando espacios, técnicas, medios y soportes, e identificando oportunidades de desarrollo personal, social, académico y profesional, para expresar una intención expresiva o funcional y provocar un determinado efecto en el entorno.", "B6RO01CE3.3", B6RO01CE3_3_OFFICIAL.replace(/^Identificar /, ""), ["CCL5", "CPSAA1.2", "CPSAA3.1", "CC3", "CE1", "CCEC3.1"])
+      ])
+    ], { pp_lang: "es" }))
+  },
+  {
+    id: "edge/lomloe-summary-mismatch",
+    seed: 1016,
+    description: "lomloeSummaryHtml (what the export shows) lists a criterio that lomloeSelections (what the editor reloads) does not have.",
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "Resumen desfasado", [lomloe(r, [SBIG01SBI_1], { summary: lomloeSummary([SBIG01CE1_1, SBIG01SBI_1]) })], {
+      pp_lang: "es"
+    }))
+  },
+  {
+    id: "edge/lomloe-malformed-selections",
+    seed: 1017,
+    description: "lomloeSelections with a criterio missing its codigoCriterio and an element of an unknown type; the summary was rendered from them.",
+    tags: ["v4", "idevice:lomloe", "curriculum", "json"],
+    opens: true,
+    build: (r) => {
+      const { codigoCriterio: _, ...noCode } = SBIG01CE1_1;
+      return pkg(one(r, "Selecciones dañadas", [lomloe(r, [noCode, { id: "x", type: "objetivo", dataset: "ES-CN" }])], {
+        pp_lang: "es"
+      }));
+    }
+  },
+  {
+    id: "edge/lomloe-empty",
+    seed: 1018,
+    description: "A lomloe iDevice added and saved with nothing selected: no curriculum declared.",
+    tags: ["v4", "idevice:lomloe", "curriculum"],
+    opens: true,
+    build: (r) => pkg(one(r, "Sin fundamentación", [lomloe(r, [])], { pp_lang: "es" }))
+  },
+  {
     id: "invalid/not-a-zip",
     seed: 2001,
     description: "Random bytes with an .elpx extension.",
@@ -1077,6 +1288,15 @@ const editJson = (d, edit) => {
   edit(game);
   d.json = JSON.stringify(game);
 };
+const editLomloe = (d, edit) => {
+  const data = JSON.parse(d.json);
+  data.lomloeSelections = edit(data.lomloeSelections);
+  data.lomloeSummaryHtml = lomloeSummary(data.lomloeSelections);
+  d.json = JSON.stringify(data);
+  d.html = `<div class="lomloeIdeviceContent">
+${data.lomloeSummaryHtml}
+</div>`;
+};
 const PAIRS = [
   {
     id: "pairs/repacked",
@@ -1168,6 +1388,20 @@ const PAIRS = [
       const [a, b] = [pages.indexOf(pageTitled(p, "Unit 1")), pages.indexOf(pageTitled(p, "Unit 2"))];
       [pages[a], pages[b]] = [pages[b], pages[a]];
     }
+  },
+  {
+    id: "pairs/lomloe-partial-changed",
+    base: "valid/lomloe-es-cn",
+    description: "The declared criterio marked as only partially addressed, as the editor saves it: selection and summary.",
+    tags: ["curriculum", "json"],
+    mutate: (p) => editLomloe(firstIdevice(p), (sels) => sels.map((s) => s.type === "criterio" ? { ...s, partial: true } : s))
+  },
+  {
+    id: "pairs/lomloe-criterion-removed",
+    base: "valid/lomloe-es-cn",
+    description: "The declared criterio removed; only the two saberes remain.",
+    tags: ["curriculum", "json"],
+    mutate: (p) => editLomloe(firstIdevice(p), (sels) => sels.filter((s) => s.type !== "criterio"))
   },
   {
     id: "pairs/license-changed",

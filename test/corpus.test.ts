@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import { strFromU8, strToU8, unzipSync } from 'fflate';
 
-import { CASES, PAIRS, xor146 } from '../src/cases.ts';
+import { B6RO01CE3_3_OFFICIAL, CASES, PAIRS, xor146 } from '../src/cases.ts';
 import { buildAll, type Entry, type PairEntry } from '../src/corpus.ts';
 import { zip } from '../src/elpx.ts';
 import {
@@ -24,6 +24,15 @@ const corpus = buildAll();
 const index = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as { cases: Entry[]; pairs: PairEntry[] };
 const bytesOf = (id: string): Uint8Array =>
   corpus.get((index.cases.find((c) => c.id === id) as Entry).file) as Uint8Array;
+interface Lomloe {
+  lomloeSelections: Record<string, unknown>[];
+  lomloeSummaryHtml: string;
+}
+/** jsonProperties of the first lomloe iDevice of a case. */
+const lomloeOf = (id: string): Lomloe => {
+  const ds = summarize(bytesOf(id)).pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+  return JSON.parse(ds.find((d) => d.type === 'lomloe')?.json ?? '') as Lomloe;
+};
 
 test('ids are unique and seeds are unique', () => {
   expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
@@ -99,6 +108,36 @@ describe('edge cases are what they claim', () => {
     expect(html).not.toContain('Mars');
     const payload = /quext-DataGame js-hidden">([^<]+)</.exec(html)?.[1] ?? '';
     expect(JSON.parse(xor146(unescape(payload))).questionsGame[0].options).toContain('Mars');
+  });
+  test('lomloe-unknown-code declares a saber code with a trailing dot', () => {
+    const [s] = lomloeOf('edge/lomloe-unknown-code').lomloeSelections;
+    expect(s?.nombre).toBe('BLAM02SBII.1.');
+  });
+  test('lomloe-stale-text has a criterio text that is not the official one', () => {
+    const [c] = lomloeOf('edge/lomloe-stale-text').lomloeSelections;
+    expect(c?.codigoCriterio).toBe('B6RO01CE3.3');
+    expect(c?.descripcionCriterio).not.toBe(B6RO01CE3_3_OFFICIAL);
+    expect(B6RO01CE3_3_OFFICIAL.endsWith(c?.descripcionCriterio as string)).toBe(true);
+  });
+  test('lomloe-summary-mismatch shows a criterio the selections do not have', () => {
+    const d = lomloeOf('edge/lomloe-summary-mismatch');
+    expect(d.lomloeSelections.map((s) => s.type)).toEqual(['saber']);
+    expect(d.lomloeSummaryHtml).toContain('SBIG01CE1.1');
+  });
+  test('lomloe-malformed-selections has a criterio without code and an unknown type', () => {
+    const sels = lomloeOf('edge/lomloe-malformed-selections').lomloeSelections;
+    expect(sels.find((s) => s.type === 'criterio')).not.toHaveProperty('codigoCriterio');
+    expect(sels.some((s) => !['criterio', 'saber'].includes(s.type as string))).toBe(true);
+  });
+  test('lomloe-empty declares nothing', () => {
+    const d = lomloeOf('edge/lomloe-empty');
+    expect(d.lomloeSelections).toEqual([]);
+    expect(d.lomloeSummaryHtml).toBe('<p>No curriculum elements selected.</p>');
+  });
+  test('lomloe-teacher-only keeps the declaration in a teacher-only block', () => {
+    const blocks = summarize(bytesOf('valid/lomloe-teacher-only')).pages[0]?.blocks ?? [];
+    const b = blocks.find((x) => x.idevices.some((d) => d.type === 'lomloe'));
+    expect(b?.props.teacherOnly).toBe('true');
   });
   test('v3 has entity-escaped content and no CDATA', () => {
     const xml = strFromU8(openPackage(bytesOf('valid/v3-entity-escaped'))['content.xml'] as Uint8Array);
