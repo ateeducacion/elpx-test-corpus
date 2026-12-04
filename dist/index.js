@@ -924,6 +924,33 @@ const CASES = [
     ]))
   },
   {
+    id: "valid/lomloe-with-quiz",
+    seed: 16,
+    description: 'A small learning situation: the curriculum declaration on its own "Fundamentación curricular" page, sibling of the pages with the task and with a visible true/false quiz.',
+    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "assessment"],
+    opens: true,
+    build: (r) => pkg(project(r, { pp_title: "Volcanes de Canarias", pp_lang: "es" }, [
+      page(r, "Situación de aprendizaje", [
+        block(r, "Reto", [
+          text2(r, "<p>¿Por qué hay volcanes en Canarias? Busca datos y explícalo a tu grupo.</p>")
+        ])
+      ]),
+      page(r, "Comprueba lo aprendido", [
+        block(r, "Cuestionario", [
+          trueOrFalse(r, [
+            ["<p>El Teide es un volcán.</p>", 1, ""],
+            [
+              "<p>Todas las islas Canarias tienen la misma edad.</p>",
+              0,
+              "<p>Las occidentales son más jóvenes.</p>"
+            ]
+          ])
+        ])
+      ]),
+      page(r, "Fundamentación curricular", [block(r, "Fundamentación curricular", [lomloe(r, [SBIG01CE1_1])])])
+    ]))
+  },
+  {
     id: "valid/seeded-small",
     seed: 101,
     description: "Seeded random course: 8 pages, depth ≤ 2.",
