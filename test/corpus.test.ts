@@ -134,6 +134,41 @@ describe('edge cases are what they claim', () => {
     expect(d.lomloeSelections).toEqual([]);
     expect(d.lomloeSummaryHtml).toBe('<p>No curriculum elements selected.</p>');
   });
+  const blocksOf = (id: string) => summarize(bytesOf(id)).pages.flatMap((p) => p.blocks);
+  const textOf = (id: string): string =>
+    blocksOf(id)
+      .flatMap((b) => b.idevices)
+      .map((d) => d.html)
+      .join('');
+  test('the proposals on the official template keep its page tree and their guide in teacher mode', () => {
+    for (const id of ['valid/oa-sin-evaluacion', 'valid/oa-con-evaluacion', 'valid/sa-instrumentos-idevice']) {
+      const pages = summarize(bytesOf(id)).pages;
+      expect(pages.map((p) => p.title).slice(0, 2)).toEqual(['Portada', 'Justificación']);
+      const guide = pages.find((p) => p.title === 'Guía didáctica');
+      const children = pages.filter((p) => p.parent === guide?.id);
+      expect(children.map((p) => p.title)).toContain('Fundamentación curricular');
+      expect(children.flatMap((p) => p.blocks).every((b) => b.props.teacherOnly === 'true')).toBe(true);
+    }
+  });
+  test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
+    expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');
+    expect(textOf('valid/sa-instrumentos-fuera')).not.toContain('de la página «');
+  });
+  test('sa-sin-instrumentos declares no instrument and its only checklist is a self-assessment one', () => {
+    const html = textOf('edge/sa-sin-instrumentos');
+    expect(html).not.toContain('Instrumento:');
+    expect(html).toContain('Lista de cotejo de autoevaluación');
+  });
+  test('plantilla-sin-limpiar keeps template guidance and shows the teacher recommendations to learners', () => {
+    const html = textOf('edge/plantilla-sin-limpiar');
+    for (const leftover of ['borrar antes de publicar', 'Ejemplo de redacción', 'Ejemplo (borrar)', 'Escribir aquí']) {
+      expect(html).toContain(leftover);
+    }
+    const advice = blocksOf('edge/plantilla-sin-limpiar').filter(
+      (b) => b.name === 'Recomendaciones para el profesorado',
+    );
+    expect(advice.some((b) => b.props.teacherOnly === 'false')).toBe(true);
+  });
   test('lomloe-teacher-only keeps the declaration in a teacher-only block', () => {
     const blocks = summarize(bytesOf('valid/lomloe-teacher-only')).pages[0]?.blocks ?? [];
     const b = blocks.find((x) => x.idevices.some((d) => d.type === 'lomloe'));
