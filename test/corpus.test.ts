@@ -150,26 +150,92 @@ describe('edge cases are what they claim', () => {
       expect(children.flatMap((p) => p.blocks).every((b) => b.props.teacherOnly === 'true')).toBe(true);
     }
   });
-  test('the valid proposals carry a reflection on learning; sa-sin-instrumentos stays the negative one', () => {
+  const pageIdevices = (id: string) =>
+    summarize(bytesOf(id)).pages.flatMap((p) =>
+      p.blocks.flatMap((b) => b.idevices.map((d) => ({ page: p.title, block: b, d }))),
+    );
+  test('each proposal has its reflection in a visible activity of the ¿Qué he aprendido? page', () => {
+    const reflections: Record<string, string> = {
+      'valid/oa-sin-evaluacion': 'Escribe una idea y explica qué estrategia',
+      'valid/oa-con-evaluacion': '¿Qué estrategia te ha ayudado a reconocer',
+      'valid/sa-instrumentos-idevice': 'Después de la exposición, ¿qué estrategia',
+      'valid/sa-instrumentos-fuera': 'Después de la exposición, ¿qué estrategia',
+      'edge/sa-sin-instrumentos': '¿Qué estrategia te ha ayudado a identificar',
+    };
+    for (const [id, phrase] of Object.entries(reflections)) {
+      const found = pageIdevices(id).filter(({ d }) => d.html.includes(phrase));
+      expect(found.length).toBeGreaterThan(0);
+      for (const { page, block, d } of found) {
+        expect(page).toBe('¿Qué he aprendido?');
+        expect(block.props.teacherOnly).toBe('false');
+        expect(d.props.visibility).toBe('true');
+      }
+    }
+  });
+  test('each case declares exactly the agreed criteria and saberes', () => {
+    const expected: Record<string, { criterios: string[]; saberes: string[] }> = {
+      'valid/oa-sin-evaluacion': { criterios: ['PC9N06CE5.2'], saberes: ['PC9N06SBI.2.1', 'PC9N06SBI.2.2'] },
+      'valid/oa-con-evaluacion': { criterios: ['SBIG01CE6.1'], saberes: ['SBIG01SBII.3', 'SBIG01SBV.2'] },
+      'valid/sa-instrumentos-idevice': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+      'valid/sa-instrumentos-fuera': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+      'edge/sa-sin-instrumentos': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+    };
+    for (const [id, e] of Object.entries(expected)) {
+      const sels = lomloeOf(id).lomloeSelections as { type: string; codigoCriterio?: string; nombre?: string }[];
+      expect(sels.filter((s) => s.type === 'criterio').map((s) => s.codigoCriterio)).toEqual(e.criterios);
+      expect(sels.filter((s) => s.type === 'saber').map((s) => s.nombre)).toEqual(e.saberes);
+    }
+  });
+  test('oa-sin-evaluacion has no assessment, no instruments and no grading', () => {
+    const html = textOf('valid/oa-sin-evaluacion');
+    expect(html).not.toContain('Instrumento:');
+    expect(html).not.toContain('Ponderación');
+    expect(summarize(bytesOf('valid/oa-sin-evaluacion')).pages.map((p) => p.title)).not.toContain('Evaluación');
+  });
+  test('teacher recommendations stay in teacher mode except the template leftover case', () => {
     for (const id of [
       'valid/oa-sin-evaluacion',
       'valid/oa-con-evaluacion',
       'valid/sa-instrumentos-idevice',
       'valid/sa-instrumentos-fuera',
+      'edge/sa-sin-instrumentos',
     ]) {
-      expect(textOf(id)).toContain('¿Qué ');
+      const advice = pageIdevices(id).filter(({ block }) => block.name === 'Recomendaciones para el profesorado');
+      for (const { block } of advice) expect(block.props.teacherOnly).toBe('true');
     }
-    expect(textOf('valid/oa-sin-evaluacion')).toContain('Escribe una idea y explica qué estrategia');
-    expect(textOf('edge/sa-sin-instrumentos')).not.toContain('¿Qué estrategia');
+    const leftover = pageIdevices('edge/plantilla-sin-limpiar').filter(
+      ({ block }) => block.name === 'Recomendaciones para el profesorado',
+    );
+    expect(leftover.some(({ block }) => block.props.teacherOnly === 'false')).toBe(true);
+  });
+  test('oa-con-evaluacion uses a native checklist and an illustrative rubric table', () => {
+    const devices = pageIdevices('valid/oa-con-evaluacion').map(({ d }) => d);
+    expect(devices.some((d) => d.type === 'checklist' && d.html.includes('listacotejo-DataGame'))).toBe(true);
+    expect(textOf('valid/oa-con-evaluacion')).toContain('Descriptores sintéticos de ejemplo');
   });
   test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
     expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');
     expect(textOf('valid/sa-instrumentos-fuera')).not.toContain('de la página «');
   });
-  test('sa-sin-instrumentos declares no instrument and its only checklist is a self-assessment one', () => {
+  test('sa-sin-instrumentos declares no instrument and its only checklist is a native self-assessment one', () => {
     const html = textOf('edge/sa-sin-instrumentos');
     expect(html).not.toContain('Instrumento:');
-    expect(html).toContain('Lista de cotejo de autoevaluación');
+    const payload = /listacotejo-DataGame js-hidden">([^<]+)</.exec(html)?.[1] ?? '';
+    const data = JSON.parse(xor146(unescape(payload))) as { levels: { item: string }[] };
+    expect(data.levels.map((level) => level.item)).toEqual([
+      'Sé nombrar tres especies protegidas de mi isla.',
+      'He aportado ideas a la propuesta de mi grupo.',
+      'He hablado con claridad en la exposición.',
+    ]);
   });
   test('plantilla-sin-limpiar keeps template guidance and shows the teacher recommendations to learners', () => {
     const html = textOf('edge/plantilla-sin-limpiar');
@@ -317,5 +383,26 @@ describe('pairs are what they claim', () => {
     const e = pair('pairs/resource-renamed').expected;
     expect([e.equal, e.equalIgnoringResourcePaths]).toEqual([false, true]);
     expect(e.filesChanged).toEqual(['content/resources/images/foto.png', 'content/resources/images/photo.png']);
+  });
+  test('portada-otra-area changes only the area text on the cover', () => {
+    const p = pair('pairs/portada-otra-area');
+    const a = summarize(corpus.get(p.base) as Uint8Array);
+    const b = summarize(corpus.get(p.file) as Uint8Array);
+    expect(b.pages.slice(1)).toEqual(a.pages.slice(1));
+    const [x, y] = [a.pages[0]!.blocks[0]!.idevices[0]!, b.pages[0]!.blocks[0]!.idevices[0]!];
+    const oldArea = 'Conocimiento del Medio Natural, Social y Cultural';
+    expect(y.html).toBe(x.html.replace(oldArea, 'Matemáticas'));
+    expect(JSON.parse(y.json).textTextarea).toBe(JSON.parse(x.json).textTextarea.replace(oldArea, 'Matemáticas'));
+  });
+  test.each([
+    ['pairs/oa-sin-metacognicion', '¿Qué has aprendido sobre el origen'],
+    ['pairs/sa-sin-metacognicion', 'Después de la exposición'],
+  ])('%s removes only the reflection iDevice', (id, phrase) => {
+    const p = pair(id);
+    const all = (file: string) =>
+      summarize(corpus.get(file) as Uint8Array).pages.flatMap((page) => page.blocks.flatMap((block) => block.idevices));
+    const [a, b] = [all(p.base), all(p.file)];
+    expect(b.length).toBe(a.length - 1);
+    expect(b).toEqual(a.filter((d) => !d.html.includes(phrase)));
   });
 });

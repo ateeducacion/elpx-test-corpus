@@ -498,6 +498,18 @@ const xor146 = (s) => {
   return out;
 };
 const encrypt = (s) => escape(xor146(s));
+const checklist = (r, statements, title = "¿Qué sé hacer ahora?") => {
+  const id = newId(r, "idevice");
+  const data = { typeGame: "Cotejo", title, levels: statements.map((item) => ({ item })) };
+  const html = [
+    '<div class="listacotejo-IDevice">',
+    '  <div class="listacotejo-instructions CTJ-instructions"><p style="display: none;">.</p></div>',
+    `  <div class="listacotejo-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div>`,
+    "</div>"
+  ].join(`
+`);
+  return idevice(id, "checklist", html, "");
+};
 const quext = (r, questions) => {
   const id = newId(r, "idevice");
   const data = {
@@ -823,7 +835,7 @@ const islas = (r, leftovers = false) => ({
     ] : [],
     text2(r, "<p>Aprendizaje por descubrimiento guiado: cada página parte de una pregunta, aporta información breve y termina con una actividad interactiva con retroalimentación inmediata.</p>")
   ],
-  resources: "<p>Recurso 1. Mapa geológico de Canarias para el alumnado, GRAFCAN (CC BY 4.0).</p>"
+  resources: "<p>Referencia externa (no incluida en el paquete): mapa geológico de Canarias, GRAFCAN (CC BY 4.0).</p>"
 });
 const paisajes = (r) => ({
   title: "Los paisajes de mi isla",
@@ -866,20 +878,24 @@ const paisajes = (r) => ({
     }
   ],
   learned: [
-    text2(r, "<ul><li>Reconozco el basalto, la toba y la pumita.</li><li>Sé explicar por qué cambian los ecosistemas con la altura.</li><li>Puedo proponer una acción para cuidar un paisaje de mi isla.</li></ul>"),
+    checklist(r, [
+      "Reconozco el basalto, la toba y la pumita.",
+      "Sé explicar por qué cambian los ecosistemas con la altura.",
+      "Puedo proponer una acción para cuidar un paisaje de mi isla."
+    ]),
     text2(r, "<p>¿Qué estrategia te ha ayudado a reconocer las rocas y los ecosistemas? Explica cómo lo has aprendido.</p>")
   ],
   lomloe: lomloe(r, [SBIG01CE6_1, SBIG01SBII_3, SBIG01SBV_2]),
   approach: [
     text2(r, "<p>Aprendizaje basado en la indagación: las actividades del recurso preparan una salida a un espacio natural de la isla, donde el alumnado completa su cuaderno de campo.</p>")
   ],
-  resources: "<p>Recurso 1. Visor de espacios naturales protegidos de Canarias para el profesorado, Gobierno de Canarias.</p>",
+  resources: "<p>Referencia externa (no incluida en el paquete): visor de espacios naturales protegidos de Canarias, Gobierno de Canarias.</p>",
   assessment: [
     teacherBlock(r, "Evaluación", [
       text2(r, "<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>")
     ]),
-    teacherBlock(r, "Rúbrica del criterio SBIG01CE6.1", [
-      text2(r, "<table><tr><th>Insuficiente</th><th>Suficiente/Bien</th><th>Notable</th><th>Sobresaliente</th></tr><tr><td>Describe el paisaje sin relacionar sus elementos.</td><td>Relaciona algunos elementos y nombra un impacto humano.</td><td>Explica la fragilidad del paisaje y propone una acción.</td><td>Argumenta la fragilidad del paisaje y planifica acciones preventivas.</td></tr></table>")
+    teacherBlock(r, "Rúbrica del criterio SBIG01CE6.1 (tabla ilustrativa)", [
+      text2(r, "<p>Descriptores sintéticos de ejemplo; no es la rúbrica oficial LOMLOE Canarias.</p><table><tr><th>Insuficiente</th><th>Suficiente/Bien</th><th>Notable</th><th>Sobresaliente</th></tr><tr><td>Describe el paisaje sin relacionar sus elementos.</td><td>Relaciona algunos elementos y nombra un impacto humano.</td><td>Explica la fragilidad del paisaje y propone una acción.</td><td>Argumenta la fragilidad del paisaje y planifica acciones preventivas.</td></tr></table>")
     ])
   ]
 });
@@ -926,8 +942,15 @@ const guardianes = (r, assessment) => ({
     }
   ],
   learned: [
-    text2(r, assessment === "none" ? "<p>Lista de cotejo de autoevaluación:</p><ul><li>Sé nombrar tres especies protegidas de mi isla.</li><li>He aportado ideas a la propuesta de mi grupo.</li><li>He hablado con claridad en la exposición.</li></ul>" : "<p>Autoevaluación: ¿qué especies protegidas conoces ahora?, ¿qué has aportado a la propuesta de tu grupo?</p><p>Coevaluación de la exposición: valora con tu grupo la claridad y el vocabulario de cada exposición.</p>"),
-    ...assessment === "none" ? [] : [
+    ...assessment === "none" ? [
+      checklist(r, [
+        "Sé nombrar tres especies protegidas de mi isla.",
+        "He aportado ideas a la propuesta de mi grupo.",
+        "He hablado con claridad en la exposición."
+      ]),
+      text2(r, "<p>¿Qué estrategia te ha ayudado a identificar las especies protegidas? Explica cómo lo has aprendido.</p>")
+    ] : [
+      text2(r, "<p>Autoevaluación: ¿qué especies protegidas conoces ahora?, ¿qué has aportado a la propuesta de tu grupo?</p><p>Coevaluación de la exposición: valora con tu grupo la claridad y el vocabulario de cada exposición.</p>"),
       text2(r, "<p>Después de la exposición, ¿qué estrategia te ha ayudado a prepararla? ¿Qué cambiarías en tu manera de aprender?</p>")
     ]
   ],
@@ -935,7 +958,7 @@ const guardianes = (r, assessment) => ({
   approach: [
     text2(r, "<p>Aprendizaje basado en proyectos y trabajo cooperativo: el reto inicial guía la indagación, la salida al entorno y la elaboración del producto final.</p>")
   ],
-  resources: "<p>Recurso 1. Catálogo de especies protegidas de Canarias para el profesorado, Gobierno de Canarias.</p>",
+  resources: "<p>Referencia externa (no incluida en el paquete): catálogo de especies protegidas de Canarias, Gobierno de Canarias.</p>",
   assessment: assessment === "none" ? undefined : [
     teacherBlock(r, "Evaluación", [
       text2(r, [
@@ -1740,6 +1763,32 @@ const PAIRS = [
     mutate: (p) => {
       p.meta.pp_license = "creative commons: attribution - non commercial 4.0";
       p.meta.pp_licenseUrl = "https://creativecommons.org/licenses/by-nc/4.0/";
+    }
+  },
+  {
+    id: "pairs/oa-sin-metacognicion",
+    base: "valid/oa-sin-evaluacion",
+    description: "The same OA without its reflection on learning: OA-004 goes from PASS to REVIEW, and nothing else changes.",
+    tags: ["metacognition", "html"],
+    mutate: (p) => {
+      for (const page of p.pages ?? []) {
+        for (const block of page.blocks) {
+          block.idevices = block.idevices.filter((d) => !d.html.includes("¿Qué has aprendido sobre el origen"));
+        }
+      }
+    }
+  },
+  {
+    id: "pairs/sa-sin-metacognicion",
+    base: "valid/sa-instrumentos-fuera",
+    description: "The same SA without its reflection on learning: SA-008 goes from PASS to REVIEW, and nothing else changes.",
+    tags: ["metacognition", "html"],
+    mutate: (p) => {
+      for (const page of p.pages ?? []) {
+        for (const block of page.blocks) {
+          block.idevices = block.idevices.filter((d) => !d.html.includes("Después de la exposición"));
+        }
+      }
     }
   },
   {
