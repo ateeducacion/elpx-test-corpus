@@ -510,6 +510,21 @@ const checklist = (r, statements, title = "¿Qué sé hacer ahora?") => {
 `);
   return idevice(id, "checklist", html, "");
 };
+const rubric = (r, caption, columns, rows) => {
+  const id = newId(r, "idevice");
+  const head = `<tr><th>&nbsp;</th>${columns.map((column) => `<th>${column}</th>`).join("")}</tr>`;
+  const body = rows.map(([criterion, levels]) => `<tr><th>${criterion}</th>${levels.map((level, n) => `<td>${level} <span>(${n + 1})</span></td>`).join("")}</tr>`).join("");
+  const html = [
+    "<table class='exe-table'>",
+    `<caption>${caption}</caption>`,
+    `<thead>${head}</thead>`,
+    `<tbody>${body}</tbody>`,
+    "</table>",
+    `<p class="exe-rubrics-authorship"><span class="title"><em>${caption}</em></span> <span class="license">(<a href="http://creativecommons.org/licenses/" rel="license nofollow noopener" target="_blank" title="Creative Commons CC-BY-SA">CC BY-SA</a>)</span></p>`,
+    '<ul class="exe-rubrics-strings"><li class="activity">Actividad</li><li class="name">Nombre</li><li class="date">Fecha</li><li class="score">Puntuación</li><li class="notes">Notas</li><li class="reset">Reiniciar</li><li class="print">Imprimir</li><li class="apply">Aplicar</li><li class="newWindow">Ventana nueva</li></ul>'
+  ].join("");
+  return idevice(id, "rubric", html, "");
+};
 const quext = (r, questions) => {
   const id = newId(r, "idevice");
   const data = {
@@ -894,8 +909,18 @@ const paisajes = (r) => ({
     teacherBlock(r, "Evaluación", [
       text2(r, "<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>")
     ]),
-    teacherBlock(r, "Rúbrica del criterio SBIG01CE6.1 (tabla ilustrativa)", [
-      text2(r, "<p>Descriptores sintéticos de ejemplo; no es la rúbrica oficial LOMLOE Canarias.</p><table><tr><th>Insuficiente</th><th>Suficiente/Bien</th><th>Notable</th><th>Sobresaliente</th></tr><tr><td>Describe el paisaje sin relacionar sus elementos.</td><td>Relaciona algunos elementos y nombra un impacto humano.</td><td>Explica la fragilidad del paisaje y propone una acción.</td><td>Argumenta la fragilidad del paisaje y planifica acciones preventivas.</td></tr></table>")
+    teacherBlock(r, "Rúbrica del criterio SBIG01CE6.1", [
+      rubric(r, "Rúbrica ilustrativa del criterio SBIG01CE6.1 (descriptores sintéticos)", ["Insuficiente", "Suficiente/Bien", "Notable", "Sobresaliente"], [
+        [
+          "Paisaje y conservación",
+          [
+            "Describe el paisaje sin relacionar sus elementos.",
+            "Relaciona algunos elementos y nombra un impacto humano.",
+            "Explica la fragilidad del paisaje y propone una acción.",
+            "Argumenta la fragilidad del paisaje y planifica acciones preventivas."
+          ]
+        ]
+      ])
     ])
   ]
 });

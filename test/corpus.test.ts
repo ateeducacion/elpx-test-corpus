@@ -217,10 +217,13 @@ describe('edge cases are what they claim', () => {
     );
     expect(leftover.some(({ block }) => block.props.teacherOnly === 'false')).toBe(true);
   });
-  test('oa-con-evaluacion uses a native checklist and an illustrative rubric table', () => {
-    const devices = pageIdevices('valid/oa-con-evaluacion').map(({ d }) => d);
-    expect(devices.some((d) => d.type === 'checklist' && d.html.includes('listacotejo-DataGame'))).toBe(true);
-    expect(textOf('valid/oa-con-evaluacion')).toContain('Descriptores sintéticos de ejemplo');
+  test('oa-con-evaluacion uses native checklist and rubric iDevices', () => {
+    const found = pageIdevices('valid/oa-con-evaluacion');
+    expect(found.some(({ d }) => d.type === 'checklist' && d.html.includes('listacotejo-DataGame'))).toBe(true);
+    const rubric = found.find(({ d }) => d.type === 'rubric');
+    expect(rubric?.d.html).toContain('exe-rubrics-strings');
+    expect(rubric?.block.props.teacherOnly).toBe('true');
+    expect(textOf('valid/oa-con-evaluacion')).toContain('descriptores sintéticos');
   });
   test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
     expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');

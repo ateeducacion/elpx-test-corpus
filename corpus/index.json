@@ -633,8 +633,8 @@
         "oa",
         "assessment"
       ],
-      "sha256": "0a868679289aa48910bc74560497121cd12f90e0b46dde787153ac4169382b6e",
-      "size": 7217,
+      "sha256": "acb3395ac4d34fe3cafefa22c2cba3faf11dba0532d366b2988223dc7f371305",
+      "size": 7501,
       "expected": {
         "opens": true,
         "valid": true,
@@ -645,7 +645,8 @@
         "ideviceTypes": {
           "checklist": 1,
           "lomloe": 1,
-          "text": 12,
+          "rubric": 1,
+          "text": 11,
           "trueorfalse": 2
         },
         "resources": {
@@ -656,7 +657,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "abe5416a483235b8325cc6a9215bd5a099b1c2830d16e3bb4194eac188958321"
+        "fingerprint": "c52bcb947a5f34e8b62f68b2c9e672e5cc27579ac90d9ba1f51191e65b189d98"
       }
     },
     {
