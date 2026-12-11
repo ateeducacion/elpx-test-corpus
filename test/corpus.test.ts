@@ -150,6 +150,18 @@ describe('edge cases are what they claim', () => {
       expect(children.flatMap((p) => p.blocks).every((b) => b.props.teacherOnly === 'true')).toBe(true);
     }
   });
+  test('the valid proposals carry a reflection on learning; sa-sin-instrumentos stays the negative one', () => {
+    for (const id of [
+      'valid/oa-sin-evaluacion',
+      'valid/oa-con-evaluacion',
+      'valid/sa-instrumentos-idevice',
+      'valid/sa-instrumentos-fuera',
+    ]) {
+      expect(textOf(id)).toContain('¿Qué ');
+    }
+    expect(textOf('valid/oa-sin-evaluacion')).toContain('Escribe una idea y explica qué estrategia');
+    expect(textOf('edge/sa-sin-instrumentos')).not.toContain('¿Qué estrategia');
+  });
   test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
     expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');
     expect(textOf('valid/sa-instrumentos-fuera')).not.toContain('de la página «');

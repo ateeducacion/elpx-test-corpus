@@ -813,6 +813,9 @@ const islas = (r, leftovers = false) => ({
       ]
     }
   ],
+  learned: [
+    text2(r, "<p>¿Qué has aprendido sobre el origen de las islas? Escribe una idea y explica qué estrategia te ha ayudado a comprenderla.</p>")
+  ],
   lomloe: lomloe(r, [PC9N06CE5_2, PC9N06SBI_2_1, PC9N06SBI_2_2]),
   approach: [
     ...leftovers ? [
@@ -863,7 +866,8 @@ const paisajes = (r) => ({
     }
   ],
   learned: [
-    text2(r, "<ul><li>Reconozco el basalto, la toba y la pumita.</li><li>Sé explicar por qué cambian los ecosistemas con la altura.</li><li>Puedo proponer una acción para cuidar un paisaje de mi isla.</li></ul>")
+    text2(r, "<ul><li>Reconozco el basalto, la toba y la pumita.</li><li>Sé explicar por qué cambian los ecosistemas con la altura.</li><li>Puedo proponer una acción para cuidar un paisaje de mi isla.</li></ul>"),
+    text2(r, "<p>¿Qué estrategia te ha ayudado a reconocer las rocas y los ecosistemas? Explica cómo lo has aprendido.</p>")
   ],
   lomloe: lomloe(r, [SBIG01CE6_1, SBIG01SBII_3, SBIG01SBV_2]),
   approach: [
@@ -922,7 +926,10 @@ const guardianes = (r, assessment) => ({
     }
   ],
   learned: [
-    text2(r, assessment === "none" ? "<p>Lista de cotejo de autoevaluación:</p><ul><li>Sé nombrar tres especies protegidas de mi isla.</li><li>He aportado ideas a la propuesta de mi grupo.</li><li>He hablado con claridad en la exposición.</li></ul>" : "<p>Autoevaluación: ¿qué especies protegidas conoces ahora?, ¿qué has aportado a la propuesta de tu grupo?</p><p>Coevaluación de la exposición: valora con tu grupo la claridad y el vocabulario de cada exposición.</p>")
+    text2(r, assessment === "none" ? "<p>Lista de cotejo de autoevaluación:</p><ul><li>Sé nombrar tres especies protegidas de mi isla.</li><li>He aportado ideas a la propuesta de mi grupo.</li><li>He hablado con claridad en la exposición.</li></ul>" : "<p>Autoevaluación: ¿qué especies protegidas conoces ahora?, ¿qué has aportado a la propuesta de tu grupo?</p><p>Coevaluación de la exposición: valora con tu grupo la claridad y el vocabulario de cada exposición.</p>"),
+    ...assessment === "none" ? [] : [
+      text2(r, "<p>Después de la exposición, ¿qué estrategia te ha ayudado a prepararla? ¿Qué cambiarías en tu manera de aprender?</p>")
+    ]
   ],
   lomloe: lomloe(r, [PC9N06CE5_1, PC9N06CE5_3, PLCL06CE3_1, PC9N06SBI_2_3, PC9N06SBIII_2_5, PLCL06SBII_3_4]),
   approach: [
@@ -1191,7 +1198,7 @@ const CASES = [
   {
     id: "valid/oa-sin-evaluacion",
     seed: 17,
-    description: "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback; no assessment, no self-assessment and no «¿Qué he aprendido?».",
+    description: "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
     tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "oa"],
     opens: true,
     build: (r) => pkg(propuesta(r, islas(r)))
@@ -1199,7 +1206,7 @@ const CASES = [
   {
     id: "valid/oa-con-evaluacion",
     seed: 18,
-    description: "A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» and, in the teacher guide, an instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).",
+    description: "A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» with a reflection on how the learning happened and, in the teacher guide, a single instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).",
     tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "oa", "assessment"],
     opens: true,
     build: (r) => pkg(propuesta(r, paisajes(r)))
@@ -1207,7 +1214,7 @@ const CASES = [
   {
     id: "valid/sa-instrumentos-idevice",
     seed: 19,
-    description: "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments.",
+    description: "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used.",
     tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "sa", "assessment"],
     opens: true,
     build: (r) => pkg(propuesta(r, guardianes(r, "idevice")))
@@ -1215,7 +1222,7 @@ const CASES = [
   {
     id: "valid/sa-instrumentos-fuera",
     seed: 20,
-    description: "The same learning situation with every instrument done outside the resource: the iDevices are only formative.",
+    description: "The same learning situation with every instrument done outside the resource and a reflection on the learning strategies: the iDevices are only formative.",
     tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "sa", "assessment"],
     opens: true,
     build: (r) => pkg(propuesta(r, guardianes(r, "outside")))

@@ -584,7 +584,7 @@
       "file": "valid/oa-sin-evaluacion.elpx",
       "category": "valid",
       "seed": 17,
-      "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback; no assessment, no self-assessment and no «¿Qué he aprendido?».",
+      "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
       "tags": [
         "v4",
         "idevice:lomloe",
@@ -593,18 +593,18 @@
         "template",
         "oa"
       ],
-      "sha256": "30a676fce2e9eb639fd6319de9d7dc042663a19fb9703af03b5730241c735694",
-      "size": 6450,
+      "sha256": "189477852d6f1b01f5b87033f9227df345c78e88f60768d053e54e6d162d1c9a",
+      "size": 6666,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
-        "pages": 10,
-        "blocks": 11,
-        "idevices": 13,
+        "pages": 11,
+        "blocks": 12,
+        "idevices": 14,
         "ideviceTypes": {
           "lomloe": 1,
-          "text": 10,
+          "text": 11,
           "trueorfalse": 2
         },
         "resources": {
@@ -615,7 +615,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "45aac63c414d9c7ed416a553220e99faa05fb90a783f093a0e4042fb5e8ad653"
+        "fingerprint": "9f155f889378c2caed4d77c6e3096b2fa757122fca0129356ffe68055a5a9ec7"
       }
     },
     {
@@ -623,7 +623,7 @@
       "file": "valid/oa-con-evaluacion.elpx",
       "category": "valid",
       "seed": 18,
-      "description": "A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» and, in the teacher guide, an instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).",
+      "description": "A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» with a reflection on how the learning happened and, in the teacher guide, a single instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).",
       "tags": [
         "v4",
         "idevice:lomloe",
@@ -633,18 +633,18 @@
         "oa",
         "assessment"
       ],
-      "sha256": "2265b309d7de03aef1a64546883d83e95485d3df695ab48e018ad8a0de0b6079",
-      "size": 6765,
+      "sha256": "b4e6f41c8b1a6fa1e7cbbebc66ec2ca3f4cff89fda5a5aa8f5285beb9e13841d",
+      "size": 6842,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
         "pages": 12,
         "blocks": 13,
-        "idevices": 15,
+        "idevices": 16,
         "ideviceTypes": {
           "lomloe": 1,
-          "text": 12,
+          "text": 13,
           "trueorfalse": 2
         },
         "resources": {
@@ -655,7 +655,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "f0e26fa31c41ab0e888338c451d948c7d05582c5b64d594d828f66c553bb9d29"
+        "fingerprint": "6efdc5c8f38577ec6662ddffdd65efd6fbc189f17812761e76450cd1e9c66ca8"
       }
     },
     {
@@ -663,7 +663,7 @@
       "file": "valid/sa-instrumentos-idevice.elpx",
       "category": "valid",
       "seed": 19,
-      "description": "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments.",
+      "description": "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used.",
       "tags": [
         "v4",
         "idevice:lomloe",
@@ -673,18 +673,18 @@
         "sa",
         "assessment"
       ],
-      "sha256": "886da29fb251642b524d99e74c2ccb6e27b1787bbe815183f487a848b749c753",
-      "size": 7974,
+      "sha256": "45331195e350434b7217309d4d3a5b1351135807dba3a19cf996047cfa38728c",
+      "size": 8095,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
         "pages": 12,
         "blocks": 13,
-        "idevices": 14,
+        "idevices": 15,
         "ideviceTypes": {
           "lomloe": 1,
-          "text": 12,
+          "text": 13,
           "trueorfalse": 1
         },
         "resources": {
@@ -695,7 +695,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "b5bed0d82bd16717554bb837a0515286eb37fdc3ef1a255802008c63b149c9e4"
+        "fingerprint": "c957f4146465ba94612c91aff48a6d98b6699756ffee214f73b22af8788b5f49"
       }
     },
     {
@@ -703,7 +703,7 @@
       "file": "valid/sa-instrumentos-fuera.elpx",
       "category": "valid",
       "seed": 20,
-      "description": "The same learning situation with every instrument done outside the resource: the iDevices are only formative.",
+      "description": "The same learning situation with every instrument done outside the resource and a reflection on the learning strategies: the iDevices are only formative.",
       "tags": [
         "v4",
         "idevice:lomloe",
@@ -713,18 +713,18 @@
         "sa",
         "assessment"
       ],
-      "sha256": "a8c2456ef4adcf8d3703312d9be27a2c12998cc6b0f5f66b745629001ba7540c",
-      "size": 7937,
+      "sha256": "e80a7995213c9cb44d6fe0c731dc69447661196180850794255492dabc819bf1",
+      "size": 8050,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
         "pages": 12,
         "blocks": 13,
-        "idevices": 14,
+        "idevices": 15,
         "ideviceTypes": {
           "lomloe": 1,
-          "text": 12,
+          "text": 13,
           "trueorfalse": 1
         },
         "resources": {
@@ -735,7 +735,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "8113fd078859b8a6b2f35c6eae25d4edbb611325ba677e22e9db3e0d11b06146"
+        "fingerprint": "a0b88fdcb77db854ded358b297f153cfd023351231327c3920fbff04bd7c63db"
       }
     },
     {
@@ -1925,18 +1925,18 @@
         "template",
         "oa"
       ],
-      "sha256": "26bcfe7f758986436ad0d7826930a0f19e7429a60731d010ff90b3f72d6b2fa5",
-      "size": 6739,
+      "sha256": "20052b522ccbb3ddb17fae24d71618176339e5f933253b56477cb0c76ad19498",
+      "size": 6978,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
-        "pages": 10,
-        "blocks": 11,
-        "idevices": 16,
+        "pages": 11,
+        "blocks": 12,
+        "idevices": 17,
         "ideviceTypes": {
           "lomloe": 1,
-          "text": 13,
+          "text": 14,
           "trueorfalse": 2
         },
         "resources": {
@@ -1947,7 +1947,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "fca61a14dca8126276315a3984d50beb63f11070d218dae29dce7db67365a641"
+        "fingerprint": "752cacf98a94dc39c6c55c1da0eb4c2b27bae59fa202c170453e6008983b61ae"
       }
     },
     {
@@ -2576,14 +2576,14 @@
         "curriculum",
         "html"
       ],
-      "sha256": "8ac3019ccce6ad65a53e843e376b624f3a67f7cd43fa941aa3de8cc23232f5cc",
-      "size": 6447,
+      "sha256": "a849a8bc89387cb5de6f6d5bbcb81ff9bd0eaeed7a3c255c93658a9b1b778d21",
+      "size": 6663,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
         "changes": [
-          "changed pages[page-154kbhtv-ju2kaw3oi].blocks[block-1x4dkej3-zxmd9ed1h].idevices[idevice-o1l285jk-o50ox0uin].html",
-          "changed pages[page-154kbhtv-ju2kaw3oi].blocks[block-1x4dkej3-zxmd9ed1h].idevices[idevice-o1l285jk-o50ox0uin].json"
+          "changed pages[page-88g4178l-v96cyf5a2].blocks[block-154kbhtv-ju2kaw3oi].idevices[idevice-1x4dkej3-zxmd9ed1h].html",
+          "changed pages[page-88g4178l-v96cyf5a2].blocks[block-154kbhtv-ju2kaw3oi].idevices[idevice-1x4dkej3-zxmd9ed1h].json"
         ],
         "filesChanged": []
       }
