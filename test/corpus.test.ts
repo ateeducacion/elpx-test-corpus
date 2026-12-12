@@ -134,6 +134,163 @@ describe('edge cases are what they claim', () => {
     expect(d.lomloeSelections).toEqual([]);
     expect(d.lomloeSummaryHtml).toBe('<p>No curriculum elements selected.</p>');
   });
+  const blocksOf = (id: string) => summarize(bytesOf(id)).pages.flatMap((p) => p.blocks);
+  const textOf = (id: string): string =>
+    blocksOf(id)
+      .flatMap((b) => b.idevices)
+      .map((d) => d.html)
+      .join('');
+  test('the proposals on the official template keep its page tree and their guide in teacher mode', () => {
+    for (const id of [
+      'valid/oa-sin-evaluacion',
+      'valid/oa-con-evaluacion',
+      'valid/sa-instrumentos-idevice',
+      'valid/sa-instrumentos-fuera',
+      'edge/sa-sin-instrumentos',
+      'edge/plantilla-sin-limpiar',
+    ]) {
+      const pages = summarize(bytesOf(id)).pages;
+      expect(pages.map((p) => p.title).slice(0, 2)).toEqual(['Portada', 'Justificación']);
+      const guide = pages.find((p) => p.title === 'Guía didáctica');
+      const children = pages.filter((p) => p.parent === guide?.id);
+      expect(guide).toBeDefined();
+      const assessed = [
+        'valid/oa-con-evaluacion',
+        'valid/sa-instrumentos-idevice',
+        'valid/sa-instrumentos-fuera',
+      ].includes(id);
+      expect(children.map((p) => p.title)).toEqual([
+        'Fundamentación curricular',
+        'Enfoque metodológico',
+        'Recursos',
+        ...(assessed ? ['Evaluación'] : []),
+      ]);
+      for (const section of [guide!, ...children]) {
+        expect(section.blocks.length).toBeGreaterThan(0);
+        for (const block of section.blocks) expect(block.props.teacherOnly).toBe('true');
+      }
+    }
+  });
+  const pageIdevices = (id: string) =>
+    summarize(bytesOf(id)).pages.flatMap((p) =>
+      p.blocks.flatMap((b) => b.idevices.map((d) => ({ page: p.title, block: b, d }))),
+    );
+  test('each proposal has its reflection in a visible activity of the ¿Qué he aprendido? page', () => {
+    const reflections: Record<string, string> = {
+      'valid/oa-sin-evaluacion': 'Escribe una idea y explica qué estrategia',
+      'valid/oa-con-evaluacion': '¿Qué estrategia te ha ayudado a reconocer',
+      'valid/sa-instrumentos-idevice': 'Después de la exposición, ¿qué estrategia',
+      'valid/sa-instrumentos-fuera': 'Después de la exposición, ¿qué estrategia',
+      'edge/sa-sin-instrumentos': '¿Qué estrategia te ha ayudado a identificar',
+    };
+    for (const [id, phrase] of Object.entries(reflections)) {
+      const found = pageIdevices(id).filter(({ d }) => d.html.includes(phrase));
+      expect(found.length).toBeGreaterThan(0);
+      for (const { page, block, d } of found) {
+        expect(page).toBe('¿Qué he aprendido?');
+        expect(block.props.teacherOnly).toBe('false');
+        expect(d.props.visibility).toBe('true');
+      }
+    }
+  });
+  test('each case declares exactly the agreed criteria and saberes', () => {
+    const expected: Record<string, { criterios: string[]; saberes: string[] }> = {
+      'valid/oa-sin-evaluacion': { criterios: ['PC9N06CE5.2'], saberes: ['PC9N06SBI.2.1', 'PC9N06SBI.2.2'] },
+      'valid/oa-con-evaluacion': { criterios: ['SBIG01CE6.1'], saberes: ['SBIG01SBII.3', 'SBIG01SBV.2'] },
+      'valid/sa-instrumentos-idevice': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+      'valid/sa-instrumentos-fuera': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+      'edge/sa-sin-instrumentos': {
+        criterios: ['PC9N06CE5.1', 'PC9N06CE5.3', 'PLCL06CE3.1'],
+        saberes: ['PC9N06SBI.2.3', 'PC9N06SBIII.2.5', 'PLCL06SBII.3.4'],
+      },
+    };
+    for (const [id, e] of Object.entries(expected)) {
+      const sels = lomloeOf(id).lomloeSelections as { type: string; codigoCriterio?: string; nombre?: string }[];
+      expect(sels.filter((s) => s.type === 'criterio').map((s) => s.codigoCriterio)).toEqual(e.criterios);
+      expect(sels.filter((s) => s.type === 'saber').map((s) => s.nombre)).toEqual(e.saberes);
+    }
+  });
+  test('oa-sin-evaluacion has no assessment, no instruments and no grading', () => {
+    const html = textOf('valid/oa-sin-evaluacion');
+    expect(html).not.toContain('Instrumento:');
+    expect(html).not.toContain('Ponderación');
+    expect(summarize(bytesOf('valid/oa-sin-evaluacion')).pages.map((p) => p.title)).not.toContain('Evaluación');
+  });
+  test('teacher recommendations stay in teacher mode except the template leftover case', () => {
+    for (const id of [
+      'valid/oa-sin-evaluacion',
+      'valid/oa-con-evaluacion',
+      'valid/sa-instrumentos-idevice',
+      'valid/sa-instrumentos-fuera',
+      'edge/sa-sin-instrumentos',
+    ]) {
+      const advice = pageIdevices(id).filter(({ block }) => block.name === 'Recomendaciones para el profesorado');
+      for (const { block } of advice) expect(block.props.teacherOnly).toBe('true');
+    }
+    const leftover = pageIdevices('edge/plantilla-sin-limpiar').filter(
+      ({ block }) => block.name === 'Recomendaciones para el profesorado',
+    );
+    expect(leftover.some(({ block }) => block.props.teacherOnly === 'false')).toBe(true);
+  });
+  test('oa-con-evaluacion uses native checklist and rubric iDevices', () => {
+    const found = pageIdevices('valid/oa-con-evaluacion');
+    expect(found.some(({ d }) => d.type === 'checklist' && d.html.includes('listacotejo-DataGame'))).toBe(true);
+    const rubric = found.find(({ d }) => d.type === 'rubric');
+    expect(rubric?.d.html).toContain('exe-rubrics-strings');
+    expect(rubric?.block.props.teacherOnly).toBe('true');
+    expect(textOf('valid/oa-con-evaluacion')).toContain('descriptores sintéticos');
+  });
+  test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
+    for (const id of ['valid/sa-instrumentos-idevice', 'valid/sa-instrumentos-fuera']) {
+      const devices = pageIdevices(id);
+      expect(devices.some(({ page, d }) => page === 'Especies protegidas de mi isla' && d.type === 'trueorfalse')).toBe(
+        true,
+      );
+      const declarations = devices.filter(({ d }) => d.html.includes('Instrumento:'));
+      expect(declarations.flatMap(({ d }) => d.html.match(/Instrumento:/g) ?? [])).toHaveLength(3);
+      for (const { page, block } of declarations) {
+        expect(page).toBe('Evaluación');
+        expect(block.props.teacherOnly).toBe('true');
+      }
+    }
+    expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');
+    expect(textOf('valid/sa-instrumentos-fuera')).not.toContain('de la página «');
+  });
+  test('sa-sin-instrumentos declares no instrument and its only checklist is a native self-assessment one', () => {
+    const id = 'edge/sa-sin-instrumentos';
+    const html = textOf(id);
+    const checklists = pageIdevices(id).filter(({ d }) => d.type === 'checklist');
+    expect(checklists).toHaveLength(1);
+    const { page, block, d } = checklists[0]!;
+    expect(page).toBe('¿Qué he aprendido?');
+    expect(block.props.teacherOnly).toBe('false');
+    expect(d.props.visibility).toBe('true');
+    expect(html).not.toMatch(/Técnica:|Herramienta:/);
+    expect(html).not.toContain('Instrumento:');
+    const payload = /listacotejo-DataGame js-hidden">([^<]+)</.exec(d.html)?.[1] ?? '';
+    const data = JSON.parse(xor146(unescape(payload))) as { levels: { item: string }[] };
+    expect(data.levels.map((level) => level.item)).toEqual([
+      'Sé nombrar tres especies protegidas de mi isla.',
+      'He aportado ideas a la propuesta de mi grupo.',
+      'He hablado con claridad en la exposición.',
+    ]);
+  });
+  test('plantilla-sin-limpiar keeps template guidance and shows the teacher recommendations to learners', () => {
+    const html = textOf('edge/plantilla-sin-limpiar');
+    for (const leftover of ['borrar antes de publicar', 'Ejemplo de redacción', 'Ejemplo (borrar)', 'Escribir aquí']) {
+      expect(html).toContain(leftover);
+    }
+    const advice = blocksOf('edge/plantilla-sin-limpiar').filter(
+      (b) => b.name === 'Recomendaciones para el profesorado',
+    );
+    expect(advice.some((b) => b.props.teacherOnly === 'false')).toBe(true);
+  });
   test('lomloe-teacher-only keeps the declaration in a teacher-only block', () => {
     const blocks = summarize(bytesOf('valid/lomloe-teacher-only')).pages[0]?.blocks ?? [];
     const b = blocks.find((x) => x.idevices.some((d) => d.type === 'lomloe'));
@@ -270,5 +427,31 @@ describe('pairs are what they claim', () => {
     const e = pair('pairs/resource-renamed').expected;
     expect([e.equal, e.equalIgnoringResourcePaths]).toEqual([false, true]);
     expect(e.filesChanged).toEqual(['content/resources/images/foto.png', 'content/resources/images/photo.png']);
+  });
+  test('portada-otra-area changes only the area text on the cover', () => {
+    const p = pair('pairs/portada-otra-area');
+    const a = summarize(corpus.get(p.base) as Uint8Array);
+    const b = summarize(corpus.get(p.file) as Uint8Array);
+    const cover = a.pages[0]!;
+    expect(cover.title).toBe('Portada');
+    const device = cover.blocks[0]!.idevices[0]!;
+    const oldArea = 'Conocimiento del Medio Natural, Social y Cultural';
+    for (const key of ['html', 'json'] as const) {
+      expect(device[key]).toContain(oldArea);
+      device[key] = device[key].replace(oldArea, 'Matemáticas');
+    }
+    expect(b).toEqual(a);
+  });
+  test.each([
+    ['pairs/oa-sin-metacognicion', '¿Qué has aprendido sobre el origen'],
+    ['pairs/sa-sin-metacognicion', 'Después de la exposición'],
+  ])('%s removes only the reflection iDevice', (id, phrase) => {
+    const p = pair(id);
+    const expected = summarize(corpus.get(p.base) as Uint8Array);
+    const page = expected.pages.find((p) => p.title === '¿Qué he aprendido?')!;
+    const block = page.blocks[0]!;
+    expect(block.idevices.filter((d) => d.html.includes(phrase))).toHaveLength(1);
+    block.idevices = block.idevices.filter((d) => !d.html.includes(phrase));
+    expect(summarize(corpus.get(p.file) as Uint8Array)).toEqual(expected);
   });
 });

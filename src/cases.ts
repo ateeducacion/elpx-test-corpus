@@ -190,6 +190,43 @@ export const xor146 = (s: string): string => {
 };
 const encrypt = (s: string): string => escape(xor146(s));
 
+/** Pattern 2 checklist: the statements in a hidden DataGame div, as eXeLearning writes them. */
+const checklist = (r: Rng, statements: string[], title = '¿Qué sé hacer ahora?'): Idevice => {
+  const id = newId(r, 'idevice');
+  const data = { typeGame: 'Cotejo', title, levels: statements.map((item) => ({ item })) };
+  const html = [
+    '<div class="listacotejo-IDevice">',
+    '  <div class="listacotejo-instructions CTJ-instructions"><p style="display: none;">.</p></div>',
+    `  <div class="listacotejo-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div>`,
+    '</div>',
+  ].join('\n');
+  return idevice(id, 'checklist', html, '');
+};
+
+/** Pattern 1 rubric: the table eXeLearning writes in htmlView, with an empty jsonProperties. */
+const rubric = (r: Rng, caption: string, columns: string[], rows: [string, string[]][]): Idevice => {
+  const id = newId(r, 'idevice');
+  const head = `<tr><th>&nbsp;</th>${columns.map((column) => `<th>${column}</th>`).join('')}</tr>`;
+  const body = rows
+    .map(
+      ([criterion, levels]) =>
+        `<tr><th>${criterion}</th>${levels
+          .map((level, n) => `<td>${level} <span>(${n + 1})</span></td>`)
+          .join('')}</tr>`,
+    )
+    .join('');
+  const html = [
+    "<table class='exe-table'>",
+    `<caption>${caption}</caption>`,
+    `<thead>${head}</thead>`,
+    `<tbody>${body}</tbody>`,
+    '</table>',
+    `<p class="exe-rubrics-authorship"><span class="title"><em>${caption}</em></span> <span class="license">(<a href="http://creativecommons.org/licenses/" rel="license nofollow noopener" target="_blank" title="Creative Commons CC-BY-SA">CC BY-SA</a>)</span></p>`,
+    '<ul class="exe-rubrics-strings"><li class="activity">Actividad</li><li class="name">Nombre</li><li class="date">Fecha</li><li class="score">Puntuación</li><li class="notes">Notas</li><li class="reset">Reiniciar</li><li class="print">Imprimir</li><li class="apply">Aplicar</li><li class="newWindow">Ventana nueva</li></ul>',
+  ].join('');
+  return idevice(id, 'rubric', html, '');
+};
+
 /** Pattern 2, XOR-obfuscated (quick questions): answers invisible to a plain-text scan. */
 const quext = (r: Rng, questions: [string, string[], number][]): Idevice => {
   const id = newId(r, 'idevice');
@@ -319,6 +356,107 @@ const SMAT01CE1_1 = criterio(
   'Interpretar problemas matemáticos, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas manuales o digitales, compartiendo ideas y escuchando las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder.',
   ['CCL1', 'CCL2', 'STEM1', 'CD2', 'CC2', 'CE3'],
 );
+// 6.º Primaria and 1.º ESO, for the proposals on the official template.
+const CMN6: LomloeArea = {
+  etapa: 'Educación Primaria',
+  nivel: '6º Primaria',
+  codArea: 'C9N',
+  denominacion: 'Conocimiento del Medio Natural, Social y cultural',
+};
+const LCL6: LomloeArea = {
+  etapa: 'Educación Primaria',
+  nivel: '6º Primaria',
+  codArea: 'LCL',
+  denominacion: 'Lengua Castellana y Literatura',
+};
+const PC9N06CE5_1 = criterio(
+  CMN6,
+  'PC9NC5',
+  'Identificar las características de los diferentes elementos o sistemas del medio natural, social y cultural, analizando su organización y propiedades y estableciendo relaciones entre los mismos, para reconocer el valor del patrimonio cultural y natural, conservarlo, mejorarlo y emprender acciones para su uso responsable.',
+  'PC9N06CE5.1',
+  'Identificar y analizar las características, la organización y las propiedades de los elementos del medio natural, social y cultural, partiendo de la biodiversidad del archipiélago canario, a través de la indagación, la búsqueda guiada de la información evaluando su fiabilidad y utilidad y el pensamiento científico, utilizando las herramientas, instrumentos y procesos adecuados para transmitir y compartir los conocimientos en diferentes formatos.',
+  ['CCL3', 'STEM1', 'STEM2', 'STEM4', 'CD1', 'CCEC1'],
+);
+const PC9N06CE5_2 = criterio(
+  CMN6,
+  'PC9NC5',
+  'Identificar las características de los diferentes elementos o sistemas del medio natural, social y cultural, analizando su organización y propiedades y estableciendo relaciones entre los mismos, para reconocer el valor del patrimonio cultural y natural, conservarlo, mejorarlo y emprender acciones para su uso responsable.',
+  'PC9N06CE5.2',
+  'Establecer conexiones sencillas entre diferentes elementos del medio natural, social y cultural reconociendo la formación de las Islas Canarias, mostrando comprensión de las relaciones sistémicas que se establecen entre las acciones humanas y el entorno a nivel mundial y local.',
+  ['STEM1', 'STEM2', 'STEM4', 'CC4'],
+);
+const PC9N06CE5_3 = criterio(
+  CMN6,
+  'PC9NC5',
+  'Identificar las características de los diferentes elementos o sistemas del medio natural, social y cultural, analizando su organización y propiedades y estableciendo relaciones entre los mismos, para reconocer el valor del patrimonio cultural y natural, conservarlo, mejorarlo y emprender acciones para su uso responsable.',
+  'PC9N06CE5.3',
+  'Valorar, proteger y mostrar actitudes de conservación y mejora del patrimonio cultural y del natural, especialmente de Canarias, reconociendo las necesidades y retos a afrontar y diseñando propuestas y acciones que reflejen compromisos y conductas en favor de la sostenibilidad en el entorno cercano',
+  ['STEM5', 'CC4', 'CE1', 'CCEC1'],
+);
+const PLCL06CE3_1 = criterio(
+  LCL6,
+  'PLCLC3',
+  'Producir textos orales y multimodales, con coherencia, claridad y registro adecuados, para expresar ideas, sentimientos y conceptos; construir conocimiento; establecer vínculos personales; y participar con autonomía y una actitud cooperativa y empática en interacciones orales variadas.',
+  'PLCL06CE3.1',
+  'Producir textos orales y multimodales, utilizando tanto el vocabulario apropiado al contexto como recursos verbales y no verbales, y respetando los rasgos del español de Canarias, para transmitir información de manera autónoma, coherente y fluida, ajustándose a la intencionalidad comunicativa.',
+  ['CCL1', 'CCL3', 'CCL5', 'CP2', 'STEM1', 'CC2', 'CE1'],
+);
+const SBIG01CE6_1 = criterio(
+  BIG,
+  'SBIGC6',
+  'Analizar los elementos de un paisaje concreto valorándolo como patrimonio natural y utilizando conocimientos sobre Geología y Ciencias de la Tierra para explicar su historia geológica, proponer acciones',
+  'SBIG01CE6.1',
+  'Valorar la importancia del paisaje de las islas Canarias como patrimonio natural a través del estudio de algunos ecosistemas y analizar la fragilidad de los elementos que lo componen con el fin de planificar acciones preventivas relacionadas con los impactos generados por el ser humano, adoptando una postura crítica ante las alteraciones del medio natural.',
+  ['STEM1', 'STEM2', 'STEM5', 'CC4', 'CE1', 'CCEC1'],
+);
+const PC9N06SBI_2_1 = saber(
+  CMN6,
+  'I. Cultura científica',
+  'PC9N06SBI.2.1',
+  '2. La vida en nuestro planeta',
+  '2.1. Clasificación básica de rocas y minerales. Usos y explotación sostenible de los recursos geológicos, especialmente en Canarias.',
+);
+const PC9N06SBI_2_2 = saber(
+  CMN6,
+  'I. Cultura científica',
+  'PC9N06SBI.2.2',
+  '2. La vida en nuestro planeta',
+  '2.2. Identificación de los procesos geológicos básicos de formación y modelado del relieve, aplicando el conocimiento al medio natural canario. Reconocimiento de las particularidades geológicas de formación de las islas Canarias con respecto a otros procesos geológicos (tectónica, sedimentología, etc.).',
+);
+const PC9N06SBI_2_3 = saber(
+  CMN6,
+  'I. Cultura científica',
+  'PC9N06SBI.2.3',
+  '2. La vida en nuestro planeta',
+  '2.3. Protección del entorno a partir del conocimiento y valoración de los principales ecosistemas y sus paisajes. Acercamiento a la fragilidad de los ecosistemas canarios y el impacto antrópico.',
+);
+const PC9N06SBIII_2_5 = saber(
+  CMN6,
+  'III. Sociedades y territorios',
+  'PC9N06SBIII.2.5',
+  '2. Sociedades en el tiempo',
+  '2.5. Valoración del patrimonio cultural y natural de las islas Canarias, como bien y recurso; su uso, cuidado y conservación. Aprecio por la herencia cultural local, nacional y europea.',
+);
+const PLCL06SBII_3_4 = saber(
+  LCL6,
+  'II. Comunicación',
+  'PLCL06SBII.3.4',
+  '3. Procesos',
+  '3.4. Producción de textos orales y multimodales atendiendo a los elementos de la prosodia y de la comunicación no verbal, utilizando las características de pronunciación, gramaticales y léxicas del español de Canarias, si esta es la variante dialectal normalmente usada. Construcción y comunicación de conocimiento mediante la planificación y producción de diferentes tipos de textos.',
+);
+const SBIG01SBII_3 = saber(
+  BIG,
+  'II. Geología',
+  'SBIG01SBII.3',
+  '3. Identificación de rocas y minerales de Canarias y su localización en paisajes concretos.',
+);
+const SBIG01SBV_2 = saber(
+  BIG,
+  'V. Ecología y sostenibilidad',
+  'SBIG01SBV.2',
+  '2. Valoración de la variedad y riqueza de los ecosistemas canarios. Estrategias para su cuidado, conservación y protección.',
+);
+
 /** The official text, as curriculo_lomloe_canarias v1.1.5 has it; the dataset dropped its first word. */
 export const B6RO01CE3_3_OFFICIAL =
   'Identificar oportunidades de desarrollo personal, social, académico o profesional relacionadas con el ámbito artístico, comprendiendo su valor añadido y expresando la opinión personal de forma crítica y respetuosa.';
@@ -483,6 +621,373 @@ function seeded(r: Rng, pageCount: number, maxDepth: number): { bytes: Uint8Arra
 
 const one = (r: Rng, title: string, idevices: Idevice[], meta: Props = {}): Project =>
   project(r, { pp_title: title, ...meta }, [page(r, 'Home', [block(r, 'Content', idevices)])]);
+
+// ---------- Proposals on the official template («Plantillas y guía de estilo para publicar recursos») ----------
+// The page tree of plantillaexelearningv3flux.elpx: Portada, Justificación, numbered activity blocks with their
+// pages, ¿Qué he aprendido?, and Guía didáctica (teacher mode) with Fundamentación curricular, Enfoque
+// metodológico, Recursos and, when the proposal assesses, Evaluación. Pedagogical content defined by a teacher
+// reviewer of elpx-curriculum-check (issue #39 there).
+
+interface Propuesta {
+  title: string;
+  /** Cover fields: subtitle, area, level (cycle or course and stage) and sessions. */
+  cover: [string, string, string, string];
+  justification: Idevice[];
+  /** Activity blocks: the block's own page and its sub-pages, each with an optional teacher recommendation. */
+  blocks: { title: string; intro: string; pages: { title: string; idevices: Idevice[]; teacher?: string }[] }[];
+  /** «¿Qué he aprendido?», when there is one. */
+  learned?: Idevice[];
+  lomloe: Idevice;
+  approach: Idevice[];
+  resources: string;
+  /** «Guía didáctica > Evaluación», in teacher mode, when the proposal assesses. */
+  assessment?: Block[];
+}
+
+const teacherBlock = (r: Rng, name: string, idevices: Idevice[]): Block =>
+  block(r, name, idevices, { teacherOnly: 'true' });
+
+const propuesta = (r: Rng, o: Propuesta): Project => {
+  const [subtitle, area, level, sessions] = o.cover;
+  const cover = `<p><strong>${o.title}</strong></p><p>${subtitle}</p><p>${area}</p><p>${level}</p><p>${sessions}</p>`;
+  const pages: Page[] = [
+    page(r, 'Portada', [block(r, '', [text(r, cover)])]),
+    page(r, 'Justificación', [block(r, '', o.justification)]),
+  ];
+  for (const b of o.blocks) {
+    const parent = page(r, b.title, [block(r, 'Texto', [text(r, b.intro)])]);
+    pages.push(parent);
+    for (const p of b.pages) {
+      const blocks = [block(r, p.title, p.idevices)];
+      if (p.teacher) blocks.unshift(teacherBlock(r, 'Recomendaciones para el profesorado', [text(r, p.teacher)]));
+      pages.push(page(r, p.title, blocks, { parent: parent.id }));
+    }
+  }
+  if (o.learned) pages.push(page(r, '¿Qué he aprendido?', [block(r, '¿Qué sé hacer ahora?', o.learned)]));
+  const guide = page(r, 'Guía didáctica', [
+    teacherBlock(r, '', [
+      text(r, '<p>Fundamentación curricular, enfoque metodológico y recursos de la propuesta.</p>'),
+    ]),
+  ]);
+  pages.push(
+    guide,
+    page(r, 'Fundamentación curricular', [teacherBlock(r, '', [o.lomloe])], { parent: guide.id }),
+    page(r, 'Enfoque metodológico', [teacherBlock(r, '', o.approach)], { parent: guide.id }),
+    page(r, 'Recursos', [teacherBlock(r, '', [text(r, o.resources)])], { parent: guide.id }),
+  );
+  if (o.assessment) pages.push(page(r, 'Evaluación', o.assessment, { parent: guide.id }));
+  return project(r, { pp_title: o.title, pp_lang: 'es' }, pages);
+};
+
+/** Case 1: an OA without assessment, 6.º Primaria (PC9N06CE5.2). Case 6 is this one with template leftovers. */
+const islas = (r: Rng, leftovers = false): Propuesta => ({
+  title: '¿Cómo nacieron nuestras islas?',
+  cover: [
+    'El origen volcánico de Canarias',
+    'Conocimiento del Medio Natural, Social y Cultural',
+    '3.er ciclo EP',
+    'N.º sesiones: 3',
+  ],
+  justification: leftovers
+    ? [
+        text(
+          r,
+          '<p><strong>Ejemplo de redacción</strong> (pulsa la papelera cuando lo hayas leído)</p><p>«En este REA se aprenderá a … a través de … con el fin de …».</p>',
+          { visibility: 'false' },
+        ),
+        text(r, '<p>Escribir aquí la justificación del REA.</p>'),
+      ]
+    : [
+        text(
+          r,
+          '<p>En este objeto de aprendizaje el alumnado aprenderá a relacionar la formación de las Islas Canarias con el vulcanismo y con los paisajes de su entorno. Lo hará a través de explicaciones breves, imágenes y actividades interactivas con retroalimentación, con el fin de comprender el origen de su isla y valorar su patrimonio natural.</p>',
+        ),
+      ],
+  blocks: [
+    {
+      title: '1. Islas que salen del mar',
+      intro: '<p>Las Islas Canarias no siempre estuvieron ahí. Vamos a descubrir cómo se formaron.</p>',
+      pages: [
+        {
+          title: 'Un archipiélago volcánico',
+          teacher:
+            '<p>Antes de empezar, pregunte al grupo qué volcanes o malpaíses conoce de su isla y anote las ideas en la pizarra.</p>',
+          idevices: [
+            text(
+              r,
+              '<p>Las islas se formaron por erupciones volcánicas en el fondo del océano. La lava se fue acumulando capa a capa hasta salir a la superficie.</p>',
+            ),
+            trueOrFalse(r, [
+              ['<p>Las Islas Canarias se formaron por erupciones volcánicas.</p>', 1, ''],
+              [
+                '<p>Las islas se separaron de África.</p>',
+                0,
+                '<p>No: crecieron desde el fondo del océano, capa a capa de lava.</p>',
+              ],
+            ]),
+          ],
+        },
+      ],
+    },
+    {
+      title: '2. Cada isla, una edad',
+      intro: '<p>No todas las islas nacieron a la vez. Las del este son las más antiguas.</p>',
+      pages: [
+        {
+          title: 'Islas jóvenes y antiguas',
+          idevices: [
+            text(
+              r,
+              '<p>Fuerteventura y Lanzarote son más antiguas que El Hierro y La Palma. Por eso sus paisajes son tan distintos.</p>',
+            ),
+            trueOrFalse(r, [
+              ['<p>El Hierro es una de las islas más jóvenes.</p>', 1, ''],
+              [
+                '<p>Todas las islas tienen la misma edad.</p>',
+                0,
+                '<p>Las orientales son más antiguas que las occidentales.</p>',
+              ],
+            ]),
+          ],
+        },
+      ],
+    },
+  ],
+  learned: [
+    text(
+      r,
+      '<p>¿Qué has aprendido sobre el origen de las islas? Escribe una idea y explica qué estrategia te ha ayudado a comprenderla.</p>',
+    ),
+  ],
+  lomloe: lomloe(r, [PC9N06CE5_2, PC9N06SBI_2_1, PC9N06SBI_2_2]),
+  approach: [
+    ...(leftovers
+      ? [
+          text(
+            r,
+            '<p><strong>Ejemplo (borrar)</strong></p><p>«Este recurso promueve un aprendizaje activo y significativo…».</p>',
+            { visibility: 'false' },
+          ),
+        ]
+      : []),
+    text(
+      r,
+      '<p>Aprendizaje por descubrimiento guiado: cada página parte de una pregunta, aporta información breve y termina con una actividad interactiva con retroalimentación inmediata.</p>',
+    ),
+  ],
+  resources: '<p>Referencia externa (no incluida en el paquete): mapa geológico de Canarias, GRAFCAN (CC BY 4.0).</p>',
+});
+
+/** Case 2: an OA that includes assessment, 1.º ESO (SBIG01CE6.1). */
+const paisajes = (r: Rng): Propuesta => ({
+  title: 'Los paisajes de mi isla',
+  cover: ['Rocas, ecosistemas y patrimonio natural', 'Biología y Geología', '1.º ESO', 'N.º sesiones: 4'],
+  justification: [
+    text(
+      r,
+      '<p>El alumnado aprenderá a reconocer las rocas y los ecosistemas que forman el paisaje de su isla y a valorar su fragilidad. Lo hará mediante actividades interactivas y una salida a un espacio natural cercano, con el fin de proponer acciones para protegerlo.</p>',
+    ),
+  ],
+  blocks: [
+    {
+      title: '1. Rocas que cuentan historias',
+      intro: '<p>Cada roca guarda una pista sobre cómo se formó el paisaje.</p>',
+      pages: [
+        {
+          title: 'Basalto, toba y pumita',
+          idevices: [
+            text(
+              r,
+              '<p>El basalto es una roca volcánica oscura; la toba se forma con cenizas compactadas, y la pumita es tan ligera que puede flotar.</p>',
+            ),
+            trueOrFalse(r, [
+              ['<p>La pumita puede flotar en el agua.</p>', 1, ''],
+              ['<p>La toba es una roca de origen marino.</p>', 0, '<p>Se forma con cenizas volcánicas.</p>'],
+            ]),
+          ],
+        },
+      ],
+    },
+    {
+      title: '2. Ecosistemas frágiles',
+      intro: '<p>Del cardonal al pinar: los ecosistemas cambian con la altura.</p>',
+      pages: [
+        {
+          title: 'Del cardonal al pinar',
+          idevices: [
+            text(
+              r,
+              '<p>En la costa domina el cardonal-tabaibal; más arriba, el bosque termófilo, la laurisilva y el pinar. Cada uno depende de la humedad y de la temperatura.</p>',
+            ),
+            trueOrFalse(r, [
+              ['<p>La laurisilva necesita mucha humedad.</p>', 1, ''],
+              ['<p>El pinar crece a nivel del mar.</p>', 0, '<p>Crece en las zonas altas de las islas.</p>'],
+            ]),
+          ],
+        },
+      ],
+    },
+  ],
+  learned: [
+    checklist(r, [
+      'Reconozco el basalto, la toba y la pumita.',
+      'Sé explicar por qué cambian los ecosistemas con la altura.',
+      'Puedo proponer una acción para cuidar un paisaje de mi isla.',
+    ]),
+    text(
+      r,
+      '<p>¿Qué estrategia te ha ayudado a reconocer las rocas y los ecosistemas? Explica cómo lo has aprendido.</p>',
+    ),
+  ],
+  lomloe: lomloe(r, [SBIG01CE6_1, SBIG01SBII_3, SBIG01SBV_2]),
+  approach: [
+    text(
+      r,
+      '<p>Aprendizaje basado en la indagación: las actividades del recurso preparan una salida a un espacio natural de la isla, donde el alumnado completa su cuaderno de campo.</p>',
+    ),
+  ],
+  resources:
+    '<p>Referencia externa (no incluida en el paquete): visor de espacios naturales protegidos de Canarias, Gobierno de Canarias.</p>',
+  assessment: [
+    teacherBlock(r, 'Evaluación', [
+      text(
+        r,
+        '<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio. La tabla incluida es un ejemplo con descriptores sintéticos.</p>',
+      ),
+    ]),
+    teacherBlock(r, 'Rúbrica del criterio SBIG01CE6.1', [
+      rubric(
+        r,
+        'Rúbrica ilustrativa del criterio SBIG01CE6.1 (descriptores sintéticos)',
+        ['Insuficiente', 'Suficiente/Bien', 'Notable', 'Sobresaliente'],
+        [
+          [
+            'Paisaje y conservación',
+            [
+              'Describe el paisaje sin relacionar sus elementos.',
+              'Relaciona algunos elementos y nombra un impacto humano.',
+              'Explica la fragilidad del paisaje y propone una acción.',
+              'Argumenta la fragilidad del paisaje y planifica acciones preventivas.',
+            ],
+          ],
+        ],
+      ),
+    ]),
+  ],
+});
+
+/** Cases 3 to 5: a cross-curricular SA, 6.º Primaria (PC9N06CE5.1, PC9N06CE5.3, PLCL06CE3.1). */
+const guardianes = (r: Rng, assessment: 'idevice' | 'outside' | 'none'): Propuesta => ({
+  title: 'Guardianes del patrimonio natural de mi isla',
+  cover: [
+    'Conocer, proteger y contar lo que nos rodea',
+    'Conocimiento del Medio Natural, Social y Cultural · Lengua Castellana y Literatura',
+    '3.er ciclo EP',
+    'N.º sesiones: 8',
+  ],
+  justification: [
+    text(
+      r,
+      '<p>El alumnado aprenderá a identificar los elementos del patrimonio natural de su isla y a defender su conservación. Lo hará a través de la indagación, una salida al entorno y la preparación de una propuesta de conservación que expondrá oralmente, con el fin de comprometerse con el cuidado de su entorno.</p>',
+    ),
+  ],
+  blocks: [
+    {
+      title: '1. Nuestro reto',
+      intro:
+        '<p>Contextualización: el ayuntamiento quiere saber qué espacios naturales del municipio necesitan protección. Reto: ¿cómo podemos convertirnos en guardianes del patrimonio natural de nuestra isla?</p>',
+      pages: [
+        {
+          title: 'Especies protegidas de mi isla',
+          teacher:
+            '<p>Forme grupos de cuatro y reparta a cada uno un espacio natural del municipio para la salida.</p>',
+          idevices: [
+            text(
+              r,
+              '<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies endémicas de Canarias.</p>',
+            ),
+            trueOrFalse(r, [
+              ['<p>El pinzón azul vive en los pinares del Teide.</p>', 1, ''],
+              [
+                '<p>La palmera canaria es originaria de todos los continentes.</p>',
+                0,
+                '<p>Es endémica de Canarias.</p>',
+              ],
+            ]),
+          ],
+        },
+      ],
+    },
+    {
+      title: '2. Nuestra propuesta',
+      intro: '<p>Con lo que hemos descubierto, preparamos una propuesta para proteger un espacio natural.</p>',
+      pages: [
+        {
+          title: 'Producto final',
+          idevices: [
+            text(
+              r,
+              '<p>Producto final: cada grupo redacta una propuesta de conservación de su espacio natural y la expone oralmente al resto de la clase y a una persona del ayuntamiento.</p>',
+            ),
+          ],
+        },
+      ],
+    },
+  ],
+  learned: [
+    ...(assessment === 'none'
+      ? [
+          checklist(r, [
+            'Sé nombrar tres especies protegidas de mi isla.',
+            'He aportado ideas a la propuesta de mi grupo.',
+            'He hablado con claridad en la exposición.',
+          ]),
+          text(
+            r,
+            '<p>¿Qué estrategia te ha ayudado a identificar las especies protegidas? Explica cómo lo has aprendido.</p>',
+          ),
+        ]
+      : [
+          text(
+            r,
+            '<p>Autoevaluación: ¿qué especies protegidas conoces ahora?, ¿qué has aportado a la propuesta de tu grupo?</p><p>Coevaluación de la exposición: valora con tu grupo la claridad y el vocabulario de cada exposición.</p>',
+          ),
+          text(
+            r,
+            '<p>Después de la exposición, ¿qué estrategia te ha ayudado a prepararla? ¿Qué cambiarías en tu manera de aprender?</p>',
+          ),
+        ]),
+  ],
+  lomloe: lomloe(r, [PC9N06CE5_1, PC9N06CE5_3, PLCL06CE3_1, PC9N06SBI_2_3, PC9N06SBIII_2_5, PLCL06SBII_3_4]),
+  approach: [
+    text(
+      r,
+      '<p>Aprendizaje basado en proyectos y trabajo cooperativo: el reto inicial guía la indagación, la salida al entorno y la elaboración del producto final.</p>',
+    ),
+  ],
+  resources:
+    '<p>Referencia externa (no incluida en el paquete): catálogo de especies protegidas de Canarias, Gobierno de Canarias.</p>',
+  assessment:
+    assessment === 'none'
+      ? undefined
+      : [
+          teacherBlock(r, 'Evaluación', [
+            text(
+              r,
+              [
+                assessment === 'idevice'
+                  ? '<p>Instrumento: actividad de verdadero o falso de la página «Especies protegidas de mi isla» (PC9N06CE5.1) · Técnica: análisis de producciones · Herramienta: lista de cotejo.</p>'
+                  : '<p>Instrumento: cuaderno de campo de la salida (PC9N06CE5.1) · Técnica: análisis de producciones · Herramienta: lista de cotejo.</p>',
+                '<p>Instrumento: propuesta de conservación (PC9N06CE5.3) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>',
+                '<p>Instrumento: exposición oral de la propuesta (PLCL06CE3.1) · Técnica: observación sistemática · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>',
+                assessment === 'idevice'
+                  ? '<p>La autoevaluación y la coevaluación de «¿Qué he aprendido?» informan al alumnado y al profesorado; no se usan para calificar.</p>'
+                  : '<p>Las actividades interactivas del recurso son formativas: no se usan para calificar.</p>',
+              ].join(''),
+            ),
+          ]),
+        ],
+});
 
 export const CASES: Case[] = [
   // ----- valid: open cleanly, no diagnostics -----
@@ -796,6 +1301,42 @@ export const CASES: Case[] = [
       ),
   },
   {
+    id: 'valid/oa-sin-evaluacion',
+    seed: 17,
+    description:
+      'A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'oa'],
+    opens: true,
+    build: (r) => pkg(propuesta(r, islas(r))),
+  },
+  {
+    id: 'valid/oa-con-evaluacion',
+    seed: 18,
+    description:
+      'A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» with a reflection on how the learning happened and, in the teacher guide, a single instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'oa', 'assessment'],
+    opens: true,
+    build: (r) => pkg(propuesta(r, paisajes(r))),
+  },
+  {
+    id: 'valid/sa-instrumentos-idevice',
+    seed: 19,
+    description:
+      'A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used.',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'sa', 'assessment'],
+    opens: true,
+    build: (r) => pkg(propuesta(r, guardianes(r, 'idevice'))),
+  },
+  {
+    id: 'valid/sa-instrumentos-fuera',
+    seed: 20,
+    description:
+      'The same learning situation with every instrument done outside the resource and a reflection on the learning strategies: the iDevices are only formative.',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'sa', 'assessment'],
+    opens: true,
+    build: (r) => pkg(propuesta(r, guardianes(r, 'outside'))),
+  },
+  {
     id: 'valid/seeded-small',
     seed: 101,
     description: 'Seeded random course: 8 pages, depth ≤ 2.',
@@ -1083,6 +1624,38 @@ export const CASES: Case[] = [
           },
         ),
       ),
+  },
+  {
+    id: 'edge/sa-sin-instrumentos',
+    seed: 1019,
+    description:
+      'The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners.',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'sa', 'assessment'],
+    opens: true,
+    build: (r) => pkg(propuesta(r, guardianes(r, 'none'))),
+  },
+  {
+    id: 'edge/plantilla-sin-limpiar',
+    seed: 1020,
+    description:
+      'valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners.',
+    tags: ['v4', 'idevice:lomloe', 'idevice:trueorfalse', 'curriculum', 'template', 'oa'],
+    opens: true,
+    build: (r) => {
+      const p = propuesta(r, islas(r, true));
+      const pages = p.pages as Page[];
+      const cover = pages[0]?.blocks[0] as Block;
+      cover.idevices.push(
+        text(
+          r,
+          '<p><strong>Instrucciones o recomendaciones con carácter general (borrar antes de publicar)</strong></p><p>Sustituir los textos de la portada: título, subtítulo, área, nivel y etapa, y número de sesiones.</p>',
+          { visibility: 'false' },
+        ),
+      );
+      const advice = pages.flatMap((x) => x.blocks).find((b) => b.name === 'Recomendaciones para el profesorado');
+      if (advice) advice.props.teacherOnly = 'false';
+      return pkg(p);
+    },
   },
   {
     id: 'edge/lomloe-malformed-selections',
@@ -1408,6 +1981,47 @@ export const PAIRS: Pair[] = [
     mutate: (p) => {
       p.meta.pp_license = 'creative commons: attribution - non commercial 4.0';
       p.meta.pp_licenseUrl = 'https://creativecommons.org/licenses/by-nc/4.0/';
+    },
+  },
+  {
+    id: 'pairs/oa-sin-metacognicion',
+    base: 'valid/oa-sin-evaluacion',
+    description:
+      'The same OA without its reflection on learning: OA-004 goes from PASS to REVIEW, and nothing else changes.',
+    tags: ['metacognition', 'html'],
+    mutate: (p) => {
+      for (const page of p.pages ?? []) {
+        for (const block of page.blocks) {
+          block.idevices = block.idevices.filter((d) => !d.html.includes('¿Qué has aprendido sobre el origen'));
+        }
+      }
+    },
+  },
+  {
+    id: 'pairs/sa-sin-metacognicion',
+    base: 'valid/sa-instrumentos-fuera',
+    description:
+      'The same SA without its reflection on learning: SA-008 goes from PASS to REVIEW, and nothing else changes.',
+    tags: ['metacognition', 'html'],
+    mutate: (p) => {
+      for (const page of p.pages ?? []) {
+        for (const block of page.blocks) {
+          block.idevices = block.idevices.filter((d) => !d.html.includes('Después de la exposición'));
+        }
+      }
+    },
+  },
+  {
+    id: 'pairs/portada-otra-area',
+    base: 'valid/oa-sin-evaluacion',
+    description:
+      'The cover names another area (Matemáticas) than the one the curriculum declaration marks (Conocimiento del Medio).',
+    tags: ['curriculum', 'html'],
+    mutate: (p) => {
+      const cover = p.pages?.[0]?.blocks[0]?.idevices[0] as Idevice;
+      for (const field of ['html', 'json'] as const) {
+        cover[field] = cover[field].replace('Conocimiento del Medio Natural, Social y Cultural', 'Matemáticas');
+      }
     },
   },
 ];
