@@ -738,7 +738,7 @@ const islas = (r: Rng, leftovers = false): Propuesta => ({
           idevices: [
             text(
               r,
-              '<p>Fuerteventura y Lanzarote tienen más de veinte millones de años; El Hierro y La Palma, menos de dos. Por eso sus paisajes son tan distintos.</p>',
+              '<p>Fuerteventura y Lanzarote son más antiguas que El Hierro y La Palma. Por eso sus paisajes son tan distintos.</p>',
             ),
             trueOrFalse(r, [
               ['<p>El Hierro es una de las islas más jóvenes.</p>', 1, ''],
@@ -852,7 +852,7 @@ const paisajes = (r: Rng): Propuesta => ({
     teacherBlock(r, 'Evaluación', [
       text(
         r,
-        '<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>',
+        '<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio. La tabla incluida es un ejemplo con descriptores sintéticos.</p>',
       ),
     ]),
     teacherBlock(r, 'Rúbrica del criterio SBIG01CE6.1', [
@@ -904,11 +904,15 @@ const guardianes = (r: Rng, assessment: 'idevice' | 'outside' | 'none'): Propues
           idevices: [
             text(
               r,
-              '<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies protegidas: solo viven aquí.</p>',
+              '<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies endémicas de Canarias.</p>',
             ),
             trueOrFalse(r, [
               ['<p>El pinzón azul vive en los pinares del Teide.</p>', 1, ''],
-              ['<p>La palmera canaria vive en todo el mundo.</p>', 0, '<p>Es endémica de Canarias.</p>'],
+              [
+                '<p>La palmera canaria es originaria de todos los continentes.</p>',
+                0,
+                '<p>Es endémica de Canarias.</p>',
+              ],
             ]),
           ],
         },

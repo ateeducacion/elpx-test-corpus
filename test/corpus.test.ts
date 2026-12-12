@@ -141,13 +141,34 @@ describe('edge cases are what they claim', () => {
       .map((d) => d.html)
       .join('');
   test('the proposals on the official template keep its page tree and their guide in teacher mode', () => {
-    for (const id of ['valid/oa-sin-evaluacion', 'valid/oa-con-evaluacion', 'valid/sa-instrumentos-idevice']) {
+    for (const id of [
+      'valid/oa-sin-evaluacion',
+      'valid/oa-con-evaluacion',
+      'valid/sa-instrumentos-idevice',
+      'valid/sa-instrumentos-fuera',
+      'edge/sa-sin-instrumentos',
+      'edge/plantilla-sin-limpiar',
+    ]) {
       const pages = summarize(bytesOf(id)).pages;
       expect(pages.map((p) => p.title).slice(0, 2)).toEqual(['Portada', 'Justificación']);
       const guide = pages.find((p) => p.title === 'Guía didáctica');
       const children = pages.filter((p) => p.parent === guide?.id);
-      expect(children.map((p) => p.title)).toContain('Fundamentación curricular');
-      expect(children.flatMap((p) => p.blocks).every((b) => b.props.teacherOnly === 'true')).toBe(true);
+      expect(guide).toBeDefined();
+      const assessed = [
+        'valid/oa-con-evaluacion',
+        'valid/sa-instrumentos-idevice',
+        'valid/sa-instrumentos-fuera',
+      ].includes(id);
+      expect(children.map((p) => p.title)).toEqual([
+        'Fundamentación curricular',
+        'Enfoque metodológico',
+        'Recursos',
+        ...(assessed ? ['Evaluación'] : []),
+      ]);
+      for (const section of [guide!, ...children]) {
+        expect(section.blocks.length).toBeGreaterThan(0);
+        for (const block of section.blocks) expect(block.props.teacherOnly).toBe('true');
+      }
     }
   });
   const pageIdevices = (id: string) =>
@@ -226,13 +247,33 @@ describe('edge cases are what they claim', () => {
     expect(textOf('valid/oa-con-evaluacion')).toContain('descriptores sintéticos');
   });
   test('sa-instrumentos-idevice names an iDevice page as an instrument; sa-instrumentos-fuera does not', () => {
+    for (const id of ['valid/sa-instrumentos-idevice', 'valid/sa-instrumentos-fuera']) {
+      const devices = pageIdevices(id);
+      expect(devices.some(({ page, d }) => page === 'Especies protegidas de mi isla' && d.type === 'trueorfalse')).toBe(
+        true,
+      );
+      const declarations = devices.filter(({ d }) => d.html.includes('Instrumento:'));
+      expect(declarations.flatMap(({ d }) => d.html.match(/Instrumento:/g) ?? [])).toHaveLength(3);
+      for (const { page, block } of declarations) {
+        expect(page).toBe('Evaluación');
+        expect(block.props.teacherOnly).toBe('true');
+      }
+    }
     expect(textOf('valid/sa-instrumentos-idevice')).toContain('de la página «Especies protegidas de mi isla»');
     expect(textOf('valid/sa-instrumentos-fuera')).not.toContain('de la página «');
   });
   test('sa-sin-instrumentos declares no instrument and its only checklist is a native self-assessment one', () => {
-    const html = textOf('edge/sa-sin-instrumentos');
+    const id = 'edge/sa-sin-instrumentos';
+    const html = textOf(id);
+    const checklists = pageIdevices(id).filter(({ d }) => d.type === 'checklist');
+    expect(checklists).toHaveLength(1);
+    const { page, block, d } = checklists[0]!;
+    expect(page).toBe('¿Qué he aprendido?');
+    expect(block.props.teacherOnly).toBe('false');
+    expect(d.props.visibility).toBe('true');
+    expect(html).not.toMatch(/Técnica:|Herramienta:/);
     expect(html).not.toContain('Instrumento:');
-    const payload = /listacotejo-DataGame js-hidden">([^<]+)</.exec(html)?.[1] ?? '';
+    const payload = /listacotejo-DataGame js-hidden">([^<]+)</.exec(d.html)?.[1] ?? '';
     const data = JSON.parse(xor146(unescape(payload))) as { levels: { item: string }[] };
     expect(data.levels.map((level) => level.item)).toEqual([
       'Sé nombrar tres especies protegidas de mi isla.',
@@ -391,21 +432,26 @@ describe('pairs are what they claim', () => {
     const p = pair('pairs/portada-otra-area');
     const a = summarize(corpus.get(p.base) as Uint8Array);
     const b = summarize(corpus.get(p.file) as Uint8Array);
-    expect(b.pages.slice(1)).toEqual(a.pages.slice(1));
-    const [x, y] = [a.pages[0]!.blocks[0]!.idevices[0]!, b.pages[0]!.blocks[0]!.idevices[0]!];
+    const cover = a.pages[0]!;
+    expect(cover.title).toBe('Portada');
+    const device = cover.blocks[0]!.idevices[0]!;
     const oldArea = 'Conocimiento del Medio Natural, Social y Cultural';
-    expect(y.html).toBe(x.html.replace(oldArea, 'Matemáticas'));
-    expect(JSON.parse(y.json).textTextarea).toBe(JSON.parse(x.json).textTextarea.replace(oldArea, 'Matemáticas'));
+    for (const key of ['html', 'json'] as const) {
+      expect(device[key]).toContain(oldArea);
+      device[key] = device[key].replace(oldArea, 'Matemáticas');
+    }
+    expect(b).toEqual(a);
   });
   test.each([
     ['pairs/oa-sin-metacognicion', '¿Qué has aprendido sobre el origen'],
     ['pairs/sa-sin-metacognicion', 'Después de la exposición'],
   ])('%s removes only the reflection iDevice', (id, phrase) => {
     const p = pair(id);
-    const all = (file: string) =>
-      summarize(corpus.get(file) as Uint8Array).pages.flatMap((page) => page.blocks.flatMap((block) => block.idevices));
-    const [a, b] = [all(p.base), all(p.file)];
-    expect(b.length).toBe(a.length - 1);
-    expect(b).toEqual(a.filter((d) => !d.html.includes(phrase)));
+    const expected = summarize(corpus.get(p.base) as Uint8Array);
+    const page = expected.pages.find((p) => p.title === '¿Qué he aprendido?')!;
+    const block = page.blocks[0]!;
+    expect(block.idevices.filter((d) => d.html.includes(phrase))).toHaveLength(1);
+    block.idevices = block.idevices.filter((d) => !d.html.includes(phrase));
+    expect(summarize(corpus.get(p.file) as Uint8Array)).toEqual(expected);
   });
 });

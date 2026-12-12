@@ -593,8 +593,8 @@
         "template",
         "oa"
       ],
-      "sha256": "170c67d3f4fe04e4362bc0ff1e43f103510b46711637ed5a5edff9037a23cb29",
-      "size": 6682,
+      "sha256": "b37e72866b6084b8a0c6fbf2b0d0ca4f96ae5f0249450c214122dd91f62e7100",
+      "size": 6650,
       "expected": {
         "opens": true,
         "valid": true,
@@ -615,7 +615,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "f9ad7e2cc4c45a30612b41e683914bbc6e1d482d8080d22d714229b6df62f384"
+        "fingerprint": "ca8802a1305ee345b91eb7cf7aa1f5b3a71fb3cf96631b3ff9ffa78389e9d355"
       }
     },
     {
@@ -633,8 +633,8 @@
         "oa",
         "assessment"
       ],
-      "sha256": "acb3395ac4d34fe3cafefa22c2cba3faf11dba0532d366b2988223dc7f371305",
-      "size": 7501,
+      "sha256": "a8fc7d2807f1feca155d553ae3ee69c9466afd748da9d73f12966c921769d6d7",
+      "size": 7529,
       "expected": {
         "opens": true,
         "valid": true,
@@ -657,7 +657,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "c52bcb947a5f34e8b62f68b2c9e672e5cc27579ac90d9ba1f51191e65b189d98"
+        "fingerprint": "bf977b47b97e52c8244d1fe9efb5ababb4e7a26a73d374eb23088bfd7d0af2f9"
       }
     },
     {
@@ -675,7 +675,7 @@
         "sa",
         "assessment"
       ],
-      "sha256": "09669a74ab8e2d153177c5181291a2f10889da197712c168ad918ad5b90903e9",
+      "sha256": "e76a4f9658f090b176baf44a044294848ed763cfd04821118b9c6f7a82f41419",
       "size": 8111,
       "expected": {
         "opens": true,
@@ -697,7 +697,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "475939f980c88e595d614a7cab5a8eff25616e469a7bfd44610c094df0e020ba"
+        "fingerprint": "30ac11aa33389c373d04ef6009f95fc9dea0ee3f9910f1fa670bd8fb85911513"
       }
     },
     {
@@ -715,7 +715,7 @@
         "sa",
         "assessment"
       ],
-      "sha256": "fe7ba26980bdee1ac173571333d6fd666b845d4cf6d15ab1cde677897aff1447",
+      "sha256": "eb1d88a6f253b1aa05a938f16baecab6fcd64b4335ad72bacf7e40c8190302cf",
       "size": 8062,
       "expected": {
         "opens": true,
@@ -737,7 +737,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "ec43646294b956a30120ce2e5fea137246ba69cb9691b6602b2b520276ee50e7"
+        "fingerprint": "1652235fb4cdbd81ccbd18a1eba406fbed2671c47e58d8935ade0c29f7dbb7c8"
       }
     },
     {
@@ -1888,8 +1888,8 @@
         "sa",
         "assessment"
       ],
-      "sha256": "6a6ee08fd7214185a5e9748e53b3661dd55a371c3b5286d65b69c4e4cbe42764",
-      "size": 8018,
+      "sha256": "dce8cc9483d2cc36f2dfa4ca9d5899b21619ace6d37898c57495f69be0d674ae",
+      "size": 8022,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1911,7 +1911,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "66be80ff4e8cf361dd7b4499029e2fd259cc4c078f93e0e88fa59fd7c4406095"
+        "fingerprint": "58dd011d079da991912fb942d14089205406b8bc96180ef3beb269a90498f96f"
       }
     },
     {
@@ -1928,8 +1928,8 @@
         "template",
         "oa"
       ],
-      "sha256": "f5ea48f6a062855577d31c3020fa84b939a0228df2f2b87a525f39e945b89716",
-      "size": 6997,
+      "sha256": "1e6e3d39435114c901843f642a1ff4b732894a9cf1b158cb3290e73f1090e5e2",
+      "size": 6965,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1950,7 +1950,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "0b1500b8dfc05d0ff2df0b71b7aa7d19afb3b59a28a546deb7036e40c44597c9"
+        "fingerprint": "b462477424836c1fbec351e79db930576924a5e2025ea522996ecf262d70aa13"
       }
     },
     {
@@ -2579,8 +2579,8 @@
         "metacognition",
         "html"
       ],
-      "sha256": "41fe3e4336ef52f99f1d3256a6684f29821381822ae8daa39c33cc6193f1277f",
-      "size": 6584,
+      "sha256": "39366109218745ceac06274d05c1577131ab20562be7d41fde27e25fd621943f",
+      "size": 6553,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
@@ -2599,8 +2599,8 @@
         "metacognition",
         "html"
       ],
-      "sha256": "589b5e024bf763e0d4018dcaaa1bce15d965047639e5831b08ba65675b18d1c4",
-      "size": 7945,
+      "sha256": "25fa5a37ad4130c734ebfc348f701d4e18ac72fd34a70b5846c146c35f197f54",
+      "size": 7946,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
@@ -2619,8 +2619,8 @@
         "curriculum",
         "html"
       ],
-      "sha256": "ce547a00d8cc39bee53770c99f531c98f560dd22df96e3dd8a2fbceec60ce6d8",
-      "size": 6679,
+      "sha256": "3b2d89d87dda5a5ccee11b0c3b6e775d954eb03f9108b9e1767ae11e047fb5f8",
+      "size": 6647,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,

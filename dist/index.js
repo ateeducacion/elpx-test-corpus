@@ -826,7 +826,7 @@ const islas = (r, leftovers = false) => ({
         {
           title: "Islas jóvenes y antiguas",
           idevices: [
-            text2(r, "<p>Fuerteventura y Lanzarote tienen más de veinte millones de años; El Hierro y La Palma, menos de dos. Por eso sus paisajes son tan distintos.</p>"),
+            text2(r, "<p>Fuerteventura y Lanzarote son más antiguas que El Hierro y La Palma. Por eso sus paisajes son tan distintos.</p>"),
             trueOrFalse(r, [
               ["<p>El Hierro es una de las islas más jóvenes.</p>", 1, ""],
               [
@@ -907,7 +907,7 @@ const paisajes = (r) => ({
   resources: "<p>Referencia externa (no incluida en el paquete): visor de espacios naturales protegidos de Canarias, Gobierno de Canarias.</p>",
   assessment: [
     teacherBlock(r, "Evaluación", [
-      text2(r, "<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio.</p>")
+      text2(r, "<p>Instrumento: cuaderno de campo de la salida a un espacio natural de la isla (SBIG01CE6.1) · Técnica: análisis de producciones · Herramienta: rúbrica LOMLOE Canarias del criterio. La tabla incluida es un ejemplo con descriptores sintéticos.</p>")
     ]),
     teacherBlock(r, "Rúbrica del criterio SBIG01CE6.1", [
       rubric(r, "Rúbrica ilustrativa del criterio SBIG01CE6.1 (descriptores sintéticos)", ["Insuficiente", "Suficiente/Bien", "Notable", "Sobresaliente"], [
@@ -944,10 +944,14 @@ const guardianes = (r, assessment) => ({
           title: "Especies protegidas de mi isla",
           teacher: "<p>Forme grupos de cuatro y reparta a cada uno un espacio natural del municipio para la salida.</p>",
           idevices: [
-            text2(r, "<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies protegidas: solo viven aquí.</p>"),
+            text2(r, "<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies endémicas de Canarias.</p>"),
             trueOrFalse(r, [
               ["<p>El pinzón azul vive en los pinares del Teide.</p>", 1, ""],
-              ["<p>La palmera canaria vive en todo el mundo.</p>", 0, "<p>Es endémica de Canarias.</p>"]
+              [
+                "<p>La palmera canaria es originaria de todos los continentes.</p>",
+                0,
+                "<p>Es endémica de Canarias.</p>"
+              ]
             ])
           ]
         }
