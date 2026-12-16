@@ -456,8 +456,8 @@
         "theme",
         "scripts"
       ],
-      "sha256": "bf69a52253d13c294608376a04345c79b29609af81e2353e341fa97610babbc3",
-      "size": 686308,
+      "sha256": "e43d1ae95d66b293f644d8e347b0355686e1a8c1f067e348fac5f28b75dc3233",
+      "size": 687075,
       "expected": {
         "opens": true,
         "valid": true,
@@ -489,7 +489,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "189d91f2630842a1f3505b7a895162a8c08220c9252c21c809b0049ac312dd48"
+        "fingerprint": "4ac311decccf0860ff877f4cca9bf172601320298f635ab4753b6ce6849e1927"
       }
     },
     {

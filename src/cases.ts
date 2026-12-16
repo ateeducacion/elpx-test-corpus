@@ -736,6 +736,13 @@ export const CASES: Case[] = [
     build: (r) => {
       const theme = 'corpus-preview';
       const scoring = { isScorm: 1, weighted: 100, repeatActivity: true, textButtonScorm: 'Check answers', time: 0 };
+      const msgs = {
+        msgYouScore: 'Your score',
+        msgYouLastScore: 'Last score',
+        msgScoreScorm: 'Practice mode. Scores are saved in a graded activity.',
+        msgSaveAuto: 'Scores are saved automatically.',
+        msgPlaySeveralTimes: 'You can try again.',
+      };
       const form = newId(r, 'idevice');
       const frames = idevice(
         form,
@@ -747,7 +754,7 @@ export const CASES: Case[] = [
           ideviceId: form,
           passRate: 5,
           addBtnAnswers: true,
-          msgs: { msgYouScore: 'Your score', msgScoreScorm: 'Practice mode. Scores are saved in a graded activity.' },
+          msgs,
           eXeFormInstructions: '<p>Choose one answer.</p>',
           questionsData: [
             {
@@ -775,7 +782,29 @@ export const CASES: Case[] = [
         ],
         '<p>Decide whether each statement is true or false.</p>',
       );
-      pitch.json = JSON.stringify({ ...JSON.parse(pitch.json), ...scoring, isTest: true, eXeIdeviceTextAfter: '' });
+      pitch.json = JSON.stringify({
+        ...JSON.parse(pitch.json),
+        ...scoring,
+        isTest: true,
+        eXeIdeviceTextAfter: '',
+        // True or false replaces its default labels when the package supplies score messages.
+        msgs: {
+          ...msgs,
+          msgTrue: 'True',
+          msgFalse: 'False',
+          msgOk: 'Correct',
+          msgKO: 'Incorrect',
+          msgSuggestion: 'Hint',
+          msgCheck: 'Check',
+          msgStartGame: 'Start',
+          msgReboot: 'Try again',
+          msgTime: 'Time per question',
+          msgShow: 'Show',
+          msgHide: 'Hide',
+          msgNext: 'Next',
+          msgPrevious: 'Previous',
+        },
+      });
 
       const list = newId(r, 'idevice');
       const instructions = '<p>Put the steps in order, from a blank project to an offline screening.</p>';
@@ -800,6 +829,7 @@ export const CASES: Case[] = [
           <div class="exe-scorm-message"></div></div>`,
         JSON.stringify({
           ...scoring,
+          msgs,
           id: list,
           ideviceId: list,
           typeGame: 'ScrambledList',
