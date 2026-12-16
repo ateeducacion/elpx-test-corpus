@@ -8,7 +8,7 @@ import { strFromU8, strToU8, unzipSync } from 'fflate';
 
 import { B6RO01CE3_3_OFFICIAL, CASES, PAIRS, xor146 } from '../src/cases.ts';
 import { buildAll, type Entry, type PairEntry } from '../src/corpus.ts';
-import { zip } from '../src/elpx.ts';
+import { escapeXml, zip } from '../src/elpx.ts';
 import {
   changedPaths,
   compare,
@@ -271,4 +271,40 @@ describe('pairs are what they claim', () => {
     expect([e.equal, e.equalIgnoringResourcePaths]).toEqual([false, true]);
     expect(e.filesChanged).toEqual(['content/resources/images/foto.png', 'content/resources/images/photo.png']);
   });
+});
+
+test('Signal Studio has the same graded activities in the editor and the exported pages', () => {
+  const bytes = bytesOf('valid/preview-isolation');
+  const files = unzipSync(bytes);
+  const read = (path: string) => strFromU8(files[path] as Uint8Array);
+  const { pages, metadata } = summarize(bytes);
+  expect(metadata.pp_theme).toBe('corpus-preview');
+  expect(read('theme/style.css')).toContain('--preview-accent');
+  expect(read('theme/style.js')).toContain('Theme script active');
+  expect(pages.map((p) => p.title)).toEqual(['Motion', 'Sound', 'Streaming']);
+  const paths = ['index.html', 'html/sound.html', 'html/streaming.html'];
+  for (const [i, page] of pages.entries()) {
+    const html = read(paths[i] as string);
+    const devices = page.blocks.flatMap((b) => b.idevices);
+    expect(devices.map((d) => d.type)).toEqual(['text', ['form', 'trueorfalse', 'scrambled-list'][i] as string]);
+    const [text, activity] = devices;
+    if (!text || !activity) throw new Error(page.title);
+    expect(text.html).toContain('Text script active');
+    expect(html).toContain(text.html.replaceAll('{{context_path}}/', i ? '../' : ''));
+    const settings = JSON.parse(activity.json);
+    expect(settings).toMatchObject({ isScorm: 1, weighted: 100, ideviceId: activity.id });
+    if (activity.type === 'trueorfalse') expect(settings.isTest).toBe(true);
+    // eXe 4.0.6 exports each [correct, label] tuple as an object with numeric keys.
+    if (activity.type === 'form') {
+      const question = settings.questionsData[0];
+      expect(question.answers).toContainEqual([true, '50 frames']);
+      question.answers = question.answers.map((answer: [boolean, string]) => ({ ...answer }));
+    }
+    expect(html).toContain(`data-idevice-json-data="${escapeXml(JSON.stringify(settings))}"`);
+    expect(files[`idevices/${activity.type}/${activity.type}.js`]).toBeDefined();
+  }
+  expect(read('html/streaming.html')).toContain('www.youtube.com/embed/aqz-KE-bpKQ');
+  for (const asset of ['clip.mp4', 'studio.svg', '440.wav', '880.wav']) {
+    expect(files[`content/resources/${asset}`]?.length).toBeGreaterThan(0);
+  }
 });
