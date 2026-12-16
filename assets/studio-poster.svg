@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <title>Signal Studio test card at 25 frames per second</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17192f" stroke-opacity=".22" stroke-width="2"/>
+    </pattern>
+    <pattern id="ticks" width="25" height="28" patternUnits="userSpaceOnUse">
+      <path d="M5 6h15v14H5z" fill="#faf6e9"/>
+    </pattern>
+  </defs>
+  <path fill="#17192f" d="M0 0h800v450H0z"/>
+  <path fill="url(#ticks)" d="M0 0h800v26H0zM0 420h800v30H0z"/>
+  <path fill="#ff826b" d="M0 30h800v390H0z"/>
+  <path fill="#ffce5f" d="M0 30h400L180 420H0z"/>
+  <path fill="#bcb0ff" d="M800 30H610L390 420h410z"/>
+  <path fill="#74dfca" d="M800 30 580 420h220z"/>
+  <path fill="url(#grid)" d="M0 30h800v390H0z"/>
+  <g stroke="#17192f" fill="none" stroke-width="4">
+    <circle cx="400" cy="214" r="166" fill="#faf6e9"/>
+    <path d="M400 48a166 166 0 0 1 152 233L400 214Z" fill="#bbf777"/>
+    <path d="M0 214H800M400 30V420"/>
+    <circle cx="400" cy="214" r="142"/>
+    <circle cx="400" cy="214" r="124" fill="#17192f"/>
+    <path d="M32 98V62h36m664 0h36v36M32 350v36h36m664 0h36v-36"/>
+  </g>
+  <g text-anchor="middle" fill="#faf6e9">
+    <text x="400" y="235" font-family="system-ui,sans-serif" font-size="134" font-weight="850">25</text>
+    <text x="404" y="279" font-family="monospace" font-size="27" letter-spacing="8">FPS</text>
+  </g>
+</svg>

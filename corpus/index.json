@@ -437,6 +437,62 @@
       }
     },
     {
+      "id": "valid/preview-isolation",
+      "file": "valid/preview-isolation.elpx",
+      "category": "valid",
+      "seed": 17,
+      "description": "Signal Studio, three graded lessons with theme and text scripts, local video and audio, and YouTube.",
+      "tags": [
+        "v4",
+        "idevice:text",
+        "idevice:form",
+        "idevice:trueorfalse",
+        "idevice:scrambled-list",
+        "grading",
+        "resources",
+        "video",
+        "audio",
+        "youtube",
+        "theme",
+        "scripts"
+      ],
+      "sha256": "e43d1ae95d66b293f644d8e347b0355686e1a8c1f067e348fac5f28b75dc3233",
+      "size": 687075,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 3,
+        "blocks": 6,
+        "idevices": 6,
+        "ideviceTypes": {
+          "form": 1,
+          "scrambled-list": 1,
+          "text": 3,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/440.wav",
+            "content/resources/880.wav",
+            "content/resources/clip.mp4",
+            "content/resources/studio.svg"
+          ],
+          "referenced": [
+            "content/resources/440.wav",
+            "content/resources/880.wav",
+            "content/resources/clip.mp4",
+            "content/resources/studio.svg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "4ac311decccf0860ff877f4cca9bf172601320298f635ab4753b6ce6849e1927"
+      }
+    },
+    {
       "id": "valid/lomloe-es-cn",
       "file": "valid/lomloe-es-cn.elpx",
       "category": "valid",
