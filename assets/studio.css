@@ -146,7 +146,8 @@ a.nav-button-right::after {
   color: inherit;
 }
 .studio video,
-.studio iframe {
+.studio iframe,
+.studio [data-exe-embed-facade] {
   display: block;
   width: 100%;
   height: auto;
@@ -154,6 +155,18 @@ a.nav-button-right::after {
   border-radius: 0.8rem;
   background: black;
   box-shadow: 0.4rem 0.4rem 0 var(--violet);
+}
+.studio [data-exe-embed-facade] {
+  max-width: 100%;
+  height: auto !important;
+  min-height: 9rem;
+  background: radial-gradient(ellipse at top, #3e357b, #080a23 78%) !important;
+}
+.studio [data-exe-embed-facade] button {
+  background: var(--preview-accent);
+  color: var(--ink);
+  border: none;
+  border-radius: 2rem;
 }
 .studio-tone {
   display: grid;
@@ -222,6 +235,26 @@ a.nav-button-right::after {
   border-radius: 50%;
   width: 1.9rem;
   height: 1.9rem;
+}
+#exeScoreNode {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+#eXeScoreNodePassScore,
+#eXeScoreNodeScore {
+  padding: 0.35rem 0.85rem !important;
+  border-radius: 2rem;
+}
+#eXeScoreNodePassScore {
+  border-color: var(--violet) !important;
+  color: var(--ink) !important;
+}
+#eXeScoreNodeScore {
+  background: var(--detail) !important;
 }
 .exe-content .btn-primary,
 .exe-content .feedbackbutton {

@@ -294,6 +294,7 @@ test('Signal Studio has the same graded activities in the editor and the exporte
     const settings = JSON.parse(activity.json);
     expect(settings).toMatchObject({ isScorm: 1, weighted: 100, ideviceId: activity.id });
     if (activity.type === 'trueorfalse') expect(settings.isTest).toBe(true);
+    expect(settings.msgs).toMatchObject({ msgYouScore: 'Your score', msgYouLastScore: 'Last score' });
     // eXe 4.0.6 exports each [correct, label] tuple as an object with numeric keys.
     if (activity.type === 'form') {
       const question = settings.questionsData[0];
