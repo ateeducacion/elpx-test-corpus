@@ -437,6 +437,48 @@
       }
     },
     {
+      "id": "valid/preview-isolation",
+      "file": "valid/preview-isolation.elpx",
+      "category": "valid",
+      "seed": 17,
+      "description": "Custom theme, separate theme and text scripts, local MP4 and YouTube in text iDevices.",
+      "tags": [
+        "v4",
+        "idevice:text",
+        "resources",
+        "video",
+        "youtube",
+        "theme",
+        "scripts"
+      ],
+      "sha256": "63b897bb95119481352053a5c466ed6d4f928be33c48b22ac5a3f4b6b7bf87ae",
+      "size": 371702,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 3,
+        "ideviceTypes": {
+          "text": 3
+        },
+        "resources": {
+          "present": [
+            "content/resources/clip.mp4"
+          ],
+          "referenced": [
+            "content/resources/clip.mp4"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "6ad92d57d6810a93b1a14210a4f6a90182a6bc26141abf77e4e739707be2ad43"
+      }
+    },
+    {
       "id": "valid/lomloe-es-cn",
       "file": "valid/lomloe-es-cn.elpx",
       "category": "valid",

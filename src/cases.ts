@@ -715,6 +715,33 @@ export const CASES: Case[] = [
       ),
   },
   {
+    id: 'valid/preview-isolation',
+    seed: 17,
+    description: 'Custom theme, separate theme and text scripts, local MP4 and YouTube in text iDevices.',
+    tags: ['v4', 'idevice:text', 'resources', 'video', 'youtube', 'theme', 'scripts'],
+    opens: true,
+    build: (r) => {
+      const theme = 'corpus-preview';
+      const status =
+        '<section class="preview-card"><h2>Preview checks</h2><p id="theme-status">Theme script inactive</p><p id="text-status">Text script inactive</p></section>' +
+        '<script>document.getElementById("text-status").textContent = "Text script active";</script>';
+      const local = `<video controls="controls" width="426" height="240" src="${R}clip.mp4"></video>`;
+      const youtube =
+        '<iframe title="Big Buck Bunny" loading="lazy" width="426" height="240" src="https://www.youtube.com/embed/aqz-KE-bpKQ" allowfullscreen="allowfullscreen"></iframe>';
+      const p = one(r, 'Preview isolation', [text(r, status), text(r, local), text(r, youtube)], { pp_theme: theme });
+      p.theme = theme;
+      return pkg(p, {
+        'content/resources/clip.mp4': CLIP(),
+        'theme/config.xml': `<theme><name>${theme}</name><title>Corpus preview</title><version>1.0</version></theme>`,
+        'theme/style.css':
+          ':root { --preview-accent: #006755; } .preview-card { border: 4px solid var(--preview-accent); padding: 1rem; }',
+        'theme/style.js':
+          'document.addEventListener("DOMContentLoaded", () => { document.getElementById("theme-status").textContent = "Theme script active"; });',
+        'index.html': `<!doctype html><html lang="en"><meta charset="utf-8"><title>Preview isolation</title><link rel="stylesheet" href="theme/style.css"><script src="theme/style.js"></script><body>${status}${local.replace(R, 'content/resources/')}${youtube}</body></html>`,
+      });
+    },
+  },
+  {
     id: 'valid/lomloe-es-cn',
     seed: 13,
     description:

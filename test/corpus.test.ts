@@ -272,3 +272,15 @@ describe('pairs are what they claim', () => {
     expect(e.filesChanged).toEqual(['content/resources/images/foto.png', 'content/resources/images/photo.png']);
   });
 });
+
+test('preview isolation has independent script markers, a custom style and both media sources', () => {
+  const files = unzipSync(bytesOf('valid/preview-isolation'));
+  const xml = strFromU8(files['content.xml'] as Uint8Array);
+  expect(xml).toContain('corpus-preview');
+  expect(xml).toContain('Text script active');
+  expect(xml).toContain('www.youtube.com/embed/aqz-KE-bpKQ');
+  expect(xml).toContain('content/resources/clip.mp4');
+  expect((files['content/resources/clip.mp4'] as Uint8Array).length).toBeGreaterThan(0);
+  expect(strFromU8(files['theme/style.css'] as Uint8Array)).toContain('--preview-accent');
+  expect(strFromU8(files['theme/style.js'] as Uint8Array)).toContain('Theme script active');
+});

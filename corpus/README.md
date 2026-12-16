@@ -17,6 +17,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/v3-entity-escaped](valid/v3-entity-escaped.elpx) | An eXeLearning 3.0-era package: bare <ode> on one line, htmlView and jsonProperties entity-escaped instead of CDATA. | yes | 1 / 1 |  |
 | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | A true/false game as the editor saves it: the instructions are the only text in htmlView; questions and solutions are only in jsonProperties. | yes | 1 / 1 |  |
 | [valid/video](valid/video.elpx) | A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice. | yes | 1 / 1 |  |
+| [valid/preview-isolation](valid/preview-isolation.elpx) | Custom theme, separate theme and text scripts, local MP4 and YouTube in text iDevices. | yes | 1 / 3 |  |
 | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe. | yes | 1 / 2 |  |
 | [valid/lomloe-interdisciplinary](valid/lomloe-interdisciplinary.elpx) | An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial. | yes | 1 / 1 |  |
 | [valid/lomloe-teacher-only](valid/lomloe-teacher-only.elpx) | The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it. | yes | 1 / 2 |  |
