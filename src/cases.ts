@@ -717,27 +717,178 @@ export const CASES: Case[] = [
   {
     id: 'valid/preview-isolation',
     seed: 17,
-    description: 'Custom theme, separate theme and text scripts, local MP4 and YouTube in text iDevices.',
-    tags: ['v4', 'idevice:text', 'resources', 'video', 'youtube', 'theme', 'scripts'],
+    description: 'Signal Studio, three graded lessons with theme and text scripts, local video and audio, and YouTube.',
+    tags: [
+      'v4',
+      'idevice:text',
+      'idevice:form',
+      'idevice:trueorfalse',
+      'idevice:scrambled-list',
+      'grading',
+      'resources',
+      'video',
+      'audio',
+      'youtube',
+      'theme',
+      'scripts',
+    ],
     opens: true,
     build: (r) => {
       const theme = 'corpus-preview';
+      const scoring = { isScorm: 1, weighted: 100, repeatActivity: true, textButtonScorm: 'Check answers', time: 0 };
+      const form = newId(r, 'idevice');
+      const frames = idevice(
+        form,
+        'form',
+        '',
+        JSON.stringify({
+          ...scoring,
+          id: form,
+          ideviceId: form,
+          passRate: 5,
+          addBtnAnswers: true,
+          msgs: { msgYouScore: 'Your score', msgScoreScorm: 'Practice mode. Scores are saved in a graded activity.' },
+          eXeFormInstructions: '<p>Choose one answer.</p>',
+          questionsData: [
+            {
+              activityType: 'selection',
+              selectionType: 'single',
+              baseText: '<p>How many frames make up the entire two-second clip?</p>',
+              answers: [
+                [false, '25 frames'],
+                [true, '50 frames'],
+                [false, '100 frames'],
+              ],
+            },
+          ],
+        }),
+      );
+      const pitch = trueOrFalse(
+        r,
+        [
+          ['The 880 Hz tone vibrates twice as fast as the 440 Hz tone.', 1, '880 is twice 440.'],
+          [
+            'Doubling the frequency doubles the volume.',
+            0,
+            'Frequency changes pitch. The volume control changes level.',
+          ],
+        ],
+        '<p>Decide whether each statement is true or false.</p>',
+      );
+      pitch.json = JSON.stringify({ ...JSON.parse(pitch.json), ...scoring, isTest: true, eXeIdeviceTextAfter: '' });
+
+      const list = newId(r, 'idevice');
+      const instructions = '<p>Put the steps in order, from a blank project to an offline screening.</p>';
+      const options = [
+        'Record a clip',
+        'Import the recording into the project',
+        'Export the project with its media',
+        'Disconnect and play the exported copy',
+      ];
+      const buttonText = 'Check order';
+      const rightText = 'Ready for the screening!';
+      const wrongText = 'Compare your sequence with the correct order.';
+      const screening = idevice(
+        list,
+        'scrambled-list',
+        `<div class="exe-sortableList" id="sl${list}" scorm="false">
+          <div class="game-evaluation-ids js-hidden" data-id="${list}" data-evaluationid=""></div>
+          <div class="exe-sortableList-instructions">${instructions}</div>
+          <ul class="exe-sortableList-list">${options.map((s, i) => `<li data-orig-index="${i}">${s}</li>`).join('')}</ul>
+          <div style="display:none"><p class="exe-sortableList-buttonText">${buttonText}</p>
+          <p class="exe-sortableList-rightText">${rightText}</p><p class="exe-sortableList-wrongText">${wrongText}</p></div>
+          <div class="exe-scorm-message"></div></div>`,
+        JSON.stringify({
+          ...scoring,
+          id: list,
+          ideviceId: list,
+          typeGame: 'ScrambledList',
+          instructions,
+          options,
+          buttonText,
+          rightText,
+          wrongText,
+          attemptsNumber: 1,
+          showSolutions: true,
+        }),
+      );
+
       const status =
-        '<section class="preview-card"><h2>Preview checks</h2><p id="theme-status">Theme script inactive</p><p id="text-status">Text script inactive</p></section>' +
-        '<script>document.getElementById("text-status").textContent = "Text script active";</script>';
-      const local = `<video controls="controls" width="426" height="240" src="${R}clip.mp4"></video>`;
-      const youtube =
-        '<iframe title="Big Buck Bunny" loading="lazy" width="426" height="240" src="https://www.youtube.com/embed/aqz-KE-bpKQ" allowfullscreen="allowfullscreen"></iframe>';
-      const p = one(r, 'Preview isolation', [text(r, status), text(r, local), text(r, youtube)], { pp_theme: theme });
+        '<div class="studio-status"><span id="text-status">Text script inactive</span> <span id="theme-status">Theme script inactive</span></div>' +
+        '<script>{const t = document.getElementById("text-status"); t.textContent = "Text script active"; t.classList.add("running");}</script>';
+      const lesson = (
+        title: string,
+        label: string,
+        headline: string,
+        intro: string,
+        media: string,
+        task: string,
+        activity: Idevice,
+      ) =>
+        page(r, title, [
+          block(
+            r,
+            '',
+            [
+              text(
+                r,
+                `<section class="studio">
+            <div class="studio-copy"><p class="studio-label">${label}</p><h2>${headline}</h2><p>${intro}</p></div>
+            <figure>${media}</figure></section>${status}`,
+              ),
+            ],
+            { allowToggle: 'false' },
+          ),
+          block(r, task, [activity], { allowToggle: 'false' }),
+        ]);
+
+      const tone = (hz: number, wave: string) => `<div class="studio-tone"><strong>${hz} Hz</strong>
+        <svg aria-hidden="true" width="240" height="44" viewBox="0 0 240 44"><path d="M0 22${wave}" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        <audio controls="controls" aria-label="${hz} Hz tone" src="${R}${hz}.wav"></audio></div>`;
+      const p = project(r, { pp_title: 'Signal Studio', pp_theme: theme, pp_addPagination: 'true' }, [
+        lesson(
+          'Motion',
+          '01 / 03 &nbsp; • &nbsp; Motion',
+          'Frame by frame',
+          'Play the test pattern, then pause it. Each still image is a <strong>frame</strong>. This clip runs at <strong>25 frames per second</strong> for exactly two seconds.',
+          `<video controls="controls" playsinline="playsinline" width="426" height="240" poster="${R}studio.svg" aria-label="Moving colour bars and a steady tone" src="${R}clip.mp4"></video>
+          <figcaption>Local MP4 &nbsp; / &nbsp; 00:02 &nbsp; / &nbsp; 25 fps</figcaption>`,
+          'Count the frames',
+          frames,
+        ),
+        lesson(
+          'Sound',
+          '02 / 03 &nbsp; • &nbsp; Sound',
+          'Hear the difference',
+          'Start at low volume. Play the tones in turn. Frequency counts vibrations per second in <strong>hertz (Hz)</strong>. More vibrations give a higher pitch, even at the same volume.',
+          tone(440, 'q30 -40 60 0t60 0t60 0t60 0') +
+            tone(880, 'q15 -40 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0') +
+            '<figcaption>Local WAV &nbsp; / &nbsp; Low and high pitch</figcaption>',
+          'Test your ear',
+          pitch,
+        ),
+        lesson(
+          'Streaming',
+          '03 / 03 &nbsp; • &nbsp; Streaming',
+          'Take it offline',
+          'The test pattern travels with this project. The film on this page streams from <strong>YouTube</strong>. For an offline screening, include your own recording in the export and test it without a connection.',
+          '<iframe title="Big Buck Bunny" loading="lazy" width="426" height="240" src="https://www.youtube.com/embed/aqz-KE-bpKQ" allowfullscreen="allowfullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+            '<figcaption><a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">Big Buck Bunny</a> &nbsp; / &nbsp; Blender Foundation &nbsp; / &nbsp; Online</figcaption>',
+          'Plan a screening',
+          screening,
+        ),
+      ]);
       p.theme = theme;
       return pkg(p, {
+        ...unzipSync(readFileSync(new URL('../assets/studio-player.zip', import.meta.url))),
         'content/resources/clip.mp4': CLIP(),
-        'theme/config.xml': `<theme><name>${theme}</name><title>Corpus preview</title><version>1.0</version></theme>`,
-        'theme/style.css':
-          ':root { --preview-accent: #006755; } .preview-card { border: 4px solid var(--preview-accent); padding: 1rem; }',
+        'content/resources/studio.svg': readFileSync(new URL('../assets/studio-poster.svg', import.meta.url), 'utf8'),
+        'content/resources/440.wav': wav(1.5, 440),
+        'content/resources/880.wav': wav(1.5, 880),
+        'theme/config.xml': `<theme><name>${theme}</name><title>Signal Studio</title><version>1.0</version></theme>`,
+        'theme/style.css': readFileSync(new URL('../assets/studio.css', import.meta.url), 'utf8'),
         'theme/style.js':
-          'document.addEventListener("DOMContentLoaded", () => { document.getElementById("theme-status").textContent = "Theme script active"; });',
-        'index.html': `<!doctype html><html lang="en"><meta charset="utf-8"><title>Preview isolation</title><link rel="stylesheet" href="theme/style.css"><script src="theme/style.js"></script><body>${status}${local.replace(R, 'content/resources/')}${youtube}</body></html>`,
+          'document.addEventListener("DOMContentLoaded", () => { const marker = document.getElementById("theme-status"); if (marker) { marker.textContent = "Theme script active"; marker.classList.add("running"); } });',
       });
     },
   },
