@@ -639,7 +639,7 @@
       "id": "valid/oa-sin-evaluacion",
       "file": "valid/oa-sin-evaluacion.elpx",
       "category": "valid",
-      "seed": 17,
+      "seed": 21,
       "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
       "tags": [
         "v4",
@@ -649,8 +649,8 @@
         "template",
         "oa"
       ],
-      "sha256": "b37e72866b6084b8a0c6fbf2b0d0ca4f96ae5f0249450c214122dd91f62e7100",
-      "size": 6650,
+      "sha256": "41d334631d239b6c6887cfd2bc052bf86e995b6031064741d54d407bcf9c392f",
+      "size": 6641,
       "expected": {
         "opens": true,
         "valid": true,
@@ -671,7 +671,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "ca8802a1305ee345b91eb7cf7aa1f5b3a71fb3cf96631b3ff9ffa78389e9d355"
+        "fingerprint": "8b94a6a0143a158aac5415875be9a854fd6a1d84b04b0377598bfe290c1a5299"
       }
     },
     {
@@ -2635,13 +2635,13 @@
         "metacognition",
         "html"
       ],
-      "sha256": "39366109218745ceac06274d05c1577131ab20562be7d41fde27e25fd621943f",
-      "size": 6553,
+      "sha256": "c39af5c67148fe741e06597c62ab66ff5f8157875b516966918c8947cb40d311",
+      "size": 6546,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
         "changes": [
-          "removed pages[page-avisswyi-llbdvgchz].blocks[block-hi28krk1-sxq63yx4n].idevices[idevice-5hs0rxew-bakb4lsdj]"
+          "removed pages[page-9aqupu63-9dqhbes4x].blocks[block-pn5ga8k1-6lh49joxr].idevices[idevice-kwceqc7p-ukxg1o0o1]"
         ],
         "filesChanged": []
       }
@@ -2675,14 +2675,14 @@
         "curriculum",
         "html"
       ],
-      "sha256": "3b2d89d87dda5a5ccee11b0c3b6e775d954eb03f9108b9e1767ae11e047fb5f8",
-      "size": 6647,
+      "sha256": "f08bcc35fac5096e267b30aa75b4fe608abb00f8a432b26de307822ee8232ca0",
+      "size": 6637,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
         "changes": [
-          "changed pages[page-88g4178l-v96cyf5a2].blocks[block-154kbhtv-ju2kaw3oi].idevices[idevice-1x4dkej3-zxmd9ed1h].html",
-          "changed pages[page-88g4178l-v96cyf5a2].blocks[block-154kbhtv-ju2kaw3oi].idevices[idevice-1x4dkej3-zxmd9ed1h].json"
+          "changed pages[page-kqnpaqr7-mwpriyk4r].blocks[block-ohl1tpft-lrs9cjrv7].idevices[idevice-3bk7f26v-zmwgjae5a].html",
+          "changed pages[page-kqnpaqr7-mwpriyk4r].blocks[block-ohl1tpft-lrs9cjrv7].idevices[idevice-3bk7f26v-zmwgjae5a].json"
         ],
         "filesChanged": []
       }

@@ -1392,7 +1392,7 @@ const CASES = [
   },
   {
     id: "valid/oa-sin-evaluacion",
-    seed: 17,
+    seed: 21,
     description: "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
     tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "oa"],
     opens: true,
