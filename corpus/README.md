@@ -19,6 +19,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/video](valid/video.elpx) | A local MP4 (H.264 and AAC, encoded wastefully on purpose) with a poster image, in a text iDevice. | yes | 1 / 1 |  |
 | [valid/preview-isolation](valid/preview-isolation.elpx) | Signal Studio, three graded lessons with theme and text scripts, local video and audio, and YouTube. | yes | 3 / 6 |  |
 | [valid/script-isolation](valid/script-isolation.elpx) | A read-only probe of what a package can reach on the platform that shows it, and six ways a package can run a script. | yes | 2 / 2 |  |
+| [valid/all-idevices](valid/all-idevices.elpx) | Every iDevice of eXeLearning 4.0.6 (51 types), one per page, as its editor saved it. The 35 that can be graded report to SCORM with the same weight and count in the progress report. | yes | 57 / 57 |  |
 | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe. | yes | 1 / 2 |  |
 | [valid/lomloe-interdisciplinary](valid/lomloe-interdisciplinary.elpx) | An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial. | yes | 1 / 1 |  |
 | [valid/lomloe-teacher-only](valid/lomloe-teacher-only.elpx) | The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it. | yes | 1 / 2 |  |

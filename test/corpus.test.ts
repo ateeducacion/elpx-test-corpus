@@ -159,6 +159,42 @@ describe('edge cases are what they claim', () => {
   });
 });
 
+describe('all-idevices', () => {
+  const pages = summarize(bytesOf('valid/all-idevices')).pages;
+  const devices = pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+  /** HTML and JSON of an iDevice, with its game data decoded. */
+  const plain = (d: { html: string; json: string }): string =>
+    d.html.replace(/(DataGame js-hidden[^>]*>)([^<{]+)</, (_, tag, data) => {
+      const s = unescape(data);
+      return `${tag}${s.startsWith('{') ? s : xor146(s)}<`;
+    }) + d.json;
+  const ofType = (type: string) => devices.find((d) => d.type === type)!;
+
+  test('35 of its 51 types are graded, all with the same weight', () => {
+    expect(new Set(devices.map((d) => d.type)).size).toBe(51);
+    // GeoGebra keeps its options as classes; the other 34, as data.
+    const graded = devices.filter((d) => /"isScorm":[12]|auto-geogebra-scorm/.test(plain(d)));
+    expect(graded).toHaveLength(35);
+    for (const d of graded)
+      expect([d.type, /(?:"weighted":"?|auto-geogebra-weight-)(\d+)/.exec(plain(d))?.[1]]).toEqual([d.type, '100']);
+  });
+  test('it keeps nothing of the session it was made in', () => {
+    for (const d of devices)
+      expect([d.type, plain(d).match(/blob:|asset:\/\/|localhost|\{\{(id|data)\}\}/g)]).toEqual([d.type, null]);
+    // Every id inside a game or a report is one of this package.
+    const ids = new Set(devices.map((d) => d.id));
+    for (const d of devices)
+      expect([d.type, (plain(d).match(/idevice-[a-z0-9]{8}-[a-z0-9]{9}/g) ?? []).filter((id) => !ids.has(id))]).toEqual(
+        [d.type, []],
+      );
+  });
+  test('the progress report lists every iDevice of the package', () => {
+    const report = plain(ofType('progress-report'));
+    expect(devices.filter((d) => !report.includes(d.id)).map((d) => d.type)).toEqual([]);
+    expect(/"number":(\d+)/.exec(report)?.[1]).toBe('35');
+  });
+});
+
 describe('legacy-elp is a package of eXeLearning 2.x', () => {
   const bytes = bytesOf('edge/legacy-elp');
   const { expected } = index.cases.find((c) => c.id === 'edge/legacy-elp') as Entry;

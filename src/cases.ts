@@ -416,6 +416,21 @@ const lomloe = (r: Rng, selections: LomloeSelection[], o: { summary?: string; pr
 };
 
 /** A complete v4 package: content.xml, content.dtd, a stub index.html and the given files. */
+/** An iDevice as the editor saved it: `{{id}}` is its id and `{{data}}` the game data, which eXeLearning encrypts. */
+interface SavedIdevice {
+  type: string;
+  title: string;
+  html: string;
+  json?: unknown;
+  data?: unknown;
+}
+const saved = (r: Rng, s: SavedIdevice): Idevice => {
+  const id = newId(r, 'idevice');
+  const fill = (v: unknown): string => JSON.stringify(v).replaceAll('{{id}}', id);
+  const html = s.html.replaceAll('{{id}}', id).replace('{{data}}', () => encrypt(fill(s.data)));
+  return idevice(id, s.type, html, s.json ? fill(s.json) : '');
+};
+
 const pkg = (p: Project, files: Record<string, string | Uint8Array> = {}, xml = contentXml(p)) => ({
   bytes: zip({
     'content.xml': xml,
@@ -1008,6 +1023,65 @@ export const CASES: Case[] = [
           'content/resources/way-file.js': here('file'),
           'content/resources/way.svg': `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40"><text x="8" y="26">SVG file</text><script>${ran('svg')}</script></svg>`,
           'content/resources/way.html': `<!doctype html><html lang="en"><title>HTML file</title><p>HTML file</p><script>${ran('html')}</script></html>`,
+        },
+      );
+    },
+  },
+  {
+    id: 'valid/all-idevices',
+    seed: 23,
+    description:
+      'Every iDevice of eXeLearning 4.0.6 (51 types), one per page, as its editor saved it. The 35 that can be graded report to SCORM with the same weight and count in the progress report.',
+    tags: ['v4', 'all-idevices', 'resources', 'assessment', 'json', 'scorm', 'video', 'audio'],
+    opens: true,
+    build: (r) => {
+      const asset = (name: string): Buffer => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      const groups = JSON.parse(asset('all-idevices.json').toString()) as Record<string, SavedIdevice[]>;
+      const intro: Record<string, string> = {
+        'Information and presentation': 'Pages to read, watch and look at from every side. Only the map gives a score.',
+        'Assessment and tracking':
+          'Questions of every kind. The checklist and the progress report show how you are doing; the rest give a score.',
+        'Interactive activities': 'Sort, match, drag and complete. Every page gives a score.',
+        Games: 'The same weather words, now as games. Every page gives a score.',
+        Science: 'Molecules, circuits and numbers behind the weather. Every page gives a score.',
+      };
+      const pages = [
+        page(r, 'Weather lab', [
+          block(r, 'Welcome', [
+            text(
+              r,
+              '<p>This package has one page for each iDevice of eXeLearning, all about the weather. Export it to SCORM, or open it in a learning platform, to see which activities report a score.</p>',
+            ),
+          ]),
+        ]),
+      ];
+      for (const [name, idevices] of Object.entries(groups)) {
+        const group = page(r, name, [block(r, 'In this section', [text(r, `<p>${intro[name]}</p>`)])]);
+        pages.push(group);
+        for (const s of idevices)
+          pages.push(page(r, s.title, [block(r, s.title, [saved(r, s)])], { parent: group.id }));
+      }
+      const weather = ['cloud', 'day', 'fog', 'night', 'panorama', 'rain', 'rainbow', 'snow', 'storm', 'sun', 'wind'];
+      return pkg(
+        project(
+          r,
+          {
+            pp_title: 'Weather lab',
+            pp_author: 'elpx-test-corpus',
+            pp_description: 'One page for each iDevice of eXeLearning 4.0.6.',
+            pp_license: 'creative commons: attribution - share alike 4.0',
+            pp_licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            pp_addPagination: 'true',
+          },
+          pages,
+        ),
+        {
+          ...player('all-idevices'),
+          ...Object.fromEntries(weather.map((n) => [`content/resources/${n}.svg`, asset(`weather/${n}.svg`)])),
+          'content/resources/raindrop.glb': asset('weather/raindrop.glb'),
+          'content/resources/clip.mp4': CLIP(),
+          'content/resources/tone.wav': wav(0.5, 440),
+          'content/resources/weather.pdf': pdf('Weather lab: worksheet'),
         },
       );
     },
