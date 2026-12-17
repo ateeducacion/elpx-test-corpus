@@ -1087,7 +1087,7 @@ const checklist = (r, statements, title = "¿Qué sé hacer ahora?") => {
     '<div class="listacotejo-bns js-hidden">Navegador incompatible</div>',
     "</div>"
   ].join("");
-  return idevice(id, "checklist", html, "");
+  return idevice2(id, "checklist", html, "");
 };
 const rubric = (r, title, scores, rows) => {
   const id = newId(r, "idevice");
@@ -1120,7 +1120,7 @@ const rubric = (r, title, scores, rows) => {
     `<div class="exe-rubrics-richtext-data sr-av"><span class="exe-rubrics-instructions-data">${escape(instructions)}</span><span class="exe-rubrics-text-after-data"></span></div>`,
     "</div>"
   ].join("");
-  return idevice(id, "rubric", html, "");
+  return idevice2(id, "rubric", html, "");
 };
 const quext = (r, questions) => {
   const id = newId(r, "idevice");
