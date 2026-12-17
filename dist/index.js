@@ -498,30 +498,166 @@ const xor146 = (s) => {
   return out;
 };
 const encrypt = (s) => escape(xor146(s));
+const SCORE_ES = {
+  msgScoreScorm: "La puntuación no se puede guardar porque esta página no forma parte de un paquete SCORM.",
+  msgOnlySaveScore: "¡Solo puede guardar la puntuación una vez!",
+  msgYouScore: "Su puntuación",
+  msgSeveralScore: "Puede guardar la puntuación tantas veces como quiera",
+  msgYouLastScore: "La última puntuación guardada es",
+  msgActityComply: "Ya ha realizado esta actividad.",
+  msgPlaySeveralTimes: "Puede realizar esta actividad cuantas veces quiera",
+  msgUncompletedActivity: "Actividad no completada",
+  msgSuccessfulActivity: "Actividad superada. Puntuación: %s",
+  msgUnsuccessfulActivity: "Actividad no superada. Puntuación: %s",
+  msgPassScore: "Puntuación mínima necesaria para aprobar esta actividad: %s",
+  msgScore: "Puntuación",
+  msgWeight: "Peso"
+};
+const TRUE_OR_FALSE_ES = {
+  ...SCORE_ES,
+  msgStartGame: "Pulsa aquí para empezar",
+  msgTime: "Tiempo por pregunta",
+  msgNoImage: "Pregunta sin imágenes",
+  msgEndGameScore: "Comience la partida antes de guardar la puntuación.",
+  msgOnlySave: "Solo puede guardar una vez",
+  msgAuthor: "Autoría",
+  msgOnlySaveAuto: "Su puntuación se guardará después de cada pregunta. Solo puede jugar una vez.",
+  msgSaveAuto: "Su puntuación se guardará automáticamente después de cada pregunta.",
+  msgTypeGame: "Verdadero o falso",
+  msgFeedback: "Retroalimentación",
+  msgSuggestion: "Sugerencia",
+  msgSolution: "Solución",
+  msgQuestion: "Pregunta",
+  msgTrue: "Verdadero",
+  msgFalse: "Falso",
+  msgOk: "Correcto",
+  msgKO: "Incorrecto",
+  msgShow: "Mostrar",
+  msgHide: "Ocultar",
+  msgCheck: "Comprobar",
+  msgReboot: "¡Prueba otra vez!",
+  msgNext: "Siguiente",
+  msgPrevious: "Anterior",
+  textButtonScorm: "Guardar la puntuación"
+};
+const CHECKLIST_ES = {
+  msgComplit: "Completadas",
+  msgDone: "Hecho",
+  msgInProgress: "En proceso",
+  msgUnrealized: "Sin completar",
+  msgtaskNumber: "Número de tareas",
+  msgName: "Nombre",
+  msgDate: "Fecha",
+  msgSave: "Descargar",
+  msgList: "lista_de_cotejo",
+  msgScore: "Puntuación",
+  msgWeight: "Peso",
+  msgPoints: "puntos",
+  msgPoint: "punto",
+  msgReboot: "Reiniciar",
+  msgDelete: "¿Seguro que desea borrar todos los campos del formulario?"
+};
+const RUBRIC_ES = {
+  ...SCORE_ES,
+  rubric: "Rúbrica",
+  activity: "Actividad",
+  name: "Nombre",
+  date: "Fecha",
+  score: "Puntuación",
+  notes: "Notas",
+  download: "Descargar",
+  msgDelete: "¿Seguro que desea borrar todos los campos del formulario?",
+  reset: "Reiniciar",
+  print: "Imprimir",
+  apply: "Aplicar",
+  newWindow: "Ventana nueva",
+  msgEndGameScore: "Completa la rúbrica antes de guardar tu puntuación.",
+  msgOnlySaveAuto: "Tu puntuación se guardará después de cada cambio. Solo puedes completarla una vez.",
+  msgSaveAuto: "Tu puntuación se guardará automáticamente después de cada cambio.",
+  msgTypeGame: "Rúbrica"
+};
+const NOT_GRADED = {
+  isScorm: 0,
+  textButtonScorm: "Guardar la puntuación",
+  repeatActivity: true,
+  weighted: 100,
+  evaluation: false,
+  evaluationID: "",
+  passScoreMode: "global",
+  passScoreCustom: 5
+};
+const verdaderoFalso = (r, questions) => {
+  const d = trueOrFalse(r, questions, "<p>Indica si cada afirmación es verdadera o falsa.</p>");
+  d.json = JSON.stringify({
+    ...JSON.parse(d.json),
+    ...NOT_GRADED,
+    eXeIdeviceTextAfter: "",
+    msgs: TRUE_OR_FALSE_ES,
+    time: 0,
+    attemptsNumber: 1,
+    showSlider: false
+  });
+  return d;
+};
 const checklist = (r, statements, title = "¿Qué sé hacer ahora?") => {
   const id = newId(r, "idevice");
-  const data = { typeGame: "Cotejo", title, levels: statements.map((item) => ({ item })) };
+  const data = {
+    typeGame: "Cotejo",
+    id,
+    title,
+    subtitle: "",
+    levels: statements.map((item) => ({ type: "0", nivel: "0", item, points: "" })),
+    hasLogo: false,
+    urlLogo: "",
+    hasCommunity: false,
+    urlCommunity: "",
+    hasDecorative: false,
+    urlDecorative: "",
+    saveData: false,
+    userData: false,
+    footer: "",
+    useScore: false,
+    msgs: CHECKLIST_ES
+  };
   const html = [
     '<div class="listacotejo-IDevice">',
-    '  <div class="listacotejo-instructions CTJ-instructions"><p style="display: none;">.</p></div>',
-    `  <div class="listacotejo-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div>`,
+    '<div class="listacotejo-instructions CTJ-instructions"><p>Marca lo que ya sabes hacer.</p></div>',
+    `<div class="listacotejo-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div>`,
+    '<div class="listacotejo-bns js-hidden">Navegador incompatible</div>',
     "</div>"
-  ].join(`
-`);
+  ].join("");
   return idevice(id, "checklist", html, "");
 };
-const rubric = (r, caption, columns, rows) => {
+const rubric = (r, title, scores, rows) => {
   const id = newId(r, "idevice");
-  const head = `<tr><th>&nbsp;</th>${columns.map((column) => `<th>${column}</th>`).join("")}</tr>`;
-  const body = rows.map(([criterion, levels]) => `<tr><th>${criterion}</th>${levels.map((level, n) => `<td>${level} <span>(${n + 1})</span></td>`).join("")}</tr>`).join("");
+  const table = {
+    title,
+    categories: rows.map(([criterion]) => criterion),
+    scores,
+    descriptions: rows.map(([, levels]) => levels.map((text, n) => ({ weight: String(n + 1), text })))
+  };
+  const instructions = "<p>Completa la siguiente rúbrica</p>";
+  const data = {
+    typeGame: "Rubric",
+    version: 2,
+    id,
+    table,
+    ...table,
+    instructions,
+    "visible-info": true,
+    i18n: RUBRIC_ES,
+    ...NOT_GRADED
+  };
+  const strings = Object.entries(RUBRIC_ES).map(([k, v]) => `<li class="${k}">${v}</li>`);
   const html = [
-    "<table class='exe-table'>",
-    `<caption>${caption}</caption>`,
-    `<thead>${head}</thead>`,
-    `<tbody>${body}</tbody>`,
-    "</table>",
-    `<p class="exe-rubrics-authorship"><span class="title"><em>${caption}</em></span> <span class="license">(<a href="http://creativecommons.org/licenses/" rel="license nofollow noopener" target="_blank" title="Creative Commons CC-BY-SA">CC BY-SA</a>)</span></p>`,
-    '<ul class="exe-rubrics-strings"><li class="activity">Actividad</li><li class="name">Nombre</li><li class="date">Fecha</li><li class="score">Puntuación</li><li class="notes">Notas</li><li class="reset">Reiniciar</li><li class="print">Imprimir</li><li class="apply">Aplicar</li><li class="newWindow">Ventana nueva</li></ul>'
+    '<div class="rubric-IDevice">',
+    `<div class="exe-rubrics-instructions gameQP-instructions">${instructions}</div>`,
+    '<div class="rubric">',
+    `<div class="exe-rubrics-DataGame js-hidden" data-id="${id}" data-evaluationid="" data-evaluationb="false">${escape(JSON.stringify(data))}</div>`,
+    `<ul class="exe-rubrics-strings">${strings.join("")}</ul>`,
+    "</div>",
+    `<div class="exe-rubrics-richtext-data sr-av"><span class="exe-rubrics-instructions-data">${escape(instructions)}</span><span class="exe-rubrics-text-after-data"></span></div>`,
+    "</div>"
   ].join("");
   return idevice(id, "rubric", html, "");
 };
@@ -807,7 +943,7 @@ const islas = (r, leftovers = false) => ({
           teacher: "<p>Antes de empezar, pregunte al grupo qué volcanes o malpaíses conoce de su isla y anote las ideas en la pizarra.</p>",
           idevices: [
             text2(r, "<p>Las islas se formaron por erupciones volcánicas en el fondo del océano. La lava se fue acumulando capa a capa hasta salir a la superficie.</p>"),
-            trueOrFalse(r, [
+            verdaderoFalso(r, [
               ["<p>Las Islas Canarias se formaron por erupciones volcánicas.</p>", 1, ""],
               [
                 "<p>Las islas se separaron de África.</p>",
@@ -827,7 +963,7 @@ const islas = (r, leftovers = false) => ({
           title: "Islas jóvenes y antiguas",
           idevices: [
             text2(r, "<p>Fuerteventura y Lanzarote son más antiguas que El Hierro y La Palma. Por eso sus paisajes son tan distintos.</p>"),
-            trueOrFalse(r, [
+            verdaderoFalso(r, [
               ["<p>El Hierro es una de las islas más jóvenes.</p>", 1, ""],
               [
                 "<p>Todas las islas tienen la misma edad.</p>",
@@ -867,7 +1003,7 @@ const paisajes = (r) => ({
           title: "Basalto, toba y pumita",
           idevices: [
             text2(r, "<p>El basalto es una roca volcánica oscura; la toba se forma con cenizas compactadas, y la pumita es tan ligera que puede flotar.</p>"),
-            trueOrFalse(r, [
+            verdaderoFalso(r, [
               ["<p>La pumita puede flotar en el agua.</p>", 1, ""],
               ["<p>La toba es una roca de origen marino.</p>", 0, "<p>Se forma con cenizas volcánicas.</p>"]
             ])
@@ -883,7 +1019,7 @@ const paisajes = (r) => ({
           title: "Del cardonal al pinar",
           idevices: [
             text2(r, "<p>En la costa domina el cardonal-tabaibal; más arriba, el bosque termófilo, la laurisilva y el pinar. Cada uno depende de la humedad y de la temperatura.</p>"),
-            trueOrFalse(r, [
+            verdaderoFalso(r, [
               ["<p>La laurisilva necesita mucha humedad.</p>", 1, ""],
               ["<p>El pinar crece a nivel del mar.</p>", 0, "<p>Crece en las zonas altas de las islas.</p>"]
             ])
@@ -945,7 +1081,7 @@ const guardianes = (r, assessment) => ({
           teacher: "<p>Forme grupos de cuatro y reparta a cada uno un espacio natural del municipio para la salida.</p>",
           idevices: [
             text2(r, "<p>El lagarto gigante de El Hierro, el pinzón azul del Teide y la palmera canaria son especies endémicas de Canarias.</p>"),
-            trueOrFalse(r, [
+            verdaderoFalso(r, [
               ["<p>El pinzón azul vive en los pinares del Teide.</p>", 1, ""],
               [
                 "<p>La palmera canaria es originaria de todos los continentes.</p>",
@@ -1393,8 +1529,8 @@ const CASES = [
   {
     id: "valid/oa-sin-evaluacion",
     seed: 21,
-    description: "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
-    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "oa"],
+    description: "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading. PC9N06CE5.2 has the wording of eXeLearning’s dataset, not the official one.",
+    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "curriculum-drift", "template", "oa"],
     opens: true,
     build: (r) => pkg(propuesta(r, islas(r)))
   },
@@ -1409,16 +1545,34 @@ const CASES = [
   {
     id: "valid/sa-instrumentos-idevice",
     seed: 19,
-    description: "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used.",
-    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "sa", "assessment"],
+    description: "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used. PC9N06CE5.1, PC9N06CE5.3, PC9N06SBI.2.3 and PLCL06SBII.3.4 have the wording of eXeLearning’s dataset, not the official one.",
+    tags: [
+      "v4",
+      "idevice:lomloe",
+      "idevice:trueorfalse",
+      "curriculum",
+      "curriculum-drift",
+      "template",
+      "sa",
+      "assessment"
+    ],
     opens: true,
     build: (r) => pkg(propuesta(r, guardianes(r, "idevice")))
   },
   {
     id: "valid/sa-instrumentos-fuera",
     seed: 20,
-    description: "The same learning situation with every instrument done outside the resource and a reflection on the learning strategies: the iDevices are only formative.",
-    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "sa", "assessment"],
+    description: "The same learning situation, with the same curriculum wording, and every instrument done outside the resource, with a reflection on the learning strategies: the iDevices are only formative.",
+    tags: [
+      "v4",
+      "idevice:lomloe",
+      "idevice:trueorfalse",
+      "curriculum",
+      "curriculum-drift",
+      "template",
+      "sa",
+      "assessment"
+    ],
     opens: true,
     build: (r) => pkg(propuesta(r, guardianes(r, "outside")))
   },
@@ -1641,16 +1795,25 @@ const CASES = [
   {
     id: "edge/sa-sin-instrumentos",
     seed: 1019,
-    description: "The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners.",
-    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "sa", "assessment"],
+    description: "The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners. Same curriculum wording as that case.",
+    tags: [
+      "v4",
+      "idevice:lomloe",
+      "idevice:trueorfalse",
+      "curriculum",
+      "curriculum-drift",
+      "template",
+      "sa",
+      "assessment"
+    ],
     opens: true,
     build: (r) => pkg(propuesta(r, guardianes(r, "none")))
   },
   {
     id: "edge/plantilla-sin-limpiar",
     seed: 1020,
-    description: "valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners.",
-    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "template", "oa"],
+    description: "valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners. Same curriculum wording as that case.",
+    tags: ["v4", "idevice:lomloe", "idevice:trueorfalse", "curriculum", "curriculum-drift", "template", "oa"],
     opens: true,
     build: (r) => {
       const p = propuesta(r, islas(r, true));

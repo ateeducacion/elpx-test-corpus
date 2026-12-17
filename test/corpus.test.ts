@@ -238,11 +238,63 @@ describe('edge cases are what they claim', () => {
     );
     expect(leftover.some(({ block }) => block.props.teacherOnly === 'false')).toBe(true);
   });
+  const checklistOf = (html: string) =>
+    JSON.parse(xor146(unescape(/listacotejo-DataGame js-hidden">([^<]+)</.exec(html)?.[1] ?? ''))) as {
+      levels: Record<string, string>[];
+      msgs: Record<string, string>;
+    };
+  test('the iDevices of the proposals carry what eXeLearning needs to show them, in Spanish', () => {
+    const ids = CASES.filter((c) => c.tags.includes('template')).map((c) => c.id);
+    const devices = ids.flatMap(pageIdevices).map(({ d }) => d);
+    const quizzes = devices.filter((d) => d.type === 'trueorfalse');
+    expect(quizzes.length).toBeGreaterThan(0);
+    for (const d of quizzes) {
+      // Without these three the page shows "undefined" around the quiz, and True and False.
+      const { eXeGameInstructions, eXeIdeviceTextAfter, msgs } = JSON.parse(d.json);
+      expect(eXeGameInstructions).toContain('verdadera o falsa');
+      expect(eXeIdeviceTextAfter).toBe('');
+      expect([msgs.msgTrue, msgs.msgFalse]).toEqual(['Verdadero', 'Falso']);
+    }
+    const checklists = devices.filter((d) => d.type === 'checklist');
+    expect(checklists).toHaveLength(2);
+    for (const d of checklists) {
+      // Without msgs the page throws and stays empty; without type and nivel it has no rows.
+      const { levels, msgs } = checklistOf(d.html);
+      expect(msgs.msgName).toBe('Nombre');
+      for (const level of levels) expect(level).toMatchObject({ type: '0', nivel: '0', points: '' });
+    }
+  });
+  test('curriculum-drift is on exactly the cases whose curriculum text is not the official one', () => {
+    // What curriculo_lomloe_canarias v1.1.5 says where eXeLearning's dataset says something else.
+    const official: Record<string, string> = {
+      'PC9N06CE5.1': 'los instrumentos y los procesos adecuados',
+      'PC9N06CE5.2': 'social y cultural, reconociendo la formación de las islas Canarias',
+      'PC9N06CE5.3': 'las necesidades y los retos a afrontar, y diseñando',
+      'PC9N06SBI.2.3': 'a partir del reconocimiento y la valoración',
+      'PLCL06SBII.3.4': 'multimodales, atendiendo',
+    };
+    for (const c of CASES.filter((c) => c.tags.includes('template'))) {
+      const drifted = lomloeOf(c.id).lomloeSelections.filter((s) => {
+        const phrase = official[String(s.codigoCriterio ?? s.nombre)];
+        return phrase !== undefined && !JSON.stringify(s).includes(phrase);
+      });
+      expect([c.id, c.tags.includes('curriculum-drift')]).toEqual([c.id, drifted.length > 0]);
+    }
+  });
   test('oa-con-evaluacion uses native checklist and rubric iDevices', () => {
     const found = pageIdevices('valid/oa-con-evaluacion');
     expect(found.some(({ d }) => d.type === 'checklist' && d.html.includes('listacotejo-DataGame'))).toBe(true);
     const rubric = found.find(({ d }) => d.type === 'rubric');
-    expect(rubric?.d.html).toContain('exe-rubrics-strings');
+    // The 4.x form. eXeLearning treats a bare table as legacy and migrates it, with its labels in English.
+    expect(rubric?.d.html).not.toContain('<table');
+    const payload = /exe-rubrics-DataGame js-hidden"[^>]*>([^<]+)</.exec(rubric?.d.html ?? '')?.[1] ?? '';
+    const { table, i18n } = JSON.parse(unescape(payload)) as {
+      table: { scores: string[]; descriptions: { text: string; weight: string }[][] };
+      i18n: Record<string, string>;
+    };
+    expect(table.scores).toEqual(['Insuficiente', 'Suficiente/Bien', 'Notable', 'Sobresaliente']);
+    expect(table.descriptions.map((row) => row.map((d) => d.weight))).toEqual([['1', '2', '3', '4']]);
+    expect(i18n.activity).toBe('Actividad');
     expect(rubric?.block.props.teacherOnly).toBe('true');
     expect(textOf('valid/oa-con-evaluacion')).toContain('descriptores sintéticos');
   });
@@ -273,8 +325,7 @@ describe('edge cases are what they claim', () => {
     expect(d.props.visibility).toBe('true');
     expect(html).not.toMatch(/Técnica:|Herramienta:/);
     expect(html).not.toContain('Instrumento:');
-    const payload = /listacotejo-DataGame js-hidden">([^<]+)</.exec(d.html)?.[1] ?? '';
-    const data = JSON.parse(xor146(unescape(payload))) as { levels: { item: string }[] };
+    const data = checklistOf(d.html);
     expect(data.levels.map((level) => level.item)).toEqual([
       'Sé nombrar tres especies protegidas de mi isla.',
       'He aportado ideas a la propuesta de mi grupo.',

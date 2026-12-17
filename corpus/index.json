@@ -640,17 +640,18 @@
       "file": "valid/oa-sin-evaluacion.elpx",
       "category": "valid",
       "seed": 21,
-      "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading.",
+      "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading. PC9N06CE5.2 has the wording of eXeLearning’s dataset, not the official one.",
       "tags": [
         "v4",
         "idevice:lomloe",
         "idevice:trueorfalse",
         "curriculum",
+        "curriculum-drift",
         "template",
         "oa"
       ],
-      "sha256": "41d334631d239b6c6887cfd2bc052bf86e995b6031064741d54d407bcf9c392f",
-      "size": 6641,
+      "sha256": "f7fed065ed3ce1b57f0dc6322ee841dd05b375653a8d8431af5d248b3ca8e85b",
+      "size": 7551,
       "expected": {
         "opens": true,
         "valid": true,
@@ -671,7 +672,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "8b94a6a0143a158aac5415875be9a854fd6a1d84b04b0377598bfe290c1a5299"
+        "fingerprint": "6a233aa70ce3ecacc63b10e817a6012b25a4cd29b302630839a83de1cd7307e0"
       }
     },
     {
@@ -689,8 +690,8 @@
         "oa",
         "assessment"
       ],
-      "sha256": "a8fc7d2807f1feca155d553ae3ee69c9466afd748da9d73f12966c921769d6d7",
-      "size": 7529,
+      "sha256": "667c6d36e06e38ffe2813d2a6c4ed1cfaf1dd5f9cd297565081028ee15cd7ab4",
+      "size": 10056,
       "expected": {
         "opens": true,
         "valid": true,
@@ -713,7 +714,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "bf977b47b97e52c8244d1fe9efb5ababb4e7a26a73d374eb23088bfd7d0af2f9"
+        "fingerprint": "52997ccc5395c4f1790bf72d8570408979fbb41b3a69907f38ea8f24da884a10"
       }
     },
     {
@@ -721,18 +722,19 @@
       "file": "valid/sa-instrumentos-idevice.elpx",
       "category": "valid",
       "seed": 19,
-      "description": "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used.",
+      "description": "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used. PC9N06CE5.1, PC9N06CE5.3, PC9N06SBI.2.3 and PLCL06SBII.3.4 have the wording of eXeLearning’s dataset, not the official one.",
       "tags": [
         "v4",
         "idevice:lomloe",
         "idevice:trueorfalse",
         "curriculum",
+        "curriculum-drift",
         "template",
         "sa",
         "assessment"
       ],
-      "sha256": "e76a4f9658f090b176baf44a044294848ed763cfd04821118b9c6f7a82f41419",
-      "size": 8111,
+      "sha256": "fa746bcb9c9aac829c2d9920d726718fa1a8c9f4bd9c681d1c92f3abbd68ee79",
+      "size": 8986,
       "expected": {
         "opens": true,
         "valid": true,
@@ -753,7 +755,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "30ac11aa33389c373d04ef6009f95fc9dea0ee3f9910f1fa670bd8fb85911513"
+        "fingerprint": "0934033ed3513bc7c701a8bad035e81a3749b25adf52eabf4409ac71a5cd9587"
       }
     },
     {
@@ -761,18 +763,19 @@
       "file": "valid/sa-instrumentos-fuera.elpx",
       "category": "valid",
       "seed": 20,
-      "description": "The same learning situation with every instrument done outside the resource and a reflection on the learning strategies: the iDevices are only formative.",
+      "description": "The same learning situation, with the same curriculum wording, and every instrument done outside the resource, with a reflection on the learning strategies: the iDevices are only formative.",
       "tags": [
         "v4",
         "idevice:lomloe",
         "idevice:trueorfalse",
         "curriculum",
+        "curriculum-drift",
         "template",
         "sa",
         "assessment"
       ],
-      "sha256": "eb1d88a6f253b1aa05a938f16baecab6fcd64b4335ad72bacf7e40c8190302cf",
-      "size": 8062,
+      "sha256": "b86d1a6d6858197f49898b5296b61057525c1510e8304eca4672673b8931957d",
+      "size": 8939,
       "expected": {
         "opens": true,
         "valid": true,
@@ -793,7 +796,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "1652235fb4cdbd81ccbd18a1eba406fbed2671c47e58d8935ade0c29f7dbb7c8"
+        "fingerprint": "f21de4d424007bb6351e50cdf4257b7194709adecdfc19565265ad469f4b3ccc"
       }
     },
     {
@@ -1934,18 +1937,19 @@
       "file": "edge/sa-sin-instrumentos.elpx",
       "category": "edge",
       "seed": 1019,
-      "description": "The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners.",
+      "description": "The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners. Same curriculum wording as that case.",
       "tags": [
         "v4",
         "idevice:lomloe",
         "idevice:trueorfalse",
         "curriculum",
+        "curriculum-drift",
         "template",
         "sa",
         "assessment"
       ],
-      "sha256": "dce8cc9483d2cc36f2dfa4ca9d5899b21619ace6d37898c57495f69be0d674ae",
-      "size": 8022,
+      "sha256": "7e2c1db0841de6bcfdd84f9dcc7a99c724bee68c785800e8f294056323674693",
+      "size": 9460,
       "expected": {
         "opens": true,
         "valid": true,
@@ -1967,7 +1971,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "58dd011d079da991912fb942d14089205406b8bc96180ef3beb269a90498f96f"
+        "fingerprint": "11db39f6dee012abfd662c39eeadc382c6f624a226a54be030f6b1522082b837"
       }
     },
     {
@@ -1975,17 +1979,18 @@
       "file": "edge/plantilla-sin-limpiar.elpx",
       "category": "edge",
       "seed": 1020,
-      "description": "valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners.",
+      "description": "valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners. Same curriculum wording as that case.",
       "tags": [
         "v4",
         "idevice:lomloe",
         "idevice:trueorfalse",
         "curriculum",
+        "curriculum-drift",
         "template",
         "oa"
       ],
-      "sha256": "1e6e3d39435114c901843f642a1ff4b732894a9cf1b158cb3290e73f1090e5e2",
-      "size": 6965,
+      "sha256": "2a6eb69925c54c141eece21e2760f27a2f72381d5de7d0dd62154e3fff76feeb",
+      "size": 7872,
       "expected": {
         "opens": true,
         "valid": true,
@@ -2006,7 +2011,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "b462477424836c1fbec351e79db930576924a5e2025ea522996ecf262d70aa13"
+        "fingerprint": "99c90e43ea3a5e6a3aee78d633c47a1ed44d88ef1ffab2c318b3534469f707c0"
       }
     },
     {
@@ -2635,8 +2640,8 @@
         "metacognition",
         "html"
       ],
-      "sha256": "c39af5c67148fe741e06597c62ab66ff5f8157875b516966918c8947cb40d311",
-      "size": 6546,
+      "sha256": "b372a0f2a70f313522fdfaaa36ca750c8e0004d357e19611ccba39075f7d96b3",
+      "size": 7454,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
@@ -2655,8 +2660,8 @@
         "metacognition",
         "html"
       ],
-      "sha256": "25fa5a37ad4130c734ebfc348f701d4e18ac72fd34a70b5846c146c35f197f54",
-      "size": 7946,
+      "sha256": "eae0591d0543af8db34b842b2ab7526ad3802337cb93049559ca9cab6a23559d",
+      "size": 8828,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
@@ -2675,8 +2680,8 @@
         "curriculum",
         "html"
       ],
-      "sha256": "f08bcc35fac5096e267b30aa75b4fe608abb00f8a432b26de307822ee8232ca0",
-      "size": 6637,
+      "sha256": "6c795465c398659af0fe53f010bb389c0147477747bc8ee2cf5dc1429895af1f",
+      "size": 7541,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
