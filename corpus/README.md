@@ -31,6 +31,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/seeded-small](valid/seeded-small.elpx) | Seeded random course: 8 pages, depth ≤ 2. | yes | 8 / 28 |  |
 | [valid/seeded-medium](valid/seeded-medium.elpx) | Seeded random course: 40 pages, depth ≤ 4. | yes | 40 / 153 |  |
 | [valid/seeded-large](valid/seeded-large.elpx) | Seeded random course: 200 pages, depth ≤ 6. For performance and scale. | yes | 200 / 809 |  |
+| [valid/resources-with-spaces](valid/resources-with-spaces.elpx) | Resource names and folders with literal spaces in htmlView and JSON-escaped HTML, as eXeLearning exports them. | yes | 1 / 1 |  |
 | [edge/cdata-terminator](edge/cdata-terminator.elpx) | Content containing "]]>", which the writer must split across CDATA sections. | yes | 1 / 1 |  |
 | [edge/malformed-json-properties](edge/malformed-json-properties.elpx) | A trueorfalse iDevice whose jsonProperties is not valid JSON; eXeLearning keeps it verbatim and the text iDevice beside it must still load. | yes | 1 / 2 | ⚠️ MALFORMED_JSON_PROPERTIES |
 | [edge/missing-resource](edge/missing-resource.elpx) | References a resource that is not in the package. | yes | 1 / 1 | ⚠️ MISSING_RESOURCE |
@@ -71,6 +72,7 @@ A case and a variant of it with one known change, for tools that compare or tran
 | [pairs/repacked](pairs/repacked.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | The same project with its ZIP entries and its odeProperties in reverse order. | yes | yes |
 | [pairs/image-recompressed](pairs/image-recompressed.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | One PNG encoded again: the same pixels in different bytes, as an optimizer leaves it. | yes | yes |
 | [pairs/resource-renamed](pairs/resource-renamed.elpx) | [valid/resources-mixed](valid/resources-mixed.elpx) | A resource renamed and every reference to it rewritten. Equal once resource paths are ignored. | no | yes |
+| [pairs/resource-with-spaces-renamed](pairs/resource-with-spaces-renamed.elpx) | [valid/resources-with-spaces](valid/resources-with-spaces.elpx) | A resource with literal spaces renamed to a different file and folder name, without changing content. | no | yes |
 | [pairs/answer-changed](pairs/answer-changed.elpx) | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | The correct answer of the first question flipped from true to false: one number in jsonProperties. | no | no |
 | [pairs/question-text-changed](pairs/question-text-changed.elpx) | [valid/quiz-trueorfalse-instructions](valid/quiz-trueorfalse-instructions.elpx) | The statement of the first question reworded; htmlView is untouched. | no | no |
 | [pairs/encrypted-answer-changed](pairs/encrypted-answer-changed.elpx) | [valid/game-quext-encrypted](valid/game-quext-encrypted.elpx) | The right option of the first question changed inside the XOR-obfuscated DataGame payload. | no | no |

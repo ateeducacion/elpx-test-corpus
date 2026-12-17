@@ -524,6 +524,19 @@ describe('resource references', () => {
     expect(r.referenced).toEqual(['content/resources/img/deep.png', 'content/resources/pic.png']);
     expect([r.missing, r.unused]).toEqual([[], []]);
   });
+  test('literal spaces in resource names survive in a real package', () => {
+    const bytes = bytesOf('valid/resources-with-spaces');
+    const name = 'content/resources/google drive/open with.png';
+    const resources = { present: [name], referenced: [name], missing: [], unused: [] };
+    expect(resourcesOf(bytes)).toEqual(resources);
+    expect((index.cases.find((c) => c.id === 'valid/resources-with-spaces') as Entry).expected.resources).toEqual(
+      resources,
+    );
+    expect(summarize(bytes).pages[0]?.blocks[0]?.idevices[0]?.html).toContain(name);
+    const files = openPackage(bytes);
+    delete files[name];
+    expect(resourcesOf(zip(files))).toEqual({ present: [], referenced: [name], missing: [name], unused: [] });
+  });
   test('the video case carries a real MP4', () => {
     const clip = openPackage(bytesOf('valid/video'))['content/resources/clip.mp4'] as Uint8Array;
     expect(strFromU8(clip.slice(4, 8))).toBe('ftyp');
@@ -582,6 +595,21 @@ describe('pairs are what they claim', () => {
       equalIgnoringResourcePaths: true,
       changes: [],
       filesChanged: ['content/resources/images/photo.png'],
+    });
+  });
+  test('renaming a resource with literal spaces changes only its path', () => {
+    const p = pair('pairs/resource-with-spaces-renamed');
+    expect([p.expected.equal, p.expected.equalIgnoringResourcePaths]).toEqual([false, true]);
+    expect(p.expected.filesChanged).toEqual([
+      'content/resources/google drive/open with.png',
+      'content/resources/new folder/new image.png',
+    ]);
+    const result = resourcesOf(corpus.get(p.file) as Uint8Array);
+    expect(result).toEqual({
+      present: ['content/resources/new folder/new image.png'],
+      referenced: ['content/resources/new folder/new image.png'],
+      missing: [],
+      unused: [],
     });
   });
   test('resource-renamed is equal only when resource paths are ignored', () => {

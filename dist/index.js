@@ -650,6 +650,98 @@ const svg = (label) => `<svg xmlns="http://www.w3.org/2000/svg" width="120" heig
 import { createHash as createHash2 } from "node:crypto";
 import { DOMParser } from "@xmldom/xmldom";
 import { strFromU8, unzipSync } from "fflate";
+
+// src/resource-references.ts
+const PREFIX = "{{context_path}}/";
+const TOKEN = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
+const URL_ATTRIBUTE = /^(?:src|href|poster|data|background|xlink:href|data-(?:src|href|url|poster))$/i;
+const URL_PROPERTY = /^(?:url|src|href|poster|path|image|audio|video|file|resource|sound)$|(?:url|path|src)$/i;
+function tokens(text, offset, srcset = false) {
+  return [...text.matchAll(TOKEN)].flatMap((m) => {
+    const path = srcset ? m[1].replace(/,+$/, "") : m[1];
+    const start = offset + m.index;
+    return path ? [{ start, end: start + PREFIX.length + path.length, path }] : [];
+  });
+}
+function url(text, offset) {
+  const value = text.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
+  if (value.startsWith(PREFIX) && !/["<>\\\r\n\t]/.test(value) && !value.slice(PREFIX.length).includes(PREFIX)) {
+    const path = value.slice(PREFIX.length);
+    const start = offset + text.indexOf(value);
+    return path ? [{ start, end: start + value.length, path }] : [];
+  }
+  return tokens(text, offset);
+}
+function markup(text, embeddedJson = false) {
+  const textRefs = (value, offset) => {
+    if (embeddedJson && /^\s*[\[{]/.test(value)) {
+      try {
+        JSON.parse(value);
+        return json(value).map((r) => ({ ...r, start: r.start + offset, end: r.end + offset }));
+      } catch {}
+    }
+    return tokens(value, offset);
+  };
+  const refs = [];
+  let last = 0;
+  for (const tag of text.matchAll(/<\/?[a-z][\w:-]*(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)) {
+    refs.push(...textRefs(text.slice(last, tag.index), last));
+    let end = 0;
+    for (const attr of tag[0].matchAll(/\s([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+))/g)) {
+      const [name, value] = [attr[1], attr[2] ?? attr[3] ?? attr[4]];
+      const start = attr.index + attr[0].length - value.length - (attr[4] === undefined ? 1 : 0);
+      refs.push(...tokens(tag[0].slice(end, start), tag.index + end));
+      refs.push(...URL_ATTRIBUTE.test(name) ? url(value, tag.index + start) : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name)));
+      end = start + value.length;
+    }
+    refs.push(...tokens(tag[0].slice(end), tag.index + end));
+    last = tag.index + tag[0].length;
+  }
+  refs.push(...textRefs(text.slice(last), last));
+  return refs;
+}
+function json(text) {
+  const refs = [];
+  let last = 0;
+  let key = "";
+  for (const match of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"/g)) {
+    const between = text.slice(last, match.index);
+    refs.push(...tokens(between, last));
+    const property = /^\s*:\s*$/.test(between) ? key : "";
+    last = match.index + match[0].length;
+    try {
+      const value = JSON.parse(match[0]);
+      key = /^\s*:/.test(text.slice(last)) ? value : "";
+      const found = key ? tokens(value, 0) : URL_PROPERTY.test(property) && value.trimStart().startsWith(PREFIX) ? url(value, 0) : /^(?:srcset|imagesrcset)$/i.test(property) ? tokens(value, 0, true) : markup(value);
+      if (!found.length)
+        continue;
+      const offsets = [match.index + 1];
+      for (const ch of match[0].slice(1, -1).matchAll(/\\(?:u[\da-f]{4}|.)|[^\\]/gi))
+        offsets.push(match.index + 1 + ch.index + ch[0].length);
+      for (const r of found)
+        refs.push({ path: r.path, start: offsets[r.start], end: offsets[r.end] });
+    } catch {
+      key = "";
+      refs.push(...tokens(match[0], match.index));
+    }
+  }
+  refs.push(...tokens(text.slice(last), last));
+  return refs;
+}
+function scanResourceReferences(text, isJson = false) {
+  return isJson ? json(text) : markup(text, true);
+}
+function replaceResourceReferences(text, isJson = false) {
+  let last = 0;
+  let result = "";
+  for (const ref of scanResourceReferences(text, isJson)) {
+    result += text.slice(last, ref.start) + "{{resource}}";
+    last = ref.end;
+  }
+  return result + text.slice(last);
+}
+
+// src/summary.ts
 function openPackage(bytes) {
   let files = unzipSync(bytes);
   const unsafe = Object.keys(files).find((n) => /^([/\\]|[a-z]:)|(^|[/\\])\.\.([/\\]|$)/i.test(n));
@@ -774,8 +866,7 @@ function canonical(s) {
     })).sort((a, b) => a.parent !== b.parent ? a.parent < b.parent ? -1 : 1 : a.position - b.position || (a.id < b.id ? -1 : 1))
   };
 }
-const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
-const stripResourcePaths = (s) => JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, "{{resource}}"));
+const stripResourcePaths = (s) => JSON.parse(JSON.stringify(s, (key, value) => typeof value === "string" ? replaceResourceReferences(value, key === "json") : value));
 const fingerprint = (s) => createHash2("sha256").update(JSON.stringify(s)).digest("hex");
 function differences(a, b) {
   const out = [];
@@ -825,15 +916,15 @@ const resourcePath = (reference) => {
   const path = decodePath(reference.replace(/[?#].*$/, ""));
   return path.startsWith("content/resources/") ? path : `content/resources/${path}`;
 };
+const resourceReferences = (html, json) => [...scanResourceReferences(html), ...scanResourceReferences(json, true)].map(({ path }) => resourcePath(path));
 function resourcesOf(bytes) {
   const present = Object.keys(openPackage(bytes)).filter((n) => n.startsWith("content/resources/") && !n.endsWith("/")).sort();
   const refs = new Set;
   for (const page of summarize(bytes).pages)
     for (const block of page.blocks)
       for (const d of block.idevices)
-        for (const m of `${d.html}
-${d.json}`.matchAll(RESOURCE_REFERENCE))
-          refs.add(resourcePath(m[1]));
+        for (const path of resourceReferences(d.html, d.json))
+          refs.add(path);
   const referenced = [...refs].sort();
   return {
     present,
@@ -2182,6 +2273,16 @@ const CASES = [
     build: (r) => seeded(r, 200, 6)
   },
   {
+    id: "valid/resources-with-spaces",
+    seed: 24,
+    description: "Resource names and folders with literal spaces in htmlView and JSON-escaped HTML, as eXeLearning exports them.",
+    tags: ["v4", "resources", "filenames", "references"],
+    opens: true,
+    build: (r) => pkg(one(r, "Resources with spaces", [
+      text2(r, `<p><img src="${R}google drive/open with.png" alt="Open with" width="16" height="16" /></p>`)
+    ]), { "content/resources/google drive/open with.png": png([100, 160, 220]) })
+  },
+  {
     id: "edge/cdata-terminator",
     seed: 1001,
     description: 'Content containing "]]>", which the writer must split across CDATA sections.',
@@ -2764,9 +2865,8 @@ function referencedResources(p) {
   for (const page of p.pages ?? [])
     for (const b of page.blocks)
       for (const d of b.idevices)
-        for (const m of `${d.html}
-${d.json}`.matchAll(RESOURCE_REFERENCE))
-          refs.add(resourcePath(m[1]));
+        for (const path of resourceReferences(d.html, d.json))
+          refs.add(path);
   return [...refs].sort();
 }
 const firstIdevice = (p) => p.pages?.[0]?.blocks[0]?.idevices[0];
@@ -2814,6 +2914,18 @@ const PAIRS = [
       d.json = d.json.replaceAll("images/photo.png", "images/foto.png");
     },
     repack: (files) => Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace("images/photo.png", "images/foto.png"), b]))
+  },
+  {
+    id: "pairs/resource-with-spaces-renamed",
+    base: "valid/resources-with-spaces",
+    description: "A resource with literal spaces renamed to a different file and folder name, without changing content.",
+    tags: ["resources", "references", "filenames"],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      d.html = d.html.replaceAll("google drive/open with.png", "new folder/new image.png");
+      d.json = d.json.replaceAll("google drive/open with.png", "new folder/new image.png");
+    },
+    repack: (files) => Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace("google drive/open with.png", "new folder/new image.png"), b]))
   },
   {
     id: "pairs/answer-changed",

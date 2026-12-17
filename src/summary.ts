@@ -8,6 +8,7 @@ import { DOMParser, type Element } from '@xmldom/xmldom';
 import { strFromU8, unzipSync } from 'fflate';
 
 import type { Project, Props } from './elpx.ts';
+import { replaceResourceReferences, scanResourceReferences } from './resource-references.ts';
 
 export interface IdeviceSummary {
   id: string;
@@ -186,17 +187,17 @@ function canonical(s: Summary): Summary {
   };
 }
 
-/** A `{{context_path}}/<path>` reference in HTML or JSON text; group 1 is the percent-encoded path. */
-// Stops at what ends an attribute or a JSON string. `(`, `)` and `'` stay: encodeURIComponent leaves them in names.
-export const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
-
 /**
  * The summary with every resource reference replaced by a placeholder. Two packages that are equal
  * after this differ at most in where their files live: what renaming, moving, merging or converting
  * resources legitimately changes.
  */
 export const stripResourcePaths = (s: Summary): Summary =>
-  JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, '{{resource}}'));
+  JSON.parse(
+    JSON.stringify(s, (key, value: unknown) =>
+      typeof value === 'string' ? replaceResourceReferences(value, key === 'json') : value,
+    ),
+  );
 
 export const fingerprint = (s: Summary): string => createHash('sha256').update(JSON.stringify(s)).digest('hex');
 
@@ -268,6 +269,10 @@ export const resourcePath = (reference: string): string => {
   return path.startsWith('content/resources/') ? path : `content/resources/${path}`;
 };
 
+/** The decoded package paths referenced by the two iDevice fields. */
+export const resourceReferences = (html: string, json: string): string[] =>
+  [...scanResourceReferences(html), ...scanResourceReferences(json, true)].map(({ path }) => resourcePath(path));
+
 /**
  * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
  * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
@@ -282,8 +287,7 @@ export function resourcesOf(bytes: Uint8Array): Resources {
   const refs = new Set<string>();
   for (const page of summarize(bytes).pages)
     for (const block of page.blocks)
-      for (const d of block.idevices)
-        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) refs.add(resourcePath(m[1] as string));
+      for (const d of block.idevices) for (const path of resourceReferences(d.html, d.json)) refs.add(path);
   const referenced = [...refs].sort();
   return {
     present,

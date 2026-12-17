@@ -42,8 +42,6 @@ export declare function summarize(bytes: Uint8Array): Summary;
 export declare function summaryOf(p: Project): Summary;
 /** Metadata that changes on every save or is a cache, not content: the save time and the thumbnail copy (upstream leak). */
 export declare const VOLATILE_METADATA: string[];
-/** A `{{context_path}}/<path>` reference in HTML or JSON text; group 1 is the percent-encoded path. */
-export declare const RESOURCE_REFERENCE: RegExp;
 /**
  * The summary with every resource reference replaced by a placeholder. Two packages that are equal
  * after this differ at most in where their files live: what renaming, moving, merging or converting
@@ -67,6 +65,8 @@ export interface Resources {
 }
 /** The package path a `{{context_path}}/<path>` reference points at, in its long or its short form. */
 export declare const resourcePath: (reference: string) => string;
+/** The decoded package paths referenced by the two iDevice fields. */
+export declare const resourceReferences: (html: string, json: string) => string[];
 /**
  * The resources of any package: what it carries and what its htmlView and jsonProperties refer to.
  * References hidden in XOR-obfuscated DataGame payloads are not read; their sibling link anchors are.
