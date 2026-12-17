@@ -21,7 +21,7 @@ import {
 } from './elpx.ts';
 import * as legacy from './legacy.ts';
 import { pdf, png, svg, wav } from './media.ts';
-import { RESOURCE_REFERENCE, resourcePath } from './summary.ts';
+import { resourceReferences } from './summary.ts';
 
 export type Category = 'valid' | 'edge' | 'invalid';
 
@@ -1192,6 +1192,22 @@ export const CASES: Case[] = [
     build: (r) => seeded(r, 200, 6),
   },
 
+  {
+    id: 'valid/resources-with-spaces',
+    seed: 24,
+    description:
+      'Resource names and folders with literal spaces in htmlView and JSON-escaped HTML, as eXeLearning exports them.',
+    tags: ['v4', 'resources', 'filenames', 'references'],
+    opens: true,
+    build: (r) =>
+      pkg(
+        one(r, 'Resources with spaces', [
+          text(r, `<p><img src="${R}google drive/open with.png" alt="Open with" width="16" height="16" /></p>`),
+        ]),
+        { 'content/resources/google drive/open with.png': png([100, 160, 220]) },
+      ),
+  },
+
   // ----- edge: open, but stress readers and writers -----
   {
     id: 'edge/cdata-terminator',
@@ -1891,8 +1907,7 @@ export function referencedResources(p: Project): string[] {
   const refs = new Set<string>();
   for (const page of p.pages ?? [])
     for (const b of page.blocks)
-      for (const d of b.idevices)
-        for (const m of `${d.html}\n${d.json}`.matchAll(RESOURCE_REFERENCE)) refs.add(resourcePath(m[1] as string));
+      for (const d of b.idevices) for (const path of resourceReferences(d.html, d.json)) refs.add(path);
   return [...refs].sort();
 }
 
@@ -1963,6 +1978,23 @@ export const PAIRS: Pair[] = [
     },
     repack: (files) =>
       Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace('images/photo.png', 'images/foto.png'), b])),
+  },
+
+  {
+    id: 'pairs/resource-with-spaces-renamed',
+    base: 'valid/resources-with-spaces',
+    description:
+      'A resource with literal spaces renamed to a different file and folder name, without changing content.',
+    tags: ['resources', 'references', 'filenames'],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      d.html = d.html.replaceAll('google drive/open with.png', 'new folder/new image.png');
+      d.json = d.json.replaceAll('google drive/open with.png', 'new folder/new image.png');
+    },
+    repack: (files) =>
+      Object.fromEntries(
+        Object.entries(files).map(([n, b]) => [n.replace('google drive/open with.png', 'new folder/new image.png'), b]),
+      ),
   },
 
   // ----- content changes -----

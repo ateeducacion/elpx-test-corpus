@@ -1340,6 +1340,45 @@
       }
     },
     {
+      "id": "valid/resources-with-spaces",
+      "file": "valid/resources-with-spaces.elpx",
+      "category": "valid",
+      "seed": 24,
+      "description": "Resource names and folders with literal spaces in htmlView and JSON-escaped HTML, as eXeLearning exports them.",
+      "tags": [
+        "v4",
+        "resources",
+        "filenames",
+        "references"
+      ],
+      "sha256": "b2a1b86923187fb35420fb9e700fc405c8f335219be313f1c2c083f12dcc32b0",
+      "size": 2846,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/google drive/open with.png"
+          ],
+          "referenced": [
+            "content/resources/google drive/open with.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "5344c9925364aa140d36ff672c67f76f2fc2aa41a7b2c4bb4b3180898e763e04"
+      }
+    },
+    {
       "id": "edge/cdata-terminator",
       "file": "edge/cdata-terminator.elpx",
       "category": "edge",
@@ -2424,6 +2463,31 @@
         "filesChanged": [
           "content/resources/images/foto.png",
           "content/resources/images/photo.png"
+        ]
+      }
+    },
+    {
+      "id": "pairs/resource-with-spaces-renamed",
+      "file": "pairs/resource-with-spaces-renamed.elpx",
+      "base": "valid/resources-with-spaces.elpx",
+      "description": "A resource with literal spaces renamed to a different file and folder name, without changing content.",
+      "tags": [
+        "resources",
+        "references",
+        "filenames"
+      ],
+      "sha256": "dcbbc1b911faad6fe02f7f770144a5729cc363d684d41189b73d00137b99fc24",
+      "size": 2843,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": true,
+        "changes": [
+          "changed pages[page-eh2sufhd-vrngbm5xj].blocks[block-wibsdymn-46sxt67pt].idevices[idevice-bya3i49g-vsnb3focx].html",
+          "changed pages[page-eh2sufhd-vrngbm5xj].blocks[block-wibsdymn-46sxt67pt].idevices[idevice-bya3i49g-vsnb3focx].json"
+        ],
+        "filesChanged": [
+          "content/resources/google drive/open with.png",
+          "content/resources/new folder/new image.png"
         ]
       }
     },
