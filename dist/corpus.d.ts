@@ -17,7 +17,7 @@ export interface Expected {
     };
     errors: string[];
     warnings: string[];
-    /** sha256 of the semantic summary (src/summary.ts); null when the package does not open or cannot be read safely. */
+    /** sha256 of the semantic summary (src/summary.ts); null when the package does not open, cannot be read safely or is legacy. */
     fingerprint: string | null;
 }
 export interface Entry {

@@ -21,34 +21,31 @@ ffmpeg -f lavfi -i "testsrc2=size=426x240:rate=25" -f lavfi -i "sine=frequency=4
 Change the five properties at the top of the stylesheet to customise the palette.
 The two tones use the existing WAV generator. The film is an external YouTube embed.
 
-Moodle plays the HTML shipped inside an ELPX. The editor imports the project from
-`content.xml`. To exercise both paths, `studio-player.zip` contains the three pages,
-iDevice runtimes and libraries exported by [eXeLearning 4.0.6](https://github.com/exelearning/exelearning/tree/v4.0.6).
-The files retain their original licence notices. The ZIP also includes the eXeLearning,
-jQuery and Bootstrap licences. The generator adds the XML, theme and media separately.
+`studio-player.zip` holds the three published pages; the generator adds the XML, theme and media separately.
 
-To reproduce the player, set `EXELEARNING_DIR` to an absolute path to that release.
-Run `bun ci --ignore-scripts` and `bun run bundle:vendor` there, then from the corpus root run
+## Published pages (`*-player.zip`)
+
+Platforms such as Moodle play the HTML shipped inside an ELPX, and the editor imports the project from
+`content.xml`. A case that has to work in both carries what the exporter of eXeLearning 4.0.6 adds: pages,
+iDevice runtimes, libraries and licences. To rebuild one, run `bun ci --ignore-scripts` and
+`bun run build:all` in a checkout of that release, then from the corpus root
 
 ```sh
-export EXELEARNING_DIR
-project="$PWD/corpus/valid/preview-isolation.elpx"
-output="$PWD/studio-export.elpx"
-(cd "$EXELEARNING_DIR" && bun run src/cli/index.ts elp:export "$project" "$output" elpx)
-bun -e '
-import { readFileSync, writeFileSync } from "node:fs";
-import { unzipSync } from "fflate";
-import { zip } from "./src/elpx.ts";
-
-const files = unzipSync(readFileSync("studio-export.elpx"));
-const exe = process.env.EXELEARNING_DIR;
-files["libs/LICENSE.txt"] = readFileSync(`${exe}/LICENSE`);
-files["libs/jquery/LICENSE.txt"] = readFileSync(`${exe}/node_modules/jquery/LICENSE.txt`);
-files["libs/bootstrap/LICENSE.txt"] = readFileSync(`${exe}/node_modules/bootstrap/LICENSE`);
-const names = Object.keys(files).sort().filter(k => !/^(theme\/|content\/resources\/|content\.)/.test(k));
-writeFileSync("assets/studio-player.zip", zip(Object.fromEntries(names.map(k => [k, files[k]]))));
-'
+export EXELEARNING_DIR=/path/to/exelearning
+bun scripts/player.ts valid/preview-isolation assets/studio-player.zip
+bun scripts/player.ts valid/script-isolation assets/script-isolation-player.zip
 bun run generate
 ```
 
-Only the player ZIP belongs in `assets/`. The intermediate `studio-export.elpx` is temporary.
+## Isolation probe
+
+`isolation-probe.js` is the script of `valid/script-isolation`. It is read-only: it asks the browser whether the
+page can reach the platform that shows it and writes “reachable” or “blocked”. It never shows, stores or sends a
+value. Automated tests can read `data-verdict` on `#isolation-probe` (`isolated`, `exposed`, `not embedded` or
+`not run`), and the cells marked `data-check` and `data-way`.
+
+| How the platform embeds the page             | Verdict    |
+| -------------------------------------------- | ---------- |
+| `sandbox="allow-scripts"` (opaque origin)    | `isolated` |
+| no `sandbox`, or it adds `allow-same-origin` | `exposed`  |
+| `sandbox` without `allow-scripts`            | `not run`  |

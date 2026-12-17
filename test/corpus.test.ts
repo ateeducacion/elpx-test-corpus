@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
+import type { Element } from '@xmldom/xmldom';
 import { strFromU8, strToU8, unzipSync } from 'fflate';
 
 import { B6RO01CE3_3_OFFICIAL, CASES, PAIRS, xor146 } from '../src/cases.ts';
@@ -12,6 +15,7 @@ import { escapeXml, zip } from '../src/elpx.ts';
 import {
   changedPaths,
   compare,
+  detectVariant,
   fingerprint,
   openPackage,
   parseContentXml,
@@ -152,6 +156,76 @@ describe('edge cases are what they claim', () => {
     expect(xml).not.toContain('CDATA');
     expect(xml).toContain('&lt;strong&gt;');
     expect(xml).toContain('«texto»');
+  });
+});
+
+describe('legacy-elp is a package of eXeLearning 2.x', () => {
+  const bytes = bytesOf('edge/legacy-elp');
+  const { expected } = index.cases.find((c) => c.id === 'edge/legacy-elp') as Entry;
+  const files = openPackage(bytes);
+  const root = parseContentXml(strFromU8(files['contentv3.xml'] as Uint8Array));
+  const instances = [root, ...Array.from(root.getElementsByTagName('instance'))];
+  const html = Array.from(root.getElementsByTagName('unicode'))
+    .filter((e) => e.getAttribute('content') === 'true')
+    .map((e) => e.getAttribute('value') as string);
+  const elements = (e: Element): Element[] =>
+    Array.from(e.childNodes as unknown as ArrayLike<Element>).filter((n) => n.nodeType === 1);
+  /** The value of a key in the dictionary of an object. */
+  const field = (object: Element, key: string): Element => {
+    const items = elements(elements(object)[0] as Element);
+    return items[items.findIndex((e) => e.getAttribute('role') === 'key' && e.getAttribute('value') === key) + 1]!;
+  };
+  const valueOf = (object: Element, key: string): string => field(object, key).getAttribute('value') as string;
+
+  test('its content is contentv3.xml, which has no ODE summary', () => {
+    expect(detectVariant(files)).toBe('legacy');
+    expect(Object.keys(files).filter((n) => n.startsWith('content'))).toEqual(['contentv3.xml']);
+    expect(() => summarize(bytes)).toThrow(/no ODE summary/);
+    expect(expected.fingerprint).toBeNull();
+  });
+  test('every reference points at one object', () => {
+    const numbers = instances.map((i) => i.getAttribute('reference')).filter(Boolean);
+    const references = Array.from(root.getElementsByTagName('reference')).map((e) => e.getAttribute('key'));
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(new Set(references)).toEqual(new Set(numbers));
+  });
+  test('its pages are nested four levels deep', () => {
+    const nodes = instances.filter((i) => i.getAttribute('class') === 'exe.engine.node.Node');
+    const parent = (node: Element) =>
+      nodes.find((n) => n.getAttribute('reference') === field(node, 'parent').getAttribute('key'));
+    const path = (node?: Element): string[] => (node ? [...path(parent(node)), valueOf(node, '_title')] : []);
+    expect(nodes).toHaveLength(expected.pages);
+    expect(nodes.map(path).sort((a, b) => b.length - a.length)[0]).toEqual([
+      'La farera de Punta Cigüeña',
+      'El faro por dentro',
+      'Una noche de niebla',
+      'El cuaderno de Aurelia',
+    ]);
+  });
+  test('it has the iDevices the index says', () => {
+    const classes = instances.map((i) => i.getAttribute('class') as string).filter((c) => /Idevice(Inc)?$/.test(c));
+    expect(classes).toHaveLength(expected.idevices);
+    // Eleven classes for thirteen iDevices: two FreeTextIdevice and two JsIdevice.
+    expect(new Set(classes).size).toBe(11);
+  });
+  test('its resources are at the root of the ZIP, each with its checksum', () => {
+    const resources = instances.filter((i) => i.getAttribute('class') === 'exe.engine.resource.Resource');
+    expect(resources.map((i) => valueOf(i, '_storageName')).sort()).toEqual(expected.resources.present);
+    for (const i of resources)
+      expect(valueOf(i, 'checksum')).toBe(
+        createHash('md5')
+          .update(files[valueOf(i, '_storageName')] as Uint8Array)
+          .digest('hex'),
+      );
+    const linked = html.flatMap((h) => [...h.matchAll(/="resources\/([^"]+)"/g)].map((m) => m[1] as string));
+    expect(linked.length).toBeGreaterThan(0);
+    expect(linked.filter((n) => !files[n])).toEqual([]);
+  });
+  test('the words of the game are only visible after decrypting', () => {
+    expect(html.join()).not.toContain('Linterna');
+    const payload = /adivina-DataGame js-hidden">([^<]+)</.exec(html.join())?.[1] ?? '';
+    const game = JSON.parse(xor146(unescape(payload)));
+    expect(game.wordsGame.map((w: { word: string }) => w.word)).toEqual(['Señal', 'Bajío', 'Linterna']);
   });
 });
 
@@ -308,4 +382,81 @@ test('Signal Studio has the same graded activities in the editor and the exporte
   for (const asset of ['clip.mp4', 'studio.svg', '440.wav', '880.wav']) {
     expect(files[`content/resources/${asset}`]?.length).toBeGreaterThan(0);
   }
+});
+
+describe('script-isolation', () => {
+  const files = unzipSync(bytesOf('valid/script-isolation'));
+  const read = (path: string): string => strFromU8(files[path] as Uint8Array);
+  const devices = summarize(bytesOf('valid/script-isolation')).pages.flatMap((p) =>
+    p.blocks.flatMap((b) => b.idevices),
+  );
+
+  test('the exported pages run the scripts of the project', () => {
+    expect(devices.map((d) => d.type)).toEqual(['text', 'text']);
+    for (const [i, path] of ['index.html', 'html/ways-to-run-a-script.html'].entries()) {
+      const html = read(path);
+      expect(html).toContain((devices[i]?.html as string).replaceAll('{{context_path}}/', i ? '../' : ''));
+      expect(html).toContain('scriptWay: "head"');
+    }
+    for (const way of ['way-file.js', 'way.svg', 'way.html'])
+      expect(read(`content/resources/${way}`)).toContain('scriptWay');
+  });
+
+  // The probe, run as a browser would run it: `host` is the page that embeds it, null when it is opened on its own.
+  const verdict = (host: object | null, opaque: boolean): { verdict?: string; reachable: string[] } => {
+    const denied = (): never => {
+      throw new Error('SecurityError');
+    };
+    const cells = new Map<string, { textContent: string }>();
+    const table = {
+      dataset: {} as { verdict?: string },
+      querySelector: (selector: string) => {
+        const name = /data-check="(\w+)"/.exec(selector)?.[1] as string;
+        if (!devices[0]?.html.includes(`data-check="${name}"`)) throw new Error(`No row for ${name}`);
+        return cells.set(name, { textContent: '' }).get(name);
+      },
+    };
+    const document = {
+      getElementById: (id: string) => (id === 'isolation-probe' ? table : { textContent: '' }),
+      get cookie() {
+        return opaque ? denied() : '';
+      },
+    };
+    const window: Record<string, unknown> = {
+      document,
+      get localStorage() {
+        return opaque ? denied() : {};
+      },
+    };
+    window.parent = window.top = host ?? window;
+    const script = /<script>([\s\S]*)<\/script>/.exec(devices[0]?.html as string)?.[1] as string;
+    runInNewContext(script, { window, document, self: { origin: opaque ? 'null' : 'https://lms.example' } });
+    return {
+      verdict: table.dataset.verdict,
+      reachable: [...cells].filter(([, cell]) => cell.textContent === 'reachable').map(([name]) => name),
+    };
+  };
+  const embedder = (properties: object): object => {
+    const w: Record<string, unknown> = Object.defineProperties({}, Object.getOwnPropertyDescriptors(properties));
+    w.parent = w;
+    return w;
+  };
+
+  test('the probe tells an isolated page from an exposed one', () => {
+    const crossOrigin = embedder({
+      get document() {
+        throw new Error('SecurityError');
+      },
+      get API() {
+        throw new Error('SecurityError');
+      },
+    });
+    const sameOrigin = embedder({ document: { documentElement: {} }, API: {} });
+    expect(verdict(crossOrigin, true)).toEqual({ verdict: 'isolated', reachable: [] });
+    expect(verdict(sameOrigin, false)).toEqual({
+      verdict: 'exposed',
+      reachable: ['origin', 'parent', 'top', 'cookies', 'storage', 'scorm'],
+    });
+    expect(verdict(null, false).verdict).toBe('not embedded');
+  });
 });

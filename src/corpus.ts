@@ -27,7 +27,7 @@ export interface Expected {
   resources: { present: string[]; referenced: string[]; missing: string[]; unused: string[] };
   errors: string[];
   warnings: string[];
-  /** sha256 of the semantic summary (src/summary.ts); null when the package does not open or cannot be read safely. */
+  /** sha256 of the semantic summary (src/summary.ts); null when the package does not open, cannot be read safely or is legacy. */
   fingerprint: string | null;
 }
 
@@ -80,10 +80,14 @@ export function build(c: Case): { entry: Entry; bytes: Uint8Array } {
   const { bytes, project } = c.build(rng(c.seed));
   const files = safeOpen(bytes);
   const idevices = (project?.pages ?? []).flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+  const variant = files ? detectVariant(files) : null;
+  const folder = 'content/resources/';
+  // A legacy .elp has its resources at the root, beside content.*; its project refers to where they end up.
+  const legacy = variant === 'legacy';
   const present = Object.keys(files ?? {})
-    .filter((n) => n.startsWith('content/resources/') && !n.endsWith('/'))
+    .filter((n) => (legacy ? !/^content(v3)?\./.test(n) : n.startsWith(folder)) && !n.endsWith('/'))
     .sort();
-  const referenced = project ? referencedResources(project) : [];
+  const referenced = (project ? referencedResources(project) : []).map((n) => (legacy ? n.slice(folder.length) : n));
   const missing = referenced.filter((n) => !present.includes(n));
   const unused = present.filter((n) => !referenced.includes(n));
   const warnings = [
@@ -109,7 +113,7 @@ export function build(c: Case): { entry: Entry; bytes: Uint8Array } {
       expected: {
         opens: c.opens,
         valid: errors.length === 0,
-        variant: files ? detectVariant(files) : null,
+        variant,
         pages: project?.pages?.length ?? 0,
         blocks: (project?.pages ?? []).reduce((n, p) => n + p.blocks.length, 0),
         idevices: idevices.length,
@@ -117,7 +121,7 @@ export function build(c: Case): { entry: Entry; bytes: Uint8Array } {
         resources: { present, referenced, missing, unused },
         errors,
         warnings,
-        fingerprint: project && c.opens && files ? fingerprint(summaryOf(project)) : null,
+        fingerprint: project && c.opens && files && !legacy ? fingerprint(summaryOf(project)) : null,
       },
     },
   };
