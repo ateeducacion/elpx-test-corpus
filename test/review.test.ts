@@ -10,10 +10,16 @@ import { strFromU8 } from 'fflate';
 import { contentXml, type Project, zip } from '../src/elpx.ts';
 import { corpusPath } from '../src/index.ts';
 import { pdf } from '../src/media.ts';
-import { changedPaths, compare, RESOURCE_REFERENCE, resourcePath, type Summary } from '../src/summary.ts';
+import {
+  changedPaths,
+  compare,
+  fingerprint,
+  resourceReferences,
+  stripResourcePaths,
+  type Summary,
+} from '../src/summary.ts';
 
-const refs = (text: string): string[] =>
-  [...text.matchAll(RESOURCE_REFERENCE)].map((m) => resourcePath(m[1] as string));
+const refs = (html: string, json = ''): string[] => resourceReferences(html, json);
 
 test("references keep ( ) and ' and drop the query and the fragment", () => {
   expect(refs('<img src="{{context_path}}/content/resources/photo%20(1).png">')).toEqual([
@@ -21,20 +27,89 @@ test("references keep ( ) and ' and drop the query and the fragment", () => {
   ]);
   expect(refs(`<img src="{{context_path}}/l'eau.png">`)).toEqual(["content/resources/l'eau.png"]);
   expect(refs('<a href="{{context_path}}/content/resources/doc.pdf#page=2">')).toEqual(['content/resources/doc.pdf']);
-  expect(refs('"url":"{{context_path}}/a.mp4?t=3\\"')).toEqual(['content/resources/a.mp4']);
+  expect(refs('', '"url":"{{context_path}}/a.mp4?t=3\\"')).toEqual(['content/resources/a.mp4']);
 });
 
 test('a resource name keeps its spaces, as eXeLearning writes them in an attribute or a JSON string', () => {
   const name = ['content/resources/google drive/open with.png'];
   const src = '{{context_path}}/content/resources/google drive/open with.png';
   expect(refs(`<img src="${src}" width="800">`)).toEqual(name);
-  expect(refs(JSON.stringify({ text: `<img src="${src}" width="800">`, url: src }))).toEqual([...name, ...name]);
+  expect(refs('', JSON.stringify({ text: `<img src="${src}" width="800">`, url: src }))).toEqual([...name, ...name]);
   // Elsewhere a space still ends the reference.
   expect(refs('<p>See {{context_path}}/a.png for "more".</p>')).toEqual(['content/resources/a.png']);
   expect(refs('<img srcset="{{context_path}}/a.png 1x, {{context_path}}/b.png 2x">')).toEqual([
     'content/resources/a.png',
     'content/resources/b.png',
   ]);
+});
+
+test('single quoted URLs and srcset keep their own boundaries', () => {
+  expect(refs("<img src='{{context_path}}/open with.png'>")).toEqual(['content/resources/open with.png']);
+  expect(refs('<img src="{{context_path}}/a b{c}.png">')).toEqual(['content/resources/a b{c}.png']);
+  expect(refs('<img src="{{context_path}}/a.png  ">')).toEqual(['content/resources/a.png']);
+  expect(refs('<img srcset="{{context_path}}/a.png 2x">')).toEqual(['content/resources/a.png']);
+  expect(refs('<img srcset="{{context_path}}/a.png 1x, https://example.com/b.png 2x">')).toEqual([
+    'content/resources/a.png',
+  ]);
+  expect(refs('<img srcset="{{context_path}}/a.png, {{context_path}}/b.png">')).toEqual([
+    'content/resources/a.png',
+    'content/resources/b.png',
+  ]);
+  expect(refs('<div>{"url":"{{context_path}}/open with.png"}</div>')).toEqual(['content/resources/open with.png']);
+  expect(refs('<p>See "{{context_path}}/a.png for students".</p>')).toEqual(['content/resources/a.png']);
+  expect(
+    refs(
+      '',
+      JSON.stringify({ imagePath: '{{context_path}}/open with.png', description: '{{context_path}}/a.png is correct' }),
+    ),
+  ).toEqual(['content/resources/open with.png', 'content/resources/a.png']);
+});
+
+const content = (html: string, json = ''): Summary => ({
+  metadata: {},
+  pages: [
+    {
+      id: 'p',
+      parent: '',
+      position: 0,
+      title: 'Page',
+      props: {},
+      blocks: [{ id: 'b', name: 'Text', props: {}, idevices: [{ id: 'd', type: 'text', props: {}, html, json }] }],
+    },
+  ],
+});
+
+test('resource normalization does not hide srcset descriptors, other candidates or quoted educational text', () => {
+  const normalized = (html: string, json = '') => fingerprint(stripResourcePaths(content(html, json)));
+  expect(normalized('<img srcset="{{context_path}}/a.png 1x">')).not.toBe(
+    normalized('<img srcset="{{context_path}}/a.png 2x">'),
+  );
+  expect(normalized('<img srcset="{{context_path}}/a.png 1x, external-a.png 2x">')).not.toBe(
+    normalized('<img srcset="{{context_path}}/a.png 1x, external-b.png 2x">'),
+  );
+  expect(normalized('<p>See "{{context_path}}/a.png for students".</p>')).not.toBe(
+    normalized('<p>See "{{context_path}}/a.png for teachers".</p>'),
+  );
+  expect(normalized('', '{"text":"{{context_path}}/a.png for students"}')).not.toBe(
+    normalized('', '{"text":"{{context_path}}/a.png for teachers"}'),
+  );
+  expect(normalized('<img src="{{context_path}}/open with.png" alt="Photo">')).toBe(
+    normalized('<img src="{{context_path}}/new name.png" alt="Photo">'),
+  );
+  expect(normalized('', '{"url":"{{context_path}}/open with.png"}')).toBe(
+    normalized('', '{"url":"{{context_path}}/new name.png"}'),
+  );
+});
+
+test('normalization preserves JSON escapes and whitespace outside paths, including HTML inside JSON', () => {
+  const original = String.raw`{ "text": "<img src=\"{{context_path}}/open with.png\" alt=\"\u0041\">", "label": "\u0042" }`;
+  const expected = original.replace('{{context_path}}/open with.png', '{{resource}}');
+  expect(stripResourcePaths(content('', original))).toEqual(content('', expected));
+  const escapedPath = String.raw`{"url":"{{context_path}}/open\u0020with.png","label":"\u0042"}`;
+  expect(refs('', escapedPath)).toEqual(['content/resources/open with.png']);
+  expect(stripResourcePaths(content('', escapedPath))).toEqual(
+    content('', escapedPath.replace(String.raw`{{context_path}}/open\u0020with.png`, '{{resource}}')),
+  );
 });
 
 const page = (id: string, title: string) => ({ id, parent: '', position: 0, title, props: {}, blocks: [] });
