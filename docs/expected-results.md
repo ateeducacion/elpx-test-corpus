@@ -68,7 +68,23 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
 - **`errors` / `warnings`** — diagnostic codes, below. A tool may use its own codes; map them to these in
   its tests. `MISSING_RESOURCE` and `UNUSED_RESOURCE` are derived from `resources`.
 - **`fingerprint`** — see [Semantic fingerprint](#semantic-fingerprint). `null` when the package does
-  not open or cannot be read safely.
+  not open, cannot be read safely or is `legacy`.
+
+### Legacy packages
+
+A `legacy` case (`edge/legacy-elp`) is a project of eXeLearning 2.x, whose iDevices and page tree are not
+those of eXeLearning 4. Its expected results say what eXeLearning 4 has after importing it:
+
+- **`pages`, `blocks`, `idevices`, `ideviceTypes`** — counted after the import: one block for each old
+  iDevice, with its new type (a `ClozeIdevice` is a `form`). The children of the first page move up to its
+  level, so the tree loses one level but no page.
+- **`resources`** — names at the root of the ZIP, where 2.x keeps them, without `content*` files.
+  `referenced` lists the files its iDevices use, which the XML writes as `resources/<name>`.
+- **`fingerprint`** — `null`: there is no `content.xml` to summarize, and every import creates new ids.
+  `test/upstream.test.ts` compares the imported project with the case's model instead.
+
+The package has no `content.data` (a Python pickle of the same project) and no `content.xsd`, which a file
+saved by eXeLearning 2.x does have. eXeLearning 4 reads neither.
 
 ## Diagnostic codes
 

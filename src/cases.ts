@@ -19,6 +19,7 @@ import {
   type Rng,
   zip,
 } from './elpx.ts';
+import * as legacy from './legacy.ts';
 import { pdf, png, svg, wav } from './media.ts';
 import { RESOURCE_REFERENCE, resourcePath } from './summary.ts';
 
@@ -37,6 +38,7 @@ export interface Case {
   /** Diagnostic codes a validator should report (docs/expected-results.md). Resource codes are added automatically. */
   errors?: string[];
   warnings?: string[];
+  /** `project` is the model of the content; for a legacy .elp, what eXeLearning 4 makes of it. */
   build(r: Rng): { bytes: Uint8Array; project?: Project };
 }
 
@@ -49,6 +51,10 @@ const R = '{{context_path}}/content/resources/';
 const DTD = (): string => readFileSync(new URL('../content.dtd', import.meta.url), 'utf8');
 /** See assets/README.md. */
 const CLIP = (): Uint8Array => new Uint8Array(readFileSync(new URL('../assets/clip.mp4', import.meta.url)));
+
+/** What eXeLearning's exporter adds to a case, for platforms that play the HTML and not content.xml. See assets/README.md. */
+const player = (name: string): Record<string, Uint8Array> =>
+  unzipSync(readFileSync(new URL(`../assets/${name}-player.zip`, import.meta.url)));
 
 const project = (r: Rng, meta: Props, pages: Page[] | null, format: Project['format'] = 'v4'): Project => ({
   format,
@@ -692,6 +698,21 @@ const lomloe = (r: Rng, selections: LomloeSelection[], o: { summary?: string; pr
 };
 
 /** A complete v4 package: content.xml, content.dtd, a stub index.html and the given files. */
+/** An iDevice as the editor saved it: `{{id}}` is its id and `{{data}}` the game data, which eXeLearning encrypts. */
+interface SavedIdevice {
+  type: string;
+  title: string;
+  html: string;
+  json?: unknown;
+  data?: unknown;
+}
+const saved = (r: Rng, s: SavedIdevice): Idevice => {
+  const id = newId(r, 'idevice');
+  const fill = (v: unknown): string => JSON.stringify(v).replaceAll('{{id}}', id);
+  const html = s.html.replaceAll('{{id}}', id).replace('{{data}}', () => encrypt(fill(s.data)));
+  return idevice(id, s.type, html, s.json ? fill(s.json) : '');
+};
+
 const pkg = (p: Project, files: Record<string, string | Uint8Array> = {}, xml = contentXml(p)) => ({
   bytes: zip({
     'content.xml': xml,
@@ -1559,7 +1580,7 @@ export const CASES: Case[] = [
       ]);
       p.theme = theme;
       return pkg(p, {
-        ...unzipSync(readFileSync(new URL('../assets/studio-player.zip', import.meta.url))),
+        ...player('studio'),
         'content/resources/clip.mp4': CLIP(),
         'content/resources/studio.svg': readFileSync(new URL('../assets/studio-poster.svg', import.meta.url), 'utf8'),
         'content/resources/440.wav': wav(1.5, 440),
@@ -1569,6 +1590,149 @@ export const CASES: Case[] = [
         'theme/style.js':
           'document.addEventListener("DOMContentLoaded", () => { const marker = document.getElementById("theme-status"); if (marker) { marker.textContent = "Theme script active"; marker.classList.add("running"); } });',
       });
+    },
+  },
+  {
+    id: 'valid/script-isolation',
+    seed: 22,
+    description:
+      'A read-only probe of what a package can reach on the platform that shows it, and six ways a package can run a script.',
+    tags: ['v4', 'idevice:text', 'resources', 'scripts', 'isolation'],
+    opens: true,
+    build: (r) => {
+      const checks: [string, string][] = [
+        ['origin', 'An origin of its own (not an opaque one)'],
+        ['parent', 'The page that embeds it'],
+        ['top', 'The outermost page'],
+        ['cookies', 'Cookies'],
+        ['storage', 'Local storage'],
+        ['scorm', 'A SCORM API'],
+      ];
+      const ways: [string, string][] = [
+        ['inline', 'A script inside a Text iDevice'],
+        ['file', 'A script file of the package'],
+        ['handler', 'An event handler attribute'],
+        ['head', 'The custom code of the project (head)'],
+        ['svg', 'An SVG file with a script'],
+        ['html', 'An HTML file of the package in a frame'],
+      ];
+      const rows = (attribute: string, items: [string, string][], initial: string): string =>
+        items
+          .map(([id, label]) => `<tr><th scope="row">${label}</th><td ${attribute}="${id}">${initial}</td></tr>`)
+          .join('');
+      // Files loaded in their own document may have another origin, so every way reports with a message.
+      const ran = (way: string): string => `parent.postMessage({ scriptWay: "${way}" }, "*");`;
+      const listen =
+        'addEventListener("message", (e) => { const cell = document.querySelector(`[data-way="${CSS.escape(e.data?.scriptWay ?? "")}"]`); if (cell) cell.textContent = "ran"; });';
+      const here = (way: string): string => `postMessage({ scriptWay: "${way}" }, "*");`;
+      const probe = readFileSync(new URL('../assets/isolation-probe.js', import.meta.url), 'utf8');
+      return pkg(
+        project(
+          r,
+          {
+            pp_title: 'Isolation probe',
+            pp_addPagination: 'true',
+            pp_extraHeadContent: `<script>${listen} addEventListener("DOMContentLoaded", () => { ${here('head')} });</script>`,
+          },
+          [
+            page(r, 'What this content can reach', [
+              block(r, 'Result', [
+                text(
+                  r,
+                  [
+                    '<p>Open this package from the platform you want to test. The probe only looks: it shows no values, sends nothing and changes nothing.</p>',
+                    '<p><strong id="isolation-verdict">The probe did not run.</strong></p>',
+                    `<table id="isolation-probe" class="exe-table" data-verdict="not run"><tbody>${rows('data-check', checks, 'not checked')}</tbody></table>`,
+                    '<p>A platform that isolates packages blocks all six. A SCORM player has to share its API, so there the last one is expected to be reachable, and usually the others too.</p>',
+                    `<script>${probe}</script>`,
+                  ].join('\n'),
+                ),
+              ]),
+            ]),
+            page(r, 'Ways to run a script', [
+              block(r, 'Six ways in', [
+                text(
+                  r,
+                  [
+                    '<p>Each row changes to “ran” when its script runs. An editor should run none of them. A preview or a published page may run them all, as long as the first page says “Isolated”.</p>',
+                    `<table class="exe-table"><tbody>${rows('data-way', ways, 'did not run')}</tbody></table>`,
+                    `<script>${here('inline')}</script>`,
+                    `<script src="${R}way-file.js"></script>`,
+                    `<p><img src="data:," alt="" width="1" height="1" onerror='${here('handler')}' /></p>`,
+                    `<p><object type="image/svg+xml" data="${R}way.svg" width="240" height="40">SVG file</object></p>`,
+                    `<p><iframe title="HTML file of the package" src="${R}way.html" width="240" height="60"></iframe></p>`,
+                  ].join('\n'),
+                ),
+              ]),
+            ]),
+          ],
+        ),
+        {
+          ...player('script-isolation'),
+          'content/resources/way-file.js': here('file'),
+          'content/resources/way.svg': `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40"><text x="8" y="26">SVG file</text><script>${ran('svg')}</script></svg>`,
+          'content/resources/way.html': `<!doctype html><html lang="en"><title>HTML file</title><p>HTML file</p><script>${ran('html')}</script></html>`,
+        },
+      );
+    },
+  },
+  {
+    id: 'valid/all-idevices',
+    seed: 23,
+    description:
+      'Every iDevice of eXeLearning 4.0.6 (51 types), one per page, as its editor saved it. The 35 that can be graded report to SCORM with the same weight and count in the progress report.',
+    tags: ['v4', 'all-idevices', 'resources', 'assessment', 'json', 'scorm', 'video', 'audio'],
+    opens: true,
+    build: (r) => {
+      const asset = (name: string): Buffer => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      const groups = JSON.parse(asset('all-idevices.json').toString()) as Record<string, SavedIdevice[]>;
+      const intro: Record<string, string> = {
+        'Information and presentation': 'Pages to read, watch and look at from every side. Only the map gives a score.',
+        'Assessment and tracking':
+          'Questions of every kind. The checklist and the progress report show how you are doing; the rest give a score.',
+        'Interactive activities': 'Sort, match, drag and complete. Every page gives a score.',
+        Games: 'The same weather words, now as games. Every page gives a score.',
+        Science: 'Molecules, circuits and numbers behind the weather. Every page gives a score.',
+      };
+      const pages = [
+        page(r, 'Weather lab', [
+          block(r, 'Welcome', [
+            text(
+              r,
+              '<p>This package has one page for each iDevice of eXeLearning, all about the weather. Export it to SCORM, or open it in a learning platform, to see which activities report a score.</p>',
+            ),
+          ]),
+        ]),
+      ];
+      for (const [name, idevices] of Object.entries(groups)) {
+        const group = page(r, name, [block(r, 'In this section', [text(r, `<p>${intro[name]}</p>`)])]);
+        pages.push(group);
+        for (const s of idevices)
+          pages.push(page(r, s.title, [block(r, s.title, [saved(r, s)])], { parent: group.id }));
+      }
+      const weather = ['cloud', 'day', 'fog', 'night', 'panorama', 'rain', 'rainbow', 'snow', 'storm', 'sun', 'wind'];
+      return pkg(
+        project(
+          r,
+          {
+            pp_title: 'Weather lab',
+            pp_author: 'elpx-test-corpus',
+            pp_description: 'One page for each iDevice of eXeLearning 4.0.6.',
+            pp_license: 'creative commons: attribution - share alike 4.0',
+            pp_licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            pp_addPagination: 'true',
+          },
+          pages,
+        ),
+        {
+          ...player('all-idevices'),
+          ...Object.fromEntries(weather.map((n) => [`content/resources/${n}.svg`, asset(`weather/${n}.svg`)])),
+          'content/resources/raindrop.glb': asset('weather/raindrop.glb'),
+          'content/resources/clip.mp4': CLIP(),
+          'content/resources/tone.wav': wav(0.5, 440),
+          'content/resources/weather.pdf': pdf('Weather lab: worksheet'),
+        },
+      );
     },
   },
   {
@@ -2064,6 +2228,285 @@ export const CASES: Case[] = [
     tags: ['v4', 'idevice:lomloe', 'curriculum'],
     opens: true,
     build: (r) => pkg(one(r, 'Sin fundamentación', [lomloe(r, [])], { pp_lang: 'es' })),
+  },
+  {
+    id: 'edge/legacy-elp',
+    seed: 1021,
+    ext: '.elp',
+    description:
+      'A project of eXeLearning 2.9 (contentv3.xml, resources at the root of the ZIP): a four-level page tree and the iDevices its teachers used, an encrypted game included. No content.data or content.xsd, which eXeLearning 4 does not read.',
+    tags: ['legacy', 'resources', 'assessment', 'json'],
+    opens: true,
+    build: (r) => {
+      const course = 'La farera de Punta Cigüeña';
+      const quiz = 'Comprueba lo aprendido';
+      const word = (solution: string, definition: string) => ({
+        word: solution,
+        definition,
+        type: 0,
+        time: 1,
+        x: 0,
+        y: 0,
+        author: '',
+        alt: '',
+        url: '',
+        audio: '',
+        msgHit: '',
+        msgError: '',
+        soundVideo: 1,
+        imageVideo: 1,
+        iVideo: 0,
+        fVideo: 0,
+        silentVideo: 0,
+        tSilentVideo: 0,
+        eText: '',
+        percentageShow: 35,
+      });
+      const instructions = '<p>Lee la definición y completa la palabra del mar que falta.</p>';
+      const game = {
+        typeGame: 'Adivina',
+        instructions,
+        showMinimize: false,
+        optionsRamdon: false,
+        showSolution: true,
+        timeShowSolution: 3,
+        useLives: false,
+        numberLives: 3,
+        timeQuestion: 30,
+        percentageShow: 30,
+        itinerary: {
+          showClue: false,
+          clueGame: '',
+          percentageClue: 40,
+          showCodeAccess: false,
+          codeAccess: '',
+          messageCodeAccess: '',
+        },
+        wordsGame: [
+          word('Señal', 'Serie de destellos que distingue a un faro de los demás'),
+          word('Bajío', 'Fondo de arena o roca donde puede encallar un barco'),
+          word('Linterna', 'Parte alta de la torre, acristalada, donde está la lámpara'),
+        ],
+        isScorm: 0,
+        textButtonScorm: 'Guardar la puntuación',
+        repeatActivity: false,
+        textFeedBack: '',
+        textAfter: '',
+        caseSensitive: false,
+        gameMode: 1,
+        feedBack: false,
+        percentajeFB: 100,
+        version: 2,
+        customMessages: false,
+        percentajeQuestions: 100,
+        modeBoard: false,
+        activateTranslate: false,
+        evaluation: false,
+        evaluationID: '',
+        id: '',
+        // The labels the player shows.
+        msgs: {
+          msgPlayStart: 'Pulse aquí para jugar',
+          msgReply: 'Responder',
+          msgMoveOne: 'Pasar',
+          msgIndicateWord: 'Proporcione una palabra o expresión',
+          msgWrote: 'Escriba la palabra correcta y pulse en Responder. Si duda, pulse en Seguir.',
+          msgHits: 'Aciertos',
+          msgErrors: 'Errores',
+          msgScore: 'Puntuación',
+          msgYouScore: 'Su puntuación',
+          msgPoints: 'puntos',
+          msgQuestion: 'Pregunta',
+          msgAnswer: 'Responder',
+          msgNumQuestions: 'Número de preguntas',
+          msgNoImage: 'Pregunta sin imágenes',
+          msgTime: 'Límite de tiempo (mm:ss)',
+          msgLive: 'Vida',
+          msgCool: '¡Bien!',
+          msgCorrect: 'Correcto',
+          msgIncorrect: 'Incorrecto',
+          msgSuccesses: '¡Correcto! | ¡Excelente! | ¡Muy bien!',
+          msgFailures: '¡No era eso! | ¡Incorrecto! | ¡Error!',
+          mgsAllQuestions: '¡Completadas las preguntas!',
+          msgClue: '¡Genial! La pista es:',
+          msgInformation: 'Información',
+          msgAuthor: 'Autoría',
+          msgAudio: 'Audio',
+          msgClose: 'Cerrar',
+          msgMinimize: 'Minimizar',
+          msgMaximize: 'Maximizar',
+          msgFullScreen: 'Pantalla completa',
+          msgExitFullScreen: 'Salir del modo pantalla completa',
+          msgTypeGame: 'Adivina',
+        },
+      };
+      return legacy.legacyPackage(
+        {
+          title: course,
+          author: 'Colegio Público Punta Cigüeña',
+          description: 'Unidad breve sobre un faro, su farera y el lenguaje de la luz.',
+          lang: 'es',
+          name: 'farera',
+        },
+        {
+          title: course,
+          idevices: [
+            legacy.freeText(
+              r,
+              'Texto libre',
+              `<p><img src="resources/faro.png" alt="El faro de Punta Cigüeña" width="160" height="90" /></p><p>Aurelia Núñez encendió el faro de Punta Cigüeña durante treinta años. Aquí conocerás su torre, leerás su cuaderno y sabrás cómo avisa la luz a los barcos.</p><p>Cuando termines, ve a <a href="${legacy.nodeLink(course, quiz)}#auto_top">${quiz}</a>.</p>`,
+            ),
+          ],
+          children: [
+            {
+              title: 'El faro por dentro',
+              idevices: [
+                legacy.jsIdevice(
+                  r,
+                  'Una luz con firma',
+                  'text',
+                  '<div class="exe-text"><p>Cada faro tiene su señal: el de Punta Cigüeña da <strong>tres destellos cada quince segundos</strong>.</p><p><img src="resources/destellos.svg" alt="Esquema de la señal" width="120" height="40" /></p><p>Con niebla, la luz no basta y suena la sirena:</p><p><audio controls="controls" src="resources/sirena.wav" class="mediaelement"><a href="resources/sirena.wav">sirena.wav</a></audio></p></div>',
+                ),
+                legacy.gallery(r, 'Los colores del faro', [
+                  {
+                    file: 'torre.png',
+                    thumbnail: 'torreThumbnail.png',
+                    caption: 'La torre, blanca para que se vea de día',
+                    size: [64, 96],
+                  },
+                  {
+                    file: 'linterna.png',
+                    thumbnail: 'linternaThumbnail.png',
+                    caption: 'La linterna, teñida de rojo al anochecer',
+                    size: [96, 64],
+                  },
+                ]),
+              ],
+              children: [
+                {
+                  title: 'Una noche de niebla',
+                  idevices: [
+                    legacy.caseStudy(
+                      r,
+                      'El barco sin radio',
+                      '<p>Son las tres de la madrugada. Un pesquero sin radio se acerca a los bajíos y la niebla tapa la luz. Aurelia está sola en la torre.</p>',
+                      [
+                        [
+                          '<p>¿Cómo puede avisar Aurelia al pesquero?</p>',
+                          'Ver qué hizo',
+                          '<p>Puso en marcha la sirena y no la paró hasta que el barco viró.</p>',
+                        ],
+                        [
+                          '<p>¿Qué debería anotar después en el cuaderno?</p>',
+                          'Ver el parte',
+                          '<p>La hora, el estado del mar y la maniobra del pesquero.</p>',
+                        ],
+                      ],
+                    ),
+                    legacy.reflection(
+                      r,
+                      '¿Y tú qué harías?',
+                      '<p>Piensa en un trabajo que nadie ve, pero del que dependen otras personas. ¿Cómo lo harías más fácil?</p>',
+                      'Una idea para empezar',
+                      '<p>Aurelia pedía a los pescadores que le contaran cada mañana cómo se había visto la luz.</p>',
+                    ),
+                  ],
+                  children: [
+                    {
+                      title: 'El cuaderno de Aurelia',
+                      idevices: [
+                        legacy.freeText(
+                          r,
+                          '12 de enero',
+                          '<p>«Niebla cerrada desde las once. Sirena cada minuto. A las tres y diez, un pesquero vira al sur. Mañana, limpiar la lente y pedir más café.»</p>',
+                        ),
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              title: quiz,
+              idevices: [
+                legacy.trueFalse(r, '¿Verdadero o falso?', '<p>Decide si cada frase es verdadera o falsa.</p>', [
+                  {
+                    text: '<p>Dos faros vecinos pueden tener la misma señal.</p>',
+                    correct: false,
+                    feedback: '<p>Si la compartieran, un barco no sabría cuál está viendo.</p>',
+                    hint: '<p>Recuerda qué es la firma de un faro.</p>',
+                  },
+                  {
+                    text: '<p>La sirena avisa cuando la niebla tapa la luz.</p>',
+                    correct: true,
+                    feedback: '<p>El sonido llega donde la luz no puede.</p>',
+                    hint: '<p>Vuelve a «Una noche de niebla».</p>',
+                  },
+                ]),
+                legacy.multiChoice(
+                  r,
+                  'La señal',
+                  '<p>¿Cuántos destellos da el faro de Punta Cigüeña cada quince segundos?</p>',
+                  '<p>Mira el esquema de «Una luz con firma».</p>',
+                  [
+                    ['<p>Uno</p>', false, '<p>Uno solo se confundiría con otra luz.</p>'],
+                    ['<p>Tres</p>', true, '<p>Eso es: tres destellos y una pausa.</p>'],
+                    ['<p>Quince</p>', false, '<p>Quince son los segundos.</p>'],
+                  ],
+                ),
+                legacy.multiSelect(
+                  r,
+                  'Las tareas de la farera',
+                  '<p>¿Qué tareas aparecen en el cuaderno de Aurelia?</p>',
+                  [
+                    ['<p>Hacer sonar la sirena</p>', true],
+                    ['<p>Limpiar la lente</p>', true],
+                    ['<p>Pintar la torre</p>', false],
+                  ],
+                  '<p>La pintura era cosa del verano: en enero no se menciona.</p>',
+                ),
+                legacy.cloze(
+                  r,
+                  'Completa el parte',
+                  '<p>Escribe las palabras que faltan en el parte de la noche.</p>',
+                  '<p>A las tres, un <u>pesquero</u> se acercó a los bajíos. La <u>niebla</u> tapaba la luz y la <u>sirena</u> lo hizo virar al sur.</p>',
+                  '<p>Si te falta alguna, relee el caso «El barco sin radio».</p>',
+                ),
+                legacy.jsIdevice(
+                  r,
+                  'Palabras del mar',
+                  'guess',
+                  `<div class="adivina-IDevice"><div class="adivina-version js-hidden">2</div><div class="adivina-feedback-game"></div><div class="adivina-instructions gameQP-instructions">${instructions}</div><div class="adivina-DataGame js-hidden">${encrypt(JSON.stringify(game))}</div><div class="adivina-bns js-hidden">Su navegador no es compatible con esta herramienta.</div></div>`,
+                ),
+              ],
+            },
+            {
+              title: 'Para saber más',
+              idevices: [
+                legacy.fileAttachment(
+                  r,
+                  'Ficha para imprimir',
+                  '<p>Descarga la ficha y dibuja la señal de tu propio faro.</p>',
+                  'ficha-del-faro.pdf',
+                  'Ficha: diseña tu señal',
+                ),
+                legacy.externalUrl('Los faros en la enciclopedia', 'https://es.wikipedia.org/wiki/Faro', 500),
+              ],
+            },
+          ],
+        },
+        {
+          'destellos.svg': svg('*  *  *  (15 s)'),
+          'faro.png': png([70, 130, 180], 160, 90),
+          'ficha-del-faro.pdf': pdf('Ficha: la señal de mi faro'),
+          'linterna.png': png([178, 34, 34], 96, 64),
+          'linternaThumbnail.png': png([178, 34, 34], 24, 16),
+          'sirena.wav': wav(1, 220),
+          'torre.png': png([245, 245, 245], 64, 96),
+          'torreThumbnail.png': png([245, 245, 245], 16, 24),
+        },
+      );
+    },
   },
 
   // ----- invalid: a validator must report an error -----
