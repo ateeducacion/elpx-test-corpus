@@ -24,6 +24,19 @@ test("references keep ( ) and ' and drop the query and the fragment", () => {
   expect(refs('"url":"{{context_path}}/a.mp4?t=3\\"')).toEqual(['content/resources/a.mp4']);
 });
 
+test('a resource name keeps its spaces, as eXeLearning writes them in an attribute or a JSON string', () => {
+  const name = ['content/resources/google drive/open with.png'];
+  const src = '{{context_path}}/content/resources/google drive/open with.png';
+  expect(refs(`<img src="${src}" width="800">`)).toEqual(name);
+  expect(refs(JSON.stringify({ text: `<img src="${src}" width="800">`, url: src }))).toEqual([...name, ...name]);
+  // Elsewhere a space still ends the reference.
+  expect(refs('<p>See {{context_path}}/a.png for "more".</p>')).toEqual(['content/resources/a.png']);
+  expect(refs('<img srcset="{{context_path}}/a.png 1x, {{context_path}}/b.png 2x">')).toEqual([
+    'content/resources/a.png',
+    'content/resources/b.png',
+  ]);
+});
+
 const page = (id: string, title: string) => ({ id, parent: '', position: 0, title, props: {}, blocks: [] });
 
 test('compare keeps elements that share an id apart', () => {

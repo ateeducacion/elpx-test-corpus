@@ -188,7 +188,9 @@ function canonical(s: Summary): Summary {
 
 /** A `{{context_path}}/<path>` reference in HTML or JSON text; group 1 is the percent-encoded path. */
 // Stops at what ends an attribute or a JSON string. `(`, `)` and `'` stay: encodeURIComponent leaves them in names.
-export const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
+// eXeLearning writes spaces as they are, so one belongs to the name when the reference is the whole quoted value.
+export const RESOURCE_REFERENCE =
+  /\{\{context_path\}\}\/((?<="\{\{context_path\}\}\/)[^"<>\\{\n]+(?=\\*")|[^"\s<>\\]+)/g;
 
 /**
  * The summary with every resource reference replaced by a placeholder. Two packages that are equal

@@ -774,7 +774,7 @@ function canonical(s) {
     })).sort((a, b) => a.parent !== b.parent ? a.parent < b.parent ? -1 : 1 : a.position - b.position || (a.id < b.id ? -1 : 1))
   };
 }
-const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
+const RESOURCE_REFERENCE = /\{\{context_path\}\}\/((?<="\{\{context_path\}\}\/)[^"<>\\{\n]+(?=\\*")|[^"\s<>\\]+)/g;
 const stripResourcePaths = (s) => JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, "{{resource}}"));
 const fingerprint = (s) => createHash2("sha256").update(JSON.stringify(s)).digest("hex");
 function differences(a, b) {
