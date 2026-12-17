@@ -493,6 +493,50 @@
       }
     },
     {
+      "id": "valid/script-isolation",
+      "file": "valid/script-isolation.elpx",
+      "category": "valid",
+      "seed": 22,
+      "description": "A read-only probe of what a package can reach on the platform that shows it, and six ways a package can run a script.",
+      "tags": [
+        "v4",
+        "idevice:text",
+        "resources",
+        "scripts",
+        "isolation"
+      ],
+      "sha256": "68318fc99422cc4edb48f83ed696b770911a25bfbb1912356edfc816f861bb1d",
+      "size": 276885,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 2,
+        "idevices": 2,
+        "ideviceTypes": {
+          "text": 2
+        },
+        "resources": {
+          "present": [
+            "content/resources/way-file.js",
+            "content/resources/way.html",
+            "content/resources/way.svg"
+          ],
+          "referenced": [
+            "content/resources/way-file.js",
+            "content/resources/way.html",
+            "content/resources/way.svg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "698515a1f1464ae6bba1e836b0b3e4c8055688dfd34239323926041732ca4b94"
+      }
+    },
+    {
       "id": "valid/lomloe-es-cn",
       "file": "valid/lomloe-es-cn.elpx",
       "category": "valid",
@@ -1835,6 +1879,66 @@
         "errors": [],
         "warnings": [],
         "fingerprint": "df3e2c091830959b98f109adc649d9f7f149b50eb76fccd42eef2069bc980a57"
+      }
+    },
+    {
+      "id": "edge/legacy-elp",
+      "file": "edge/legacy-elp.elp",
+      "category": "edge",
+      "seed": 1021,
+      "description": "A project of eXeLearning 2.9 (contentv3.xml, resources at the root of the ZIP): a four-level page tree and the iDevices its teachers used, an encrypted game included. No content.data or content.xsd, which eXeLearning 4 does not read.",
+      "tags": [
+        "legacy",
+        "resources",
+        "assessment",
+        "json"
+      ],
+      "sha256": "7f930d98df3074261c08682bd8bdc8a36e1878566af051bf640e8eadd7a5d596",
+      "size": 31193,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "legacy",
+        "pages": 6,
+        "blocks": 13,
+        "idevices": 13,
+        "ideviceTypes": {
+          "casestudy": 1,
+          "external-website": 1,
+          "file-attachment": 1,
+          "form": 3,
+          "guess": 1,
+          "image-gallery": 1,
+          "text": 4,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [
+            "destellos.svg",
+            "faro.png",
+            "ficha-del-faro.pdf",
+            "linterna.png",
+            "linternaThumbnail.png",
+            "sirena.wav",
+            "torre.png",
+            "torreThumbnail.png"
+          ],
+          "referenced": [
+            "destellos.svg",
+            "faro.png",
+            "ficha-del-faro.pdf",
+            "linterna.png",
+            "linternaThumbnail.png",
+            "sirena.wav",
+            "torre.png",
+            "torreThumbnail.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": null
       }
     },
     {

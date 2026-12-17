@@ -86,6 +86,466 @@ function zip(files) {
   return zipSync(entries, { mtime: MTIME });
 }
 
+// src/legacy.ts
+import { createHash } from "node:crypto";
+class Str {
+  value;
+  constructor(value) {
+    this.value = value;
+  }
+}
+
+class Html {
+  value;
+  constructor(value) {
+    this.value = value;
+  }
+}
+
+class Tuple {
+  items;
+  constructor(items) {
+    this.items = items;
+  }
+}
+
+class Instance {
+  cls;
+  dict;
+  constructor(cls, dict) {
+    this.cls = cls;
+    this.dict = dict;
+  }
+}
+const str = (s) => new Str(s);
+const instance = (cls, version, fields = {}) => new Instance(`exe.engine.${cls}`, { ...fields, [`exe.engine.${cls}.persistenceVersion`]: version });
+const FIRST = ["_title", "idevices", "instructionsForLearners", "questionTextArea"];
+const rank = (key) => FIRST.includes(key) ? 0 : key === "children" ? 2 : 1;
+const byKey = (a, b) => rank(a) - rank(b) || (a < b ? -1 : 1);
+function contentv3Xml(root) {
+  const out = ['<?xml version="1.0" encoding="utf-8"?>', ""];
+  const seen = new Map;
+  let keys = 0;
+  const leaf = (pad, tag, attributes = "") => out.push(`${pad}<${tag}${attributes}></${tag}>`);
+  const value = (s) => ` value="${escapeXml(s)}"`;
+  const group = (pad, tag, size, body) => {
+    if (!size)
+      return void leaf(pad, tag);
+    out.push(`${pad}<${tag}>`);
+    body();
+    out.push(`${pad}</${tag}>`);
+  };
+  const write = (v, pad) => {
+    const inner = `${pad} `;
+    if (v === null)
+      leaf(pad, "none");
+    else if (typeof v === "string")
+      leaf(pad, "unicode", value(v));
+    else if (typeof v === "number")
+      leaf(pad, "int", value(String(v)));
+    else if (typeof v === "boolean")
+      leaf(pad, "bool", value(v ? "1" : "0"));
+    else if (v instanceof Str)
+      leaf(pad, "string", value(v.value));
+    else if (v instanceof Html)
+      leaf(pad, "unicode", ` content="true"${value(v.value)}`);
+    else if (v instanceof Tuple)
+      group(pad, "tuple", v.items.length, () => v.items.forEach((x) => write(x, inner)));
+    else if (Array.isArray(v))
+      group(pad, "list", v.length, () => v.forEach((x) => write(x, inner)));
+    else if (v instanceof Instance) {
+      const first = seen.get(v);
+      if (first) {
+        if (!first.key) {
+          first.key = ++keys;
+          out[first.line] = out[first.line].replace(/>$/, ` reference="${first.key}">`);
+        }
+        return void leaf(pad, "reference", ` key="${first.key}"`);
+      }
+      seen.set(v, { line: out.push(`${pad}<instance class="${v.cls}">`) - 1, key: 0 });
+      write(v.dict, inner);
+      out.push(`${pad}</instance>`);
+    } else {
+      const names = Object.keys(v).sort(byKey);
+      group(pad, "dictionary", names.length, () => {
+        for (const k of names) {
+          leaf(inner, /^\d+$/.test(k) ? "unicode" : "string", ` role="key"${value(k)}`);
+          write(v[k], inner);
+        }
+      });
+    }
+  };
+  write(root, "");
+  out[2] = out[2].replace(/class=(\S+) (reference=\S+)>$/, 'xmlns="http://www.exelearning.org/content/v0.3" $2 version="0.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemalocation="http://www.exelearning.org/content/v0.3 content.xsd" class=$1>');
+  return out.join(`
+`);
+}
+const fieldId = (r) => int(r, 1, 2500000);
+const resource = (owner, name) => {
+  const file = instance("resource.Resource", 2, {
+    _idevice: owner,
+    _storageName: str(name),
+    _userName: str(`/tmp/${name}`),
+    "exe.engine.resource._Resource.persistenceVersion": 2,
+    warningMsg: str("")
+  });
+  owner.dict.userResources.push(file);
+  return file;
+};
+const textField = (r, content, owner = null) => new Instance("exe.engine.field.TextField", {
+  _id: fieldId(r),
+  _idevice: owner,
+  _instruc: str(""),
+  _name: str(""),
+  content,
+  "exe.engine.field.Field.persistenceVersion": 4
+});
+const galleryImage = (r, owner, parent, id, file, o) => instance("galleryidevice.GalleryImage", 3, {
+  _caption: textField(r, ""),
+  _id: id,
+  _imageResource: resource(owner, file),
+  _parent: parent,
+  _thumbnailResource: null,
+  makeThumbnail: false,
+  ...o
+});
+const galleryImages = (parent, items) => new Instance("exe.engine.galleryidevice.GalleryImages", { ".listitems": items, idevice: parent });
+const textArea = (r, owner, html, o = {}, cls = "TextAreaField", version = 3) => {
+  const field = instance(`field.${cls}`, version);
+  const files = [...new Set([...html.matchAll(/="resources\/([^"]+)"/g)].map((m) => m[1]))];
+  const id = fieldId(r);
+  Object.assign(field.dict, {
+    _id: id,
+    _idevice: owner,
+    _instruc: "",
+    _name: "",
+    anchor_names: [],
+    anchors_linked_from_fields: {},
+    content_w_resourcePaths: new Html(html),
+    "exe.engine.field.Field.persistenceVersion": 4,
+    "exe.engine.field.FieldWithResources.persistenceVersion": 2,
+    ...cls === "ClozeField" ? {} : { htmlTag: str("div") },
+    images: galleryImages(field, files.map((f, i) => galleryImage(r, owner, field, `${id}.${i}`, f, {}))),
+    intlinks_to_anchors: {},
+    nextImageId: files.length,
+    parentNode: null,
+    ...o
+  });
+  return field;
+};
+const idevice = (cls, version, title, type, html, fields) => {
+  const object = instance(cls, version, {
+    _title: title,
+    _author: "",
+    _purpose: "",
+    _tip: "",
+    edit: false,
+    emphasis: 1,
+    icon: str(""),
+    lastIdevice: false,
+    originalicon: str(""),
+    systemResources: [],
+    undo: true,
+    userResources: [],
+    version: 0
+  });
+  Object.assign(object.dict, fields(object));
+  return { object, type, html: html.join(`
+`) };
+};
+const freeText = (r, title, html) => idevice("freetextidevice.FreeTextIdevice", 7, title, "text", [html], (d) => ({
+  childs: [],
+  content: textArea(r, d, html),
+  emphasis: 0,
+  parent: null,
+  type: null
+}));
+const reflection = (r, title, question, button, answer) => idevice("reflectionidevice.ReflectionIdevice", 9, title, "text", [question, button, answer], (d) => ({
+  _activityInstruc: "",
+  _answerInstruc: "",
+  activityTextArea: textArea(r, d, question, { buttonCaption: str("") }),
+  answerTextArea: textArea(r, d, answer, { buttonCaption: button, feedback: answer }),
+  icon: "reflection",
+  originalicon: "reflection"
+}));
+const caseStudy = (r, title, story, activities) => idevice("casestudyidevice.CasestudyIdevice", 9, title, "casestudy", [story, ...activities.flat()], (d) => ({
+  _feedbackInstruc: "",
+  _questionInstruc: "",
+  _storyInstruc: "",
+  _typeName: "Case Study",
+  icon: "casestudy",
+  originalicon: "casestudy",
+  questions: activities.map(([task, button, feedback]) => instance("casestudyidevice.Question", 2, {
+    questionTextArea: textArea(r, d, task, { htmlTag: str("section") }),
+    feedbackTextArea: textArea(r, d, feedback, { buttonCaption: button, feedback }, "Feedback2Field", 1)
+  })),
+  storyTextArea: textArea(r, d, story, { htmlTag: str("section") })
+}));
+const question = { icon: "question", originalicon: "question", systemResources: [str("common.js")] };
+const trueFalse = (r, title, instructions, statements) => idevice("truefalseidevice.TrueFalseIdevice", 11, title, "trueorfalse", [instructions, ...statements.flatMap((s) => [s.text, s.feedback, s.hint])], (d) => ({
+  ...question,
+  instructionsForLearners: textArea(r, d, instructions),
+  _feedbackInstruc: "",
+  _hintInstruc: "",
+  _keyInstruc: str(""),
+  _questionInstruc: "",
+  _typeName: "True-False Question",
+  questions: statements.map((s) => new Instance("exe.engine.truefalseidevice.TrueFalseQuestion", {
+    questionTextArea: textArea(r, d, s.text),
+    feedbackTextArea: textArea(r, d, s.feedback),
+    hintTextArea: textArea(r, d, s.hint),
+    idevice: d,
+    isCorrect: s.correct
+  }))
+}));
+const questionField = (r, d, kind, text, options, o) => {
+  const base = { _idevice: d, _instruc: str(""), "exe.engine.field.Field.persistenceVersion": 4 };
+  const self = instance(`field.${kind}QuestionField`, 1, {
+    ...base,
+    _id: fieldId(r),
+    _name: "Question",
+    questionTextArea: textArea(r, d, text, { class_: str("block question") }),
+    ...o
+  });
+  self.dict.options = options.map(([answer, isCorrect, feedback]) => instance(`field.${kind}OptionField`, 1, {
+    ...base,
+    _id: fieldId(r),
+    _name: str(""),
+    answerTextArea: textArea(r, d, answer),
+    ...feedback === undefined ? {} : { feedbackTextArea: textArea(r, d, feedback) },
+    isCorrect,
+    question: self
+  }));
+  return self;
+};
+const multiChoice = (r, title, text, hint, options) => idevice("multichoiceidevice.MultichoiceIdevice", 9, title, "form", [text, hint, ...options.flatMap(([answer, , feedback]) => [answer, feedback])], (d) => ({
+  ...question,
+  _answerInstruc: "",
+  _feedbackInstruc: "",
+  _hintInstruc: "",
+  _keyInstruc: "",
+  _questionInstruc: "",
+  _typeName: "Multi-choice",
+  hint: str(""),
+  message: str(""),
+  options: [],
+  question: str(""),
+  questions: [questionField(r, d, "Quiz", text, options, { hintTextArea: textArea(r, d, hint) })]
+}));
+const multiSelect = (r, title, text, options, feedback) => idevice("multiselectidevice.MultiSelectIdevice", 1, title, "form", [text, ...options.map(([answer]) => answer), feedback], (d) => ({
+  ...question,
+  _typeName: "Multi-select",
+  questions: [
+    questionField(r, d, "Select", text, options, {
+      _correctAnswerInstruc: "",
+      _optionInstruc: "",
+      _questionInstruc: "",
+      feedbackInstruc: "",
+      feedbackTextArea: textArea(r, d, feedback)
+    })
+  ]
+}));
+const cloze = (r, title, instructions, html, feedback) => idevice("clozeidevice.ClozeIdevice", 7, title, "form", [instructions, html, feedback], (d) => ({
+  ...question,
+  instructionsForLearners: textArea(r, d, instructions, { class_: str("block instructions") }),
+  _content: textArea(r, d, html, {
+    _checkCapsInstruc: "",
+    _encodedContent: html,
+    _instantMarkingInstruc: "",
+    _strictMarkingInstruc: "",
+    checkCaps: false,
+    instantMarking: false,
+    parts: html.split("</u>").map((part) => {
+      const [before = "", gap] = part.split("<u>");
+      return new Tuple([before, gap ?? str("")]);
+    }),
+    rawContent: str(""),
+    strictMarking: false
+  }, "ClozeField"),
+  _typeName: "Cloze Activity",
+  feedback: textArea(r, d, feedback),
+  isCloze: true
+}));
+const gallery = (r, title, images) => idevice("galleryidevice.GalleryIdevice", 8, title, "image-gallery", images.map((i) => `<img src="resources/${i.file}" /><img src="resources/${i.thumbnail}" />${i.caption}`), (d) => ({
+  _addImageInstr: "",
+  _titleInstruc: "",
+  _typeName: "Image Gallery",
+  currentImageIndex: 0,
+  icon: str("gallery"),
+  images: galleryImages(d, images.map((i, n) => galleryImage(r, d, d, `${n}`, i.file, {
+    _caption: textField(r, i.caption),
+    _thumbnailResource: resource(d, i.thumbnail),
+    makeThumbnail: true,
+    size: new Tuple(i.size)
+  }))),
+  nextImageId: images.length,
+  originalicon: str("gallery")
+}));
+const fileAttachment = (r, title, intro, file, description) => idevice("fileattachidevice.FileAttachIdeviceInc", 2, title, "file-attachment", [intro, `<a href="resources/${encodeURIComponent(file)}">${description}</a>`], (d) => {
+  const base = { _idevice: d, _instruc: str(""), "exe.engine.field.Field.persistenceVersion": 4 };
+  const field = instance("extendedfieldengine.FileField", 5, {
+    ...base,
+    _id: fieldId(r),
+    _name: str("File Field"),
+    alwaysNameTo: null,
+    fileInstruc: "",
+    fileResource: resource(d, file)
+  });
+  field.dict.fileDescription = textField(r, description, field);
+  const [yes, no] = [
+    [str("yes"), str("Yes")],
+    [str("no"), str("No")]
+  ];
+  return {
+    _typeName: "File Attachments",
+    fileAttachmentFields: [field],
+    fileAttachmentsDesc: [],
+    icon: str("assignment"),
+    introHTML: textArea(r, d, intro),
+    message: str(""),
+    showDesc: instance("extendedfieldengine.ChoiceField", 3, {
+      ...base,
+      _id: fieldId(r),
+      _name: str("Show description and link"),
+      content: "yes",
+      options: [yes, no]
+    }),
+    undo: false
+  };
+});
+const externalUrl = (title, url, height) => idevice("externalurlidevice.ExternalUrlIdevice", 3, title, "external-website", [`<iframe src="${url}"></iframe>`], () => ({ _typeName: "External Web Site", _urlInstruc: "", emphasis: 0, height: String(height), url }));
+const JS = {
+  text: { dir: "text", name: "Text", class: "text", category: "Text and Tasks" },
+  guess: { dir: "adivina-activity", name: "Word Guessing", class: "Adivina", category: "Games" }
+};
+const jsIdevice = (r, title, type, html) => idevice("jsidevice.JsIdevice", 1, title, type, [html], (d) => ({
+  _attributes: ["title", "category", "css-class", "icon"].map((name, i) => new Tuple([str(name), [str(name), 0, i]])),
+  _iDeviceDir: str(JS[type].dir),
+  _typeName: JS[type].name,
+  _valid: true,
+  class_: JS[type].class,
+  fields: [textArea(r, d, html, { _id: `${fieldId(r)}_2` })],
+  icon: "",
+  ideviceCategory: JS[type].category,
+  nextFieldId: 3
+}));
+const DEFAULT_TITLES = ["Texto libre"];
+function legacyPackage(meta, root, files) {
+  const pkg = instance("package.Package", 16);
+  const nodes = {};
+  const resources = {};
+  const pages = [];
+  let idevices = 0;
+  const add = (page, parent, trail) => {
+    const id = String(pages.length);
+    const node = instance("node.Node", 2);
+    nodes[id] = node;
+    const path = [...trail, page.title];
+    pages.push({
+      id,
+      parent: path.length > 2 ? parent.dict._id : "",
+      title: page.title,
+      props: {},
+      blocks: page.idevices.map(({ object, type, html }) => {
+        const title = object.dict._title;
+        const n = String(idevices++);
+        object.dict.id = n;
+        object.dict.parentNode = node;
+        for (const file of object.dict.userResources) {
+          const name = file.dict._storageName.value;
+          const checksum = createHash("md5").update(files[name] ?? "").digest("hex");
+          Object.assign(file.dict, { _package: pkg, checksum: str(checksum) });
+          (resources[checksum] ??= []).push(file);
+        }
+        return {
+          id: n,
+          name: DEFAULT_TITLES.includes(title) ? "" : title,
+          props: {},
+          idevices: [
+            {
+              id: n,
+              type,
+              html: html.replaceAll('="resources/', '="{{context_path}}/content/resources/'),
+              json: "",
+              props: {}
+            }
+          ]
+        };
+      })
+    });
+    Object.assign(node.dict, {
+      _id: id,
+      _package: pkg,
+      _title: page.title,
+      anchor_fields: [],
+      exportType: str("scorm"),
+      idevices: page.idevices.map((d) => d.object),
+      last_full_node_path: str(nodeLink(...path)),
+      parent,
+      top_anchors_linked_from_fields: []
+    });
+    node.dict.children = (page.children ?? []).map((child) => add(child, node, path));
+    return node;
+  };
+  const first = add(root, null, []);
+  const empty = (names, value) => Object.fromEntries(names.split(" ").map((k) => [k, value]));
+  Object.assign(pkg.dict, {
+    ...empty("_backgroundImg _contextMode _contextPlace _extraHeadContent _intendedEndUserRoleType", ""),
+    ...empty("_learningResourceType _objectives _preknowledge", ""),
+    ...empty("_exportElp _intendedEndUserRoleGroup _intendedEndUserRoleTutor _isChanged _isTemplate", false),
+    ...empty("_addAccessibilityToolbar _addSearchBox backgroundImgTile isLoading mxmlforcemediaonly scowsinglepage scowwebsite", false),
+    ...empty("footer mxmlheight mxmlprofilelist mxmlwidth sugaractivityname sugarservicename", str("")),
+    _addPagination: true,
+    _author: meta.author,
+    _description: meta.description,
+    _docType: "HTML5",
+    _lang: meta.lang,
+    _levelNames: ["Tema", "Sección", "Unidad"],
+    _name: meta.name,
+    _nextIdeviceId: idevices,
+    _nextNodeId: pages.length,
+    _nodeIdDict: nodes,
+    _templateFile: str("Base"),
+    _title: meta.title,
+    currentNode: first,
+    dublinCore: new Instance("exe.engine.package.DublinCore", {
+      ...empty("contributors coverage date format identifier publisher relation rights source subject type", ""),
+      creator: meta.author,
+      description: meta.description,
+      language: meta.lang,
+      title: meta.title
+    }),
+    exportMetadataType: str("DC"),
+    exportSource: true,
+    idevices: [],
+    license: "creative commons: attribution - share alike 4.0",
+    release: str("2.9"),
+    resources,
+    root: first,
+    scolinks: false,
+    style: "INTEF",
+    tempFile: false
+  });
+  return {
+    bytes: zip({ ...files, "contentv3.xml": contentv3Xml(pkg) }),
+    project: {
+      format: "v4",
+      odeId: "",
+      theme: "base",
+      meta: {
+        pp_title: meta.title,
+        pp_author: meta.author,
+        pp_description: meta.description,
+        pp_lang: meta.lang,
+        pp_addPagination: "true",
+        exportSource: "true"
+      },
+      pages
+    }
+  };
+}
+const nodeLink = (...titles) => `exe-node:${titles.map(encodeURIComponent).join(":")}`;
+
 // src/media.ts
 import { strToU8 as strToU82, zlibSync } from "fflate";
 const CRC = Array.from({ length: 256 }, (_, n) => {
@@ -187,7 +647,7 @@ const svg = (label) => `<svg xmlns="http://www.w3.org/2000/svg" width="120" heig
 `;
 
 // src/summary.ts
-import { createHash } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 import { DOMParser } from "@xmldom/xmldom";
 import { strFromU8, unzipSync } from "fflate";
 function openPackage(bytes) {
@@ -316,7 +776,7 @@ function canonical(s) {
 }
 const RESOURCE_REFERENCE = /\{\{context_path\}\}\/([^"\s<>\\]+)/g;
 const stripResourcePaths = (s) => JSON.parse(JSON.stringify(s).replace(RESOURCE_REFERENCE, "{{resource}}"));
-const fingerprint = (s) => createHash("sha256").update(JSON.stringify(s)).digest("hex");
+const fingerprint = (s) => createHash2("sha256").update(JSON.stringify(s)).digest("hex");
 function differences(a, b) {
   const out = [];
   const walk = (x, y, path) => {
@@ -388,6 +848,7 @@ const category = (c) => c.id.split("/")[0];
 const R = "{{context_path}}/content/resources/";
 const DTD = () => readFileSync(new URL("../content.dtd", import.meta.url), "utf8");
 const CLIP = () => new Uint8Array(readFileSync(new URL("../assets/clip.mp4", import.meta.url)));
+const player = (name) => unzipSync2(readFileSync(new URL(`../assets/${name}-player.zip`, import.meta.url)));
 const project = (r, meta, pages, format = "v4") => ({
   format,
   odeId: newOdeId(r),
@@ -430,7 +891,7 @@ const block = (r, name, idevices, props = {}) => ({
   props: { visibility: "true", teacherOnly: "false", allowToggle: "true", minimized: "false", cssClass: "", ...props },
   idevices
 });
-const idevice = (id, type, html, json, props = {}) => ({
+const idevice2 = (id, type, html, json, props = {}) => ({
   id,
   type,
   html,
@@ -439,7 +900,7 @@ const idevice = (id, type, html, json, props = {}) => ({
 });
 const text2 = (r, html, props) => {
   const id = newId(r, "idevice");
-  return idevice(id, "text", html, JSON.stringify({ ideviceId: id, textTextarea: html }), props);
+  return idevice2(id, "text", html, JSON.stringify({ ideviceId: id, textTextarea: html }), props);
 };
 const trueOrFalse = (r, questions, instructions) => {
   const id = newId(r, "idevice");
@@ -449,7 +910,7 @@ const trueOrFalse = (r, questions, instructions) => {
     suggestion: "",
     solution
   }));
-  return idevice(id, "trueorfalse", instructions === undefined ? `<div class="trueorfalse-Container" data-game="trueorfalse" id="${id}-container">
+  return idevice2(id, "trueorfalse", instructions === undefined ? `<div class="trueorfalse-Container" data-game="trueorfalse" id="${id}-container">
   <div class="trueorfalse-Game" id="${id}-game"></div>
 </div>` : [
     '<div class="exe-trueorfalse-container">',
@@ -489,7 +950,7 @@ const flipcards = (r, cards) => {
   };
   const json = JSON.stringify(data).replace(/&/g, "\\u0026").replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   const links = cards.map(([, , image], i) => image ? `<a href="${R}${image}" class="js-hidden flipcards-LinkImages">${i}</a>` : "").join("");
-  return idevice(id, "flipcards", `<div class="flipcards-IDevice"><div class="flipcards-DataGame js-hidden">${json}</div>${links}</div>`, "");
+  return idevice2(id, "flipcards", `<div class="flipcards-IDevice"><div class="flipcards-DataGame js-hidden">${json}</div>${links}</div>`, "");
 };
 const xor146 = (s) => {
   let out = "";
@@ -512,7 +973,7 @@ const quext = (r, questions) => {
       audio: ""
     }))
   };
-  return idevice(id, "quick-questions", `<div class="quext-IDevice"><div class="quext-version js-hidden">2</div><div class="quext-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div></div>`, "");
+  return idevice2(id, "quick-questions", `<div class="quext-IDevice"><div class="quext-version js-hidden">2</div><div class="quext-DataGame js-hidden">${encrypt(JSON.stringify(data))}</div></div>`, "");
 };
 const interactiveVideo = (r, image) => {
   const id = newId(r, "idevice");
@@ -523,7 +984,7 @@ const interactiveVideo = (r, image) => {
     ],
     ideviceID: id
   };
-  return idevice(id, "interactive-video", [
+  return idevice2(id, "interactive-video", [
     '<div class="exe-interactive-video">',
     '<p id="exe-interactive-video-file" class="js-hidden"><a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ">youtube</a></p>',
     `<div id="exe-interactive-video-contents" style="display: none">${JSON.stringify(contents)}</div>`,
@@ -630,7 +1091,7 @@ const lomloe = (r, selections, o = {}) => {
   const id = newId(r, "idevice");
   const last = selections.at(-1);
   const summary = o.summary ?? lomloeSummary(selections);
-  return idevice(id, "lomloe", `<div class="lomloeIdeviceContent">
+  return idevice2(id, "lomloe", `<div class="lomloeIdeviceContent">
 ${summary}
 </div>`, JSON.stringify({
     ideviceId: id,
@@ -919,7 +1380,7 @@ const CASES = [
         msgPlaySeveralTimes: "You can try again."
       };
       const form = newId(r, "idevice");
-      const frames = idevice(form, "form", "", JSON.stringify({
+      const frames = idevice2(form, "form", "", JSON.stringify({
         ...scoring,
         id: form,
         ideviceId: form,
@@ -981,7 +1442,7 @@ const CASES = [
       const buttonText = "Check order";
       const rightText = "Ready for the screening!";
       const wrongText = "Compare your sequence with the correct order.";
-      const screening = idevice(list, "scrambled-list", `<div class="exe-sortableList" id="sl${list}" scorm="false">
+      const screening = idevice2(list, "scrambled-list", `<div class="exe-sortableList" id="sl${list}" scorm="false">
           <div class="game-evaluation-ids js-hidden" data-id="${list}" data-evaluationid=""></div>
           <div class="exe-sortableList-instructions">${instructions}</div>
           <ul class="exe-sortableList-list">${options.map((s, i) => `<li data-orig-index="${i}">${s}</li>`).join("")}</ul>
@@ -1021,7 +1482,7 @@ const CASES = [
       ]);
       p.theme = theme;
       return pkg(p, {
-        ...unzipSync2(readFileSync(new URL("../assets/studio-player.zip", import.meta.url))),
+        ...player("studio"),
         "content/resources/clip.mp4": CLIP(),
         "content/resources/studio.svg": readFileSync(new URL("../assets/studio-poster.svg", import.meta.url), "utf8"),
         "content/resources/440.wav": wav(1.5, 440),
@@ -1029,6 +1490,73 @@ const CASES = [
         "theme/config.xml": `<theme><name>${theme}</name><title>Signal Studio</title><version>1.0</version></theme>`,
         "theme/style.css": readFileSync(new URL("../assets/studio.css", import.meta.url), "utf8"),
         "theme/style.js": 'document.addEventListener("DOMContentLoaded", () => { const marker = document.getElementById("theme-status"); if (marker) { marker.textContent = "Theme script active"; marker.classList.add("running"); } });'
+      });
+    }
+  },
+  {
+    id: "valid/script-isolation",
+    seed: 22,
+    description: "A read-only probe of what a package can reach on the platform that shows it, and six ways a package can run a script.",
+    tags: ["v4", "idevice:text", "resources", "scripts", "isolation"],
+    opens: true,
+    build: (r) => {
+      const checks = [
+        ["origin", "An origin of its own (not an opaque one)"],
+        ["parent", "The page that embeds it"],
+        ["top", "The outermost page"],
+        ["cookies", "Cookies"],
+        ["storage", "Local storage"],
+        ["scorm", "A SCORM API"]
+      ];
+      const ways = [
+        ["inline", "A script inside a Text iDevice"],
+        ["file", "A script file of the package"],
+        ["handler", "An event handler attribute"],
+        ["head", "The custom code of the project (head)"],
+        ["svg", "An SVG file with a script"],
+        ["html", "An HTML file of the package in a frame"]
+      ];
+      const rows = (attribute, items, initial) => items.map(([id, label]) => `<tr><th scope="row">${label}</th><td ${attribute}="${id}">${initial}</td></tr>`).join("");
+      const ran = (way) => `parent.postMessage({ scriptWay: "${way}" }, "*");`;
+      const listen = 'addEventListener("message", (e) => { const cell = document.querySelector(`[data-way="${CSS.escape(e.data?.scriptWay ?? "")}"]`); if (cell) cell.textContent = "ran"; });';
+      const here = (way) => `postMessage({ scriptWay: "${way}" }, "*");`;
+      const probe = readFileSync(new URL("../assets/isolation-probe.js", import.meta.url), "utf8");
+      return pkg(project(r, {
+        pp_title: "Isolation probe",
+        pp_addPagination: "true",
+        pp_extraHeadContent: `<script>${listen} addEventListener("DOMContentLoaded", () => { ${here("head")} });</script>`
+      }, [
+        page(r, "What this content can reach", [
+          block(r, "Result", [
+            text2(r, [
+              "<p>Open this package from the platform you want to test. The probe only looks: it shows no values, sends nothing and changes nothing.</p>",
+              '<p><strong id="isolation-verdict">The probe did not run.</strong></p>',
+              `<table id="isolation-probe" class="exe-table" data-verdict="not run"><tbody>${rows("data-check", checks, "not checked")}</tbody></table>`,
+              "<p>A platform that isolates packages blocks all six. A SCORM player has to share its API, so there the last one is expected to be reachable, and usually the others too.</p>",
+              `<script>${probe}</script>`
+            ].join(`
+`))
+          ])
+        ]),
+        page(r, "Ways to run a script", [
+          block(r, "Six ways in", [
+            text2(r, [
+              "<p>Each row changes to “ran” when its script runs. An editor should run none of them. A preview or a published page may run them all, as long as the first page says “Isolated”.</p>",
+              `<table class="exe-table"><tbody>${rows("data-way", ways, "did not run")}</tbody></table>`,
+              `<script>${here("inline")}</script>`,
+              `<script src="${R}way-file.js"></script>`,
+              `<p><img src="data:," alt="" width="1" height="1" onerror='${here("handler")}' /></p>`,
+              `<p><object type="image/svg+xml" data="${R}way.svg" width="240" height="40">SVG file</object></p>`,
+              `<p><iframe title="HTML file of the package" src="${R}way.html" width="240" height="60"></iframe></p>`
+            ].join(`
+`))
+          ])
+        ])
+      ]), {
+        ...player("script-isolation"),
+        "content/resources/way-file.js": here("file"),
+        "content/resources/way.svg": `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40"><text x="8" y="26">SVG file</text><script>${ran("svg")}</script></svg>`,
+        "content/resources/way.html": `<!doctype html><html lang="en"><title>HTML file</title><p>HTML file</p><script>${ran("html")}</script></html>`
       });
     }
   },
@@ -1224,7 +1752,7 @@ const CASES = [
     tags: ["v4", "idevice:unknown"],
     opens: true,
     build: (r) => pkg(one(r, "Unknown iDevice", [
-      idevice(newId(r, "idevice"), "future-widget", '<div class="future-widget">?</div>', '{"answer":42}')
+      idevice2(newId(r, "idevice"), "future-widget", '<div class="future-widget">?</div>', '{"answer":42}')
     ]))
   },
   {
@@ -1329,6 +1857,226 @@ const CASES = [
     tags: ["v4", "idevice:lomloe", "curriculum"],
     opens: true,
     build: (r) => pkg(one(r, "Sin fundamentación", [lomloe(r, [])], { pp_lang: "es" }))
+  },
+  {
+    id: "edge/legacy-elp",
+    seed: 1021,
+    ext: ".elp",
+    description: "A project of eXeLearning 2.9 (contentv3.xml, resources at the root of the ZIP): a four-level page tree and the iDevices its teachers used, an encrypted game included. No content.data or content.xsd, which eXeLearning 4 does not read.",
+    tags: ["legacy", "resources", "assessment", "json"],
+    opens: true,
+    build: (r) => {
+      const course = "La farera de Punta Cigüeña";
+      const quiz = "Comprueba lo aprendido";
+      const word = (solution, definition) => ({
+        word: solution,
+        definition,
+        type: 0,
+        time: 1,
+        x: 0,
+        y: 0,
+        author: "",
+        alt: "",
+        url: "",
+        audio: "",
+        msgHit: "",
+        msgError: "",
+        soundVideo: 1,
+        imageVideo: 1,
+        iVideo: 0,
+        fVideo: 0,
+        silentVideo: 0,
+        tSilentVideo: 0,
+        eText: "",
+        percentageShow: 35
+      });
+      const instructions = "<p>Lee la definición y completa la palabra del mar que falta.</p>";
+      const game = {
+        typeGame: "Adivina",
+        instructions,
+        showMinimize: false,
+        optionsRamdon: false,
+        showSolution: true,
+        timeShowSolution: 3,
+        useLives: false,
+        numberLives: 3,
+        timeQuestion: 30,
+        percentageShow: 30,
+        itinerary: {
+          showClue: false,
+          clueGame: "",
+          percentageClue: 40,
+          showCodeAccess: false,
+          codeAccess: "",
+          messageCodeAccess: ""
+        },
+        wordsGame: [
+          word("Señal", "Serie de destellos que distingue a un faro de los demás"),
+          word("Bajío", "Fondo de arena o roca donde puede encallar un barco"),
+          word("Linterna", "Parte alta de la torre, acristalada, donde está la lámpara")
+        ],
+        isScorm: 0,
+        textButtonScorm: "Guardar la puntuación",
+        repeatActivity: false,
+        textFeedBack: "",
+        textAfter: "",
+        caseSensitive: false,
+        gameMode: 1,
+        feedBack: false,
+        percentajeFB: 100,
+        version: 2,
+        customMessages: false,
+        percentajeQuestions: 100,
+        modeBoard: false,
+        activateTranslate: false,
+        evaluation: false,
+        evaluationID: "",
+        id: "",
+        msgs: {
+          msgPlayStart: "Pulse aquí para jugar",
+          msgReply: "Responder",
+          msgMoveOne: "Pasar",
+          msgIndicateWord: "Proporcione una palabra o expresión",
+          msgWrote: "Escriba la palabra correcta y pulse en Responder. Si duda, pulse en Seguir.",
+          msgHits: "Aciertos",
+          msgErrors: "Errores",
+          msgScore: "Puntuación",
+          msgYouScore: "Su puntuación",
+          msgPoints: "puntos",
+          msgQuestion: "Pregunta",
+          msgAnswer: "Responder",
+          msgNumQuestions: "Número de preguntas",
+          msgNoImage: "Pregunta sin imágenes",
+          msgTime: "Límite de tiempo (mm:ss)",
+          msgLive: "Vida",
+          msgCool: "¡Bien!",
+          msgCorrect: "Correcto",
+          msgIncorrect: "Incorrecto",
+          msgSuccesses: "¡Correcto! | ¡Excelente! | ¡Muy bien!",
+          msgFailures: "¡No era eso! | ¡Incorrecto! | ¡Error!",
+          mgsAllQuestions: "¡Completadas las preguntas!",
+          msgClue: "¡Genial! La pista es:",
+          msgInformation: "Información",
+          msgAuthor: "Autoría",
+          msgAudio: "Audio",
+          msgClose: "Cerrar",
+          msgMinimize: "Minimizar",
+          msgMaximize: "Maximizar",
+          msgFullScreen: "Pantalla completa",
+          msgExitFullScreen: "Salir del modo pantalla completa",
+          msgTypeGame: "Adivina"
+        }
+      };
+      return legacyPackage({
+        title: course,
+        author: "Colegio Público Punta Cigüeña",
+        description: "Unidad breve sobre un faro, su farera y el lenguaje de la luz.",
+        lang: "es",
+        name: "farera"
+      }, {
+        title: course,
+        idevices: [
+          freeText(r, "Texto libre", `<p><img src="resources/faro.png" alt="El faro de Punta Cigüeña" width="160" height="90" /></p><p>Aurelia Núñez encendió el faro de Punta Cigüeña durante treinta años. Aquí conocerás su torre, leerás su cuaderno y sabrás cómo avisa la luz a los barcos.</p><p>Cuando termines, ve a <a href="${nodeLink(course, quiz)}#auto_top">${quiz}</a>.</p>`)
+        ],
+        children: [
+          {
+            title: "El faro por dentro",
+            idevices: [
+              jsIdevice(r, "Una luz con firma", "text", '<div class="exe-text"><p>Cada faro tiene su señal: el de Punta Cigüeña da <strong>tres destellos cada quince segundos</strong>.</p><p><img src="resources/destellos.svg" alt="Esquema de la señal" width="120" height="40" /></p><p>Con niebla, la luz no basta y suena la sirena:</p><p><audio controls="controls" src="resources/sirena.wav" class="mediaelement"><a href="resources/sirena.wav">sirena.wav</a></audio></p></div>'),
+              gallery(r, "Los colores del faro", [
+                {
+                  file: "torre.png",
+                  thumbnail: "torreThumbnail.png",
+                  caption: "La torre, blanca para que se vea de día",
+                  size: [64, 96]
+                },
+                {
+                  file: "linterna.png",
+                  thumbnail: "linternaThumbnail.png",
+                  caption: "La linterna, teñida de rojo al anochecer",
+                  size: [96, 64]
+                }
+              ])
+            ],
+            children: [
+              {
+                title: "Una noche de niebla",
+                idevices: [
+                  caseStudy(r, "El barco sin radio", "<p>Son las tres de la madrugada. Un pesquero sin radio se acerca a los bajíos y la niebla tapa la luz. Aurelia está sola en la torre.</p>", [
+                    [
+                      "<p>¿Cómo puede avisar Aurelia al pesquero?</p>",
+                      "Ver qué hizo",
+                      "<p>Puso en marcha la sirena y no la paró hasta que el barco viró.</p>"
+                    ],
+                    [
+                      "<p>¿Qué debería anotar después en el cuaderno?</p>",
+                      "Ver el parte",
+                      "<p>La hora, el estado del mar y la maniobra del pesquero.</p>"
+                    ]
+                  ]),
+                  reflection(r, "¿Y tú qué harías?", "<p>Piensa en un trabajo que nadie ve, pero del que dependen otras personas. ¿Cómo lo harías más fácil?</p>", "Una idea para empezar", "<p>Aurelia pedía a los pescadores que le contaran cada mañana cómo se había visto la luz.</p>")
+                ],
+                children: [
+                  {
+                    title: "El cuaderno de Aurelia",
+                    idevices: [
+                      freeText(r, "12 de enero", "<p>«Niebla cerrada desde las once. Sirena cada minuto. A las tres y diez, un pesquero vira al sur. Mañana, limpiar la lente y pedir más café.»</p>")
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: quiz,
+            idevices: [
+              trueFalse(r, "¿Verdadero o falso?", "<p>Decide si cada frase es verdadera o falsa.</p>", [
+                {
+                  text: "<p>Dos faros vecinos pueden tener la misma señal.</p>",
+                  correct: false,
+                  feedback: "<p>Si la compartieran, un barco no sabría cuál está viendo.</p>",
+                  hint: "<p>Recuerda qué es la firma de un faro.</p>"
+                },
+                {
+                  text: "<p>La sirena avisa cuando la niebla tapa la luz.</p>",
+                  correct: true,
+                  feedback: "<p>El sonido llega donde la luz no puede.</p>",
+                  hint: "<p>Vuelve a «Una noche de niebla».</p>"
+                }
+              ]),
+              multiChoice(r, "La señal", "<p>¿Cuántos destellos da el faro de Punta Cigüeña cada quince segundos?</p>", "<p>Mira el esquema de «Una luz con firma».</p>", [
+                ["<p>Uno</p>", false, "<p>Uno solo se confundiría con otra luz.</p>"],
+                ["<p>Tres</p>", true, "<p>Eso es: tres destellos y una pausa.</p>"],
+                ["<p>Quince</p>", false, "<p>Quince son los segundos.</p>"]
+              ]),
+              multiSelect(r, "Las tareas de la farera", "<p>¿Qué tareas aparecen en el cuaderno de Aurelia?</p>", [
+                ["<p>Hacer sonar la sirena</p>", true],
+                ["<p>Limpiar la lente</p>", true],
+                ["<p>Pintar la torre</p>", false]
+              ], "<p>La pintura era cosa del verano: en enero no se menciona.</p>"),
+              cloze(r, "Completa el parte", "<p>Escribe las palabras que faltan en el parte de la noche.</p>", "<p>A las tres, un <u>pesquero</u> se acercó a los bajíos. La <u>niebla</u> tapaba la luz y la <u>sirena</u> lo hizo virar al sur.</p>", "<p>Si te falta alguna, relee el caso «El barco sin radio».</p>"),
+              jsIdevice(r, "Palabras del mar", "guess", `<div class="adivina-IDevice"><div class="adivina-version js-hidden">2</div><div class="adivina-feedback-game"></div><div class="adivina-instructions gameQP-instructions">${instructions}</div><div class="adivina-DataGame js-hidden">${encrypt(JSON.stringify(game))}</div><div class="adivina-bns js-hidden">Su navegador no es compatible con esta herramienta.</div></div>`)
+            ]
+          },
+          {
+            title: "Para saber más",
+            idevices: [
+              fileAttachment(r, "Ficha para imprimir", "<p>Descarga la ficha y dibuja la señal de tu propio faro.</p>", "ficha-del-faro.pdf", "Ficha: diseña tu señal"),
+              externalUrl("Los faros en la enciclopedia", "https://es.wikipedia.org/wiki/Faro", 500)
+            ]
+          }
+        ]
+      }, {
+        "destellos.svg": svg("*  *  *  (15 s)"),
+        "faro.png": png([70, 130, 180], 160, 90),
+        "ficha-del-faro.pdf": pdf("Ficha: la señal de mi faro"),
+        "linterna.png": png([178, 34, 34], 96, 64),
+        "linternaThumbnail.png": png([178, 34, 34], 24, 16),
+        "sirena.wav": wav(1, 220),
+        "torre.png": png([245, 245, 245], 64, 96),
+        "torreThumbnail.png": png([245, 245, 245], 16, 24)
+      });
+    }
   },
   {
     id: "invalid/not-a-zip",
@@ -1585,10 +2333,10 @@ const PAIRS = [
   }
 ];
 // src/corpus.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { strToU8 as strToU83, unzipSync as unzipSync3 } from "fflate";
 const SCHEMA_VERSION = 1;
-const sha256 = (b) => createHash2("sha256").update(b).digest("hex");
+const sha256 = (b) => createHash3("sha256").update(b).digest("hex");
 const safeOpen = (bytes) => {
   try {
     return openPackage(bytes);
@@ -1600,8 +2348,11 @@ function build(c) {
   const { bytes, project } = c.build(rng(c.seed));
   const files = safeOpen(bytes);
   const idevices = (project?.pages ?? []).flatMap((p) => p.blocks.flatMap((b) => b.idevices));
-  const present = Object.keys(files ?? {}).filter((n) => n.startsWith("content/resources/") && !n.endsWith("/")).sort();
-  const referenced = project ? referencedResources(project) : [];
+  const variant = files ? detectVariant(files) : null;
+  const folder = "content/resources/";
+  const legacy = variant === "legacy";
+  const present = Object.keys(files ?? {}).filter((n) => (legacy ? !/^content(v3)?\./.test(n) : n.startsWith(folder)) && !n.endsWith("/")).sort();
+  const referenced = (project ? referencedResources(project) : []).map((n) => legacy ? n.slice(folder.length) : n);
   const missing = referenced.filter((n) => !present.includes(n));
   const unused = present.filter((n) => !referenced.includes(n));
   const warnings = [
@@ -1628,7 +2379,7 @@ function build(c) {
       expected: {
         opens: c.opens,
         valid: errors.length === 0,
-        variant: files ? detectVariant(files) : null,
+        variant,
         pages: project?.pages?.length ?? 0,
         blocks: (project?.pages ?? []).reduce((n, p) => n + p.blocks.length, 0),
         idevices: idevices.length,
@@ -1636,7 +2387,7 @@ function build(c) {
         resources: { present, referenced, missing, unused },
         errors,
         warnings,
-        fingerprint: project && c.opens && files ? fingerprint(summaryOf(project)) : null
+        fingerprint: project && c.opens && files && !legacy ? fingerprint(summaryOf(project)) : null
       }
     }
   };

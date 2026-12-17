@@ -13,6 +13,7 @@ export interface Case {
     /** Diagnostic codes a validator should report (docs/expected-results.md). Resource codes are added automatically. */
     errors?: string[];
     warnings?: string[];
+    /** `project` is the model of the content; for a legacy .elp, what eXeLearning 4 makes of it. */
     build(r: Rng): {
         bytes: Uint8Array;
         project?: Project;

@@ -11,6 +11,7 @@ A shared test corpus of eXeLearning `.elpx` packages, with expected results, for
   `trueOrFalse`, `flipcards`, `quext`, `interactiveVideo`) write the shapes eXeLearning 4 writes.
 - `src/elpx.ts` — seeded RNG (mulberry32), ids, the project model, the `content.xml` writer (v4 and the
   3.0-era v3) and the deterministic ZIP.
+- `src/legacy.ts` — the writer of eXeLearning 2.x packages (`contentv3.xml`) and its iDevice helpers.
 - `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS. `assets/` — media that cannot be
   written in pure JS (the MP4), committed with its provenance.
 - `src/summary.ts` — `openPackage` (unwrap, nested, rejects unsafe paths), `summarize`, `fingerprint`,
