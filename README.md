@@ -28,8 +28,9 @@ videos must never change its questions, answers, educational metadata or navigat
 - **`valid/`** — what eXeLearning 4 writes: page trees, full metadata, quizzes and games in each storage
   pattern (JSON, plain and XOR-obfuscated DataGame, interactive video), mixed media, visibility settings,
   a local video, LOMLOE curriculum declarations (the `lomloe` iDevice, Canary Islands dataset), a 3.0-era
-  package and seeded random courses up to 200 pages. Two are for trying a platform by hand: Signal Studio
-  (`preview-isolation`) and a probe of what a package's scripts can reach (`script-isolation`).
+  package and seeded random courses up to 200 pages. Three are for trying a platform by hand: Signal Studio
+  (`preview-isolation`), a probe of what a package's scripts can reach (`script-isolation`) and one page for
+  each iDevice, 35 of them graded, to try SCORM (`all-idevices`).
 - **`edge/`** — opens, but stresses readers and writers: `]]>` in content, malformed `jsonProperties`,
   missing, unused, duplicated and case-colliding resources, Unicode file names, short-form references,
   orphan pages, empty projects, unknown iDevice types, wrapped and nested ZIPs, an eXeLearning 2.x `.elp`;

@@ -34,6 +34,7 @@ iDevice runtimes, libraries and licences. To rebuild one, run `bun ci --ignore-s
 export EXELEARNING_DIR=/path/to/exelearning
 bun scripts/player.ts valid/preview-isolation assets/studio-player.zip
 bun scripts/player.ts valid/script-isolation assets/script-isolation-player.zip
+bun scripts/player.ts valid/all-idevices assets/all-idevices-player.zip
 bun run generate
 ```
 
@@ -49,3 +50,22 @@ value. Automated tests can read `data-verdict` on `#isolation-probe` (`isolated`
 | `sandbox="allow-scripts"` (opaque origin)    | `isolated` |
 | no `sandbox`, or it adds `allow-same-origin` | `exposed`  |
 | `sandbox` without `allow-scripts`            | `not run`  |
+
+## Weather lab
+
+`all-idevices.json` has one iDevice of each type of eXeLearning 4.0.6, for `valid/all-idevices`, grouped by the
+category eXeLearning gives them. Each one was written for the corpus and then opened and saved in the editor of
+4.0.6, so its shape is the editor's own. Four things were changed afterwards:
+
+- `{{id}}` stands for the id of the iDevice, also inside the game data.
+- The data that eXeLearning encrypts is stored readable in `data`; the generator encrypts it in place of `{{data}}`.
+- The `blob:` and `asset:` addresses that some editors save in the game data, which only mean something in that
+  session, are the path of the file again.
+- The magnifier keeps a path of the editor with its version: it says `v4.0.6`, as a release does.
+
+The progress report lists the pages and ids of the whole package, and the source file download its title and
+licence. If any of those change, save both again in the editor.
+
+`weather/` is original artwork: eleven SVG files and a low-poly raindrop (`raindrop.glb`), made by script. The GeoGebra
+page loads material [VgHhQXCC](https://www.geogebra.org/m/VgHhQXCC), eXeLearning's own example, from geogebra.org;
+the external website page loads example.org. Everything else works offline.
