@@ -27,8 +27,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
-          # bun lint, bun fmt and bun check are the canary tool chain.
-          bun-version: canary
+          bun-version: 1.5.0
       - run: sudo apt-get install -y --no-install-recommends libxml2-utils # xmllint, for the DTD test
       - run: bun ci
       # Dependabot's bun ecosystem rejects lockfileVersion 2 (dependabot-core#16026).
@@ -60,7 +59,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: canary
+          bun-version: 1.5.0
       - run: bun ci
       - run: bun install --ignore-scripts
         working-directory: exelearning
