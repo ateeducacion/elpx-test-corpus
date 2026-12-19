@@ -801,6 +801,170 @@
       }
     },
     {
+      "id": "valid/oa-sin-evaluacion",
+      "file": "valid/oa-sin-evaluacion.elpx",
+      "category": "valid",
+      "seed": 21,
+      "description": "A learning object (OA) on the official template, 6.º Primaria: one criterio, information and interactive activities with feedback, and a reflection on the learning strategies; no assessment and no grading. PC9N06CE5.2 has the wording of eXeLearning’s dataset, not the official one.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "curriculum-drift",
+        "template",
+        "oa"
+      ],
+      "sha256": "f7fed065ed3ce1b57f0dc6322ee841dd05b375653a8d8431af5d248b3ca8e85b",
+      "size": 7551,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 11,
+        "blocks": 12,
+        "idevices": 14,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 11,
+          "trueorfalse": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "6a233aa70ce3ecacc63b10e817a6012b25a4cd29b302630839a83de1cd7307e0"
+      }
+    },
+    {
+      "id": "valid/oa-con-evaluacion",
+      "file": "valid/oa-con-evaluacion.elpx",
+      "category": "valid",
+      "seed": 18,
+      "description": "A learning object that includes assessment, 1.º ESO: interactive activities, «¿Qué he aprendido?» with a reflection on how the learning happened and, in the teacher guide, a single instrument done outside the resource (a field notebook) with its technique and its tool (the criterio rubric, in teacher mode).",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "template",
+        "oa",
+        "assessment"
+      ],
+      "sha256": "667c6d36e06e38ffe2813d2a6c4ed1cfaf1dd5f9cd297565081028ee15cd7ab4",
+      "size": 10056,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 12,
+        "blocks": 13,
+        "idevices": 16,
+        "ideviceTypes": {
+          "checklist": 1,
+          "lomloe": 1,
+          "rubric": 1,
+          "text": 11,
+          "trueorfalse": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "52997ccc5395c4f1790bf72d8570408979fbb41b3a69907f38ea8f24da884a10"
+      }
+    },
+    {
+      "id": "valid/sa-instrumentos-idevice",
+      "file": "valid/sa-instrumentos-idevice.elpx",
+      "category": "valid",
+      "seed": 19,
+      "description": "A cross-curricular learning situation (SA), 6.º Primaria: context, challenge and final product; the guide uses an iDevice of the resource as the instrument of one criterio, the other two are done outside it; self- and peer assessment that are not instruments, with a reflection on the strategies used. PC9N06CE5.1, PC9N06CE5.3, PC9N06SBI.2.3 and PLCL06SBII.3.4 have the wording of eXeLearning’s dataset, not the official one.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "curriculum-drift",
+        "template",
+        "sa",
+        "assessment"
+      ],
+      "sha256": "fa746bcb9c9aac829c2d9920d726718fa1a8c9f4bd9c681d1c92f3abbd68ee79",
+      "size": 8986,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 12,
+        "blocks": 13,
+        "idevices": 15,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 13,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "0934033ed3513bc7c701a8bad035e81a3749b25adf52eabf4409ac71a5cd9587"
+      }
+    },
+    {
+      "id": "valid/sa-instrumentos-fuera",
+      "file": "valid/sa-instrumentos-fuera.elpx",
+      "category": "valid",
+      "seed": 20,
+      "description": "The same learning situation, with the same curriculum wording, and every instrument done outside the resource, with a reflection on the learning strategies: the iDevices are only formative.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "curriculum-drift",
+        "template",
+        "sa",
+        "assessment"
+      ],
+      "sha256": "b86d1a6d6858197f49898b5296b61057525c1510e8304eca4672673b8931957d",
+      "size": 8939,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 12,
+        "blocks": 13,
+        "idevices": 15,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 13,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "f21de4d424007bb6351e50cdf4257b7194709adecdfc19565265ad469f4b3ccc"
+      }
+    },
+    {
       "id": "valid/seeded-small",
       "file": "valid/seeded-small.elpx",
       "category": "valid",
@@ -1973,6 +2137,88 @@
       }
     },
     {
+      "id": "edge/sa-sin-instrumentos",
+      "file": "edge/sa-sin-instrumentos.elpx",
+      "category": "edge",
+      "seed": 1019,
+      "description": "The learning situation of valid/sa-instrumentos-idevice whose guide declares no instruments, techniques or tools; the only checklist is a self-assessment one, visible to learners. Same curriculum wording as that case.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "curriculum-drift",
+        "template",
+        "sa",
+        "assessment"
+      ],
+      "sha256": "7e2c1db0841de6bcfdd84f9dcc7a99c724bee68c785800e8f294056323674693",
+      "size": 9460,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 11,
+        "blocks": 12,
+        "idevices": 14,
+        "ideviceTypes": {
+          "checklist": 1,
+          "lomloe": 1,
+          "text": 11,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "11db39f6dee012abfd662c39eeadc382c6f624a226a54be030f6b1522082b837"
+      }
+    },
+    {
+      "id": "edge/plantilla-sin-limpiar",
+      "file": "edge/plantilla-sin-limpiar.elpx",
+      "category": "edge",
+      "seed": 1020,
+      "description": "valid/oa-sin-evaluacion with leftovers of the official template: a «borrar antes de publicar» box, the «Ejemplo de redacción» of the justification, an «Ejemplo (borrar)», an unfilled «Escribir aquí…» and a «Recomendaciones para el profesorado» block visible to learners. Same curriculum wording as that case.",
+      "tags": [
+        "v4",
+        "idevice:lomloe",
+        "idevice:trueorfalse",
+        "curriculum",
+        "curriculum-drift",
+        "template",
+        "oa"
+      ],
+      "sha256": "2a6eb69925c54c141eece21e2760f27a2f72381d5de7d0dd62154e3fff76feeb",
+      "size": 7872,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 11,
+        "blocks": 12,
+        "idevices": 17,
+        "ideviceTypes": {
+          "lomloe": 1,
+          "text": 14,
+          "trueorfalse": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "99c90e43ea3a5e6a3aee78d633c47a1ed44d88ef1ffab2c318b3534469f707c0"
+      }
+    },
+    {
       "id": "edge/lomloe-malformed-selections",
       "file": "edge/lomloe-malformed-selections.elpx",
       "category": "edge",
@@ -2670,6 +2916,67 @@
         "changes": [
           "changed metadata.pp_license",
           "changed metadata.pp_licenseUrl"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/oa-sin-metacognicion",
+      "file": "pairs/oa-sin-metacognicion.elpx",
+      "base": "valid/oa-sin-evaluacion.elpx",
+      "description": "The same OA without its reflection on learning: OA-004 goes from PASS to REVIEW, and nothing else changes.",
+      "tags": [
+        "metacognition",
+        "html"
+      ],
+      "sha256": "b372a0f2a70f313522fdfaaa36ca750c8e0004d357e19611ccba39075f7d96b3",
+      "size": 7454,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "removed pages[page-9aqupu63-9dqhbes4x].blocks[block-pn5ga8k1-6lh49joxr].idevices[idevice-kwceqc7p-ukxg1o0o1]"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/sa-sin-metacognicion",
+      "file": "pairs/sa-sin-metacognicion.elpx",
+      "base": "valid/sa-instrumentos-fuera.elpx",
+      "description": "The same SA without its reflection on learning: SA-008 goes from PASS to REVIEW, and nothing else changes.",
+      "tags": [
+        "metacognition",
+        "html"
+      ],
+      "sha256": "eae0591d0543af8db34b842b2ab7526ad3802337cb93049559ca9cab6a23559d",
+      "size": 8828,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "removed pages[page-kvtzvjaj-9yvii8hg3].blocks[block-ehgrlir2-n02sbqkhi].idevices[idevice-v6y45isb-zg66tkh9z]"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/portada-otra-area",
+      "file": "pairs/portada-otra-area.elpx",
+      "base": "valid/oa-sin-evaluacion.elpx",
+      "description": "The cover names another area (Matemáticas) than the one the curriculum declaration marks (Conocimiento del Medio).",
+      "tags": [
+        "curriculum",
+        "html"
+      ],
+      "sha256": "6c795465c398659af0fe53f010bb389c0147477747bc8ee2cf5dc1429895af1f",
+      "size": 7541,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-kqnpaqr7-mwpriyk4r].blocks[block-ohl1tpft-lrs9cjrv7].idevices[idevice-3bk7f26v-zmwgjae5a].html",
+          "changed pages[page-kqnpaqr7-mwpriyk4r].blocks[block-ohl1tpft-lrs9cjrv7].idevices[idevice-3bk7f26v-zmwgjae5a].json"
         ],
         "filesChanged": []
       }
