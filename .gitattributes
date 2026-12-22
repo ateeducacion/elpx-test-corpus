@@ -1,0 +1,3 @@
+# The corpus is compared byte by byte, and what goes into it is read from these files: no line ending may change.
+* text=auto eol=lf
+corpus/** -text

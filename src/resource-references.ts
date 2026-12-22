@@ -19,6 +19,18 @@ function tokens(text: string, offset: number, srcset = false): Reference[] {
   });
 }
 
+/** In CSS, `url(…)` ends at its closing quote or, without quotes, at the parenthesis; there can be several. */
+function css(text: string, offset: number): Reference[] {
+  const refs: Reference[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/(url\(\s*('|"|&quot;|&#39;|))(.*?)\2\s*\)/gi)) {
+    const start = m.index + (m[1] as string).length;
+    refs.push(...tokens(text.slice(last, m.index), offset + last), ...url(m[3] as string, offset + start));
+    last = m.index + m[0].length;
+  }
+  return [...refs, ...tokens(text.slice(last), offset + last)];
+}
+
 /** Only a single URL-valued attribute or property can contain unescaped spaces. */
 function url(text: string, offset: number): Reference[] {
   // URLs trim ASCII space, not Unicode spaces that may be part of a filename.
@@ -36,7 +48,7 @@ function markup(text: string, embeddedJson = false): Reference[] {
   const textRefs = (value: string, offset: number): Reference[] => {
     // Some iDevices store JSON directly in an HTML text node. Only treat a complete
     // JSON object or array as structured data; quoted prose is still text.
-    if (embeddedJson && /^\s*[\[{]/.test(value)) {
+    if (embeddedJson && /^\s*[[{]/.test(value)) {
       try {
         JSON.parse(value);
         return json(value).map((r) => ({ ...r, start: r.start + offset, end: r.end + offset }));
@@ -58,7 +70,9 @@ function markup(text: string, embeddedJson = false): Reference[] {
       refs.push(
         ...(URL_ATTRIBUTE.test(name)
           ? url(value, tag.index + start)
-          : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name))),
+          : /^style$/i.test(name)
+            ? css(value, tag.index + start)
+            : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name))),
       );
       end = start + value.length;
     }

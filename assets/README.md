@@ -15,6 +15,16 @@ ffmpeg -f lavfi -i "testsrc2=size=426x240:rate=25" -f lavfi -i "sine=frequency=4
   -map_metadata -1 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact clip.mp4
 ```
 
+## clip.webm
+
+The same pattern and tone in WebM: VP9 320×180 at 25 fps and Opus. Generated with FFmpeg 9.1; no third-party content.
+
+```bash
+ffmpeg -f lavfi -i "testsrc2=size=320x180:rate=25" -f lavfi -i "sine=frequency=440:sample_rate=48000" -t 2 \
+  -c:v libvpx-vp9 -b:v 60k -cpu-used 4 -pix_fmt yuv420p -c:a libopus -b:a 32k \
+  -map_metadata -1 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact clip.webm
+```
+
 ## Signal Studio
 
 `studio.css` and `studio-poster.svg` are original artwork for `valid/preview-isolation`.
