@@ -50,8 +50,8 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
 
 ## Fields
 
-- **`tags`** — `curriculum-drift` marks a case that declares criterios or saberes with the wording of
-  eXeLearning 4’s `lomloe-ES-CN.json`, where it differs from the official text
+- **`tags`** — `curriculum-drift` marks a case that declares competencias, criterios or saberes with the wording of
+  eXeLearning 4.0.6’s `lomloe-ES-CN.json`, where it differs from the official text
   (`curriculo_lomloe_canarias` v1.1.5). It is what a resource made with eXeLearning 4.0.6 has, so a `valid`
   case can carry it: a tool that compares the text with the official one must expect a difference there.
 - **`opens`** — whether eXeLearning 4's importer accepts the file. Verified against eXeLearning

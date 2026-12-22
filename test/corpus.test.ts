@@ -170,8 +170,12 @@ describe('edge cases are what they claim', () => {
         ...(assessed ? ['Evaluación'] : []),
       ]);
       for (const section of [guide!, ...children]) {
-        expect(section.blocks.length).toBeGreaterThan(0);
-        for (const block of section.blocks) expect(block.props.teacherOnly).toBe('true');
+        // The export hides teacher mode: a visible notice says so, or the page would be blank for learners.
+        const [notice, ...content] = section.blocks;
+        expect(notice?.props.teacherOnly).toBe('false');
+        expect(notice?.idevices.map((d) => d.html).join('')).toContain('?exe-teacher=1');
+        expect(content.length).toBeGreaterThan(0);
+        for (const block of content) expect(block.props.teacherOnly).toBe('true');
       }
     }
   });
@@ -197,6 +201,14 @@ describe('edge cases are what they claim', () => {
       }
     }
   });
+  test('the proposals use the flux theme of the template and their curriculum table is in Spanish', () => {
+    for (const c of CASES.filter((c) => c.tags.includes('template'))) {
+      expect(summarize(bytesOf(c.id)).metadata.pp_theme).toBe('flux');
+      const { lomloeSummaryHtml } = lomloeOf(c.id);
+      expect(lomloeSummaryHtml).toContain('Fundamentación Curricular LOMLOE');
+      expect(lomloeSummaryHtml).not.toMatch(/Curriculum|Foundations|Selected|criteria|knowledge|Spec\.|Operational/);
+    }
+  });
   test('each case declares exactly the agreed criteria and saberes', () => {
     const expected: Record<string, { criterios: string[]; saberes: string[] }> = {
       'valid/oa-sin-evaluacion': { criterios: ['PC9N06CE5.2'], saberes: ['PC9N06SBI.2.1', 'PC9N06SBI.2.2'] },
@@ -218,6 +230,24 @@ describe('edge cases are what they claim', () => {
       const sels = lomloeOf(id).lomloeSelections as { type: string; codigoCriterio?: string; nombre?: string }[];
       expect(sels.filter((s) => s.type === 'criterio').map((s) => s.codigoCriterio)).toEqual(e.criterios);
       expect(sels.filter((s) => s.type === 'saber').map((s) => s.nombre)).toEqual(e.saberes);
+    }
+  });
+  test('learners see an activity for what each proposal declares, and the field notebook its guide assesses', () => {
+    const visible = (id: string) =>
+      pageIdevices(id)
+        .filter(({ block }) => block.props.teacherOnly !== 'true')
+        .map(({ d }) => d.html)
+        .join('');
+    const sa = ['cuaderno de campo', 'patrimonio cultural', 'guion'];
+    const expected: Record<string, string[]> = {
+      'valid/oa-sin-evaluacion': ['un mineral: el olivino', 'Reutilizar materiales'],
+      'valid/oa-con-evaluacion': ['cuaderno de campo', 'un impacto causado por las personas', 'acción preventiva'],
+      'valid/sa-instrumentos-idevice': sa,
+      'valid/sa-instrumentos-fuera': sa,
+      'edge/sa-sin-instrumentos': sa,
+    };
+    for (const [id, phrases] of Object.entries(expected)) {
+      for (const phrase of phrases) expect(visible(id)).toContain(phrase);
     }
   });
   test('oa-sin-evaluacion has no assessment, no instruments and no grading', () => {
@@ -276,6 +306,7 @@ describe('edge cases are what they claim', () => {
       'PC9N06CE5.3': 'las necesidades y los retos a afrontar, y diseñando',
       'PC9N06SBI.2.3': 'a partir del reconocimiento y la valoración',
       'PLCL06SBII.3.4': 'multimodales, atendiendo',
+      'SBIG01CE6.1': 'proponer acciones encaminadas a su protección', // its competencia, SBIGC6
     };
     for (const c of CASES.filter((c) => c.tags.includes('template'))) {
       const drifted = lomloeOf(c.id).lomloeSelections.filter((s) => {
@@ -297,7 +328,7 @@ describe('edge cases are what they claim', () => {
       i18n: Record<string, string>;
     };
     expect(table.scores).toEqual(['Insuficiente', 'Suficiente/Bien', 'Notable', 'Sobresaliente']);
-    expect(table.descriptions.map((row) => row.map((d) => d.weight))).toEqual([['1', '2', '3', '4']]);
+    expect(table.descriptions.map((row) => row.map((d) => d.weight))).toEqual([['', '', '', '']]);
     expect(i18n.activity).toBe('Actividad');
     expect(rubric?.block.props.teacherOnly).toBe('true');
     expect(textOf('valid/oa-con-evaluacion')).toContain('descriptores sintéticos');
@@ -340,6 +371,8 @@ describe('edge cases are what they claim', () => {
     const html = textOf('edge/plantilla-sin-limpiar');
     for (const leftover of ['borrar antes de publicar', 'Ejemplo de redacción', 'Ejemplo (borrar)', 'Escribir aquí']) {
       expect(html).toContain(leftover);
+      const found = pageIdevices('edge/plantilla-sin-limpiar').filter(({ d }) => d.html.includes(leftover));
+      for (const { d } of found) expect(d.props.visibility).toBe('true');
     }
     const advice = blocksOf('edge/plantilla-sin-limpiar').filter(
       (b) => b.name === 'Recomendaciones para el profesorado',
