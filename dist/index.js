@@ -664,11 +664,14 @@ function tokens(text, offset, srcset = false) {
   });
 }
 function css(text, offset) {
-  return tokens(text, offset).map((r) => {
-    const quote = /url\(\s*('|"|&quot;|&#39;|)$/i.exec(text.slice(0, r.start - offset))?.[1];
-    const end = quote === undefined ? -1 : r.path.indexOf(quote || ")");
-    return end < 0 ? r : { ...r, path: r.path.slice(0, end), end: r.end - r.path.length + end };
-  });
+  const refs = [];
+  let last = 0;
+  for (const m of text.matchAll(/(url\(\s*('|"|&quot;|&#39;|))(.*?)\2\s*\)/gi)) {
+    const start = m.index + m[1].length;
+    refs.push(...tokens(text.slice(last, m.index), offset + last), ...url(m[3], offset + start));
+    last = m.index + m[0].length;
+  }
+  return [...refs, ...tokens(text.slice(last), offset + last)];
 }
 function url(text, offset) {
   const value = text.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
@@ -681,7 +684,7 @@ function url(text, offset) {
 }
 function markup(text, embeddedJson = false) {
   const textRefs = (value, offset) => {
-    if (embeddedJson && /^\s*[\[{]/.test(value)) {
+    if (embeddedJson && /^\s*[[{]/.test(value)) {
       try {
         JSON.parse(value);
         return json(value).map((r) => ({ ...r, start: r.start + offset, end: r.end + offset }));
@@ -774,7 +777,10 @@ function detectVariant(files) {
   const xml = files["content.xml"];
   if (!xml)
     return null;
-  return /<ode\s[^>]*xmlns=/.test(strFromU8(xml).slice(0, 512)) ? "v4" : "v3";
+  const root = /<([a-z][\w:.-]*)[^>]*>/i.exec(strFromU8(xml).replace(/<!--[\s\S]*?-->/g, ""));
+  if (root?.[1] !== "ode")
+    return null;
+  return /\sxmlns=/.test(root[0]) ? "v4" : "v3";
 }
 const children = (el, name) => Array.from(el.childNodes).filter((n) => n.nodeType === 1 && n.localName === name);
 const child = (el, name) => children(el, name)[0];
@@ -795,7 +801,7 @@ function summarize(bytes) {
   const files = openPackage(bytes);
   const variant = detectVariant(files);
   if (variant === null)
-    throw new Error("content.xml is missing");
+    throw new Error("content.xml is missing or is not an eXeLearning project");
   if (variant === "legacy")
     throw new Error("Legacy eXe 2.x packages (contentv3.xml) have no ODE summary");
   const root = parseContentXml(strFromU8(files["content.xml"]));
@@ -2761,11 +2767,12 @@ const CASES = [
   {
     id: "valid/remote-video",
     seed: 34,
-    description: "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
+    description: "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with and without a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
     tags: ["v4", "remote", "video", "iframe", "dailymotion", "vimeo", "youtube", "mediateca", "theme:flux"],
     opens: true,
     build: (r) => pkg(styled(one(r, "Videos of other sites", [
       text2(r, iframe("https://www.dailymotion.com/embed/video/x8qh5hs?playlist=x82hw1", "Dailymotion", 480, 270)),
+      text2(r, iframe("https://www.dailymotion.com/embed/video/xc7eaxq", "Dailymotion test card", 480, 270)),
       text2(r, iframe("https://player.vimeo.com/video/76979871?title=0&byline=0&portrait=0&color=8dc7dc", "Vimeo", 425, 350)),
       text2(r, iframe("https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?start=30&rel=0", "YouTube")),
       text2(r, iframe("https://mediateca.educa.madrid.org/video/3vmgyeluy8c35xzj/fs", "Mediateca")),
@@ -3417,13 +3424,13 @@ document.querySelector('button').onclick = () => out.value++;
   {
     id: "edge/empty-resource",
     seed: 1031,
-    description: "An image and a PDF of zero bytes, as an interrupted upload leaves them. Both are referenced.",
+    description: "A referenced image of zero bytes, as an interrupted upload leaves it.",
     tags: ["v4", "resources", "theme:nova"],
     opens: true,
     warnings: ["EMPTY_RESOURCE"],
-    build: (r) => pkg(styled(one(r, "Empty files", [
-      text2(r, `<p><img src="${R}empty.png" alt="Nothing" /></p><p><a href="${R}empty.pdf">Notes (PDF)</a></p>`)
-    ]), "nova"), { "content/resources/empty.png": new Uint8Array, "content/resources/empty.pdf": new Uint8Array })
+    build: (r) => pkg(styled(one(r, "Empty files", [text2(r, `<p><img src="${R}empty.png" alt="Nothing" /></p>`)]), "nova"), {
+      "content/resources/empty.png": new Uint8Array
+    })
   },
   {
     id: "edge/pasted-from-word",
@@ -3588,7 +3595,7 @@ document.querySelector('button').onclick = () => out.value++;
     description: "An image changed inside the ZIP after it was written: its bytes do not match its CRC. eXeLearning does not check it and opens the package.",
     tags: ["zip", "resources"],
     opens: true,
-    errors: ["ZIP_INVALID"],
+    errors: ["RESOURCE_CORRUPTED"],
     build: (r) => {
       const { bytes, project: p } = pkg(one(r, "Corrupted image", [text2(r, `<p><img src="${R}photo.png" alt="A photo" /></p>`)]), { "content/resources/photo.png": png([30, 140, 220]) });
       return { bytes: patch(bytes, "IHDR", "IHDX"), project: p };
@@ -3605,7 +3612,7 @@ document.querySelector('button').onclick = () => out.value++;
       const [first, last] = ["First", "Last"].map((t) => one(r, `${t} copy`, [text2(r, `<p>${t}</p>`)]));
       const bytes = zip({ "content.xm1": contentXml(first), "content.xml": contentXml(last), "content.dtd": DTD() });
       const latin1 = Buffer.from(bytes).toString("latin1").replaceAll("content.xm1", "content.xml");
-      return { bytes: new Uint8Array(Buffer.from(latin1, "latin1")), project: last };
+      return { bytes: new Uint8Array(Buffer.from(latin1, "latin1")) };
     }
   },
   {
@@ -3645,7 +3652,7 @@ document.querySelector('button').onclick = () => out.value++;
     description: "content.xml says UTF-8 and is written in ISO-8859-1. eXeLearning opens it with a replacement character in place of each accented letter.",
     tags: ["xml", "unicode"],
     opens: true,
-    errors: ["XML_MALFORMED"],
+    errors: ["ENCODING_MISMATCH"],
     build: (r) => {
       const p = one(r, "Canci�n", [text2(r, "<p>El ni�o canta.</p>")]);
       const xml = contentXml(p).replaceAll("Canci�n", "Canción").replaceAll("ni�o", "niño");

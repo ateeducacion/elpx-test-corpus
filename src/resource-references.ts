@@ -19,13 +19,16 @@ function tokens(text: string, offset: number, srcset = false): Reference[] {
   });
 }
 
-/** In CSS, `url(…)` ends at its closing quote or, without quotes, at the parenthesis. */
+/** In CSS, `url(…)` ends at its closing quote or, without quotes, at the parenthesis; there can be several. */
 function css(text: string, offset: number): Reference[] {
-  return tokens(text, offset).map((r) => {
-    const quote = /url\(\s*('|"|&quot;|&#39;|)$/i.exec(text.slice(0, r.start - offset))?.[1];
-    const end = quote === undefined ? -1 : r.path.indexOf(quote || ')');
-    return end < 0 ? r : { ...r, path: r.path.slice(0, end), end: r.end - r.path.length + end };
-  });
+  const refs: Reference[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/(url\(\s*('|"|&quot;|&#39;|))(.*?)\2\s*\)/gi)) {
+    const start = m.index + (m[1] as string).length;
+    refs.push(...tokens(text.slice(last, m.index), offset + last), ...url(m[3] as string, offset + start));
+    last = m.index + m[0].length;
+  }
+  return [...refs, ...tokens(text.slice(last), offset + last)];
 }
 
 /** Only a single URL-valued attribute or property can contain unescaped spaces. */
@@ -45,7 +48,7 @@ function markup(text: string, embeddedJson = false): Reference[] {
   const textRefs = (value: string, offset: number): Reference[] => {
     // Some iDevices store JSON directly in an HTML text node. Only treat a complete
     // JSON object or array as structured data; quoted prose is still text.
-    if (embeddedJson && /^\s*[\[{]/.test(value)) {
+    if (embeddedJson && /^\s*[[{]/.test(value)) {
       try {
         JSON.parse(value);
         return json(value).map((r) => ({ ...r, start: r.start + offset, end: r.end + offset }));

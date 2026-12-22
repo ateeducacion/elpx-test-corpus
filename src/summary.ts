@@ -65,7 +65,10 @@ export function detectVariant(files: Files): Variant | null {
   if (files['contentv3.xml']) return 'legacy';
   const xml = files['content.xml'];
   if (!xml) return null;
-  return /<ode\s[^>]*xmlns=/.test(strFromU8(xml).slice(0, 512)) ? 'v4' : 'v3';
+  // The first element, after the declaration, the DOCTYPE and any comments.
+  const root = /<([a-z][\w:.-]*)[^>]*>/i.exec(strFromU8(xml).replace(/<!--[\s\S]*?-->/g, ''));
+  if (root?.[1] !== 'ode') return null;
+  return /\sxmlns=/.test(root[0]) ? 'v4' : 'v3';
 }
 
 const children = (el: Element, name: string): Element[] =>
@@ -94,7 +97,7 @@ export function parseContentXml(xml: string): Element {
 export function summarize(bytes: Uint8Array): Summary {
   const files = openPackage(bytes);
   const variant = detectVariant(files);
-  if (variant === null) throw new Error('content.xml is missing');
+  if (variant === null) throw new Error('content.xml is missing or is not an eXeLearning project');
   if (variant === 'legacy') throw new Error('Legacy eXe 2.x packages (contentv3.xml) have no ODE summary');
   const root = parseContentXml(strFromU8(files['content.xml'] as Uint8Array));
   const nav = child(root, 'odeNavStructures');

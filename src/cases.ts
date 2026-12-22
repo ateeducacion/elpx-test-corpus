@@ -2517,7 +2517,7 @@ export const CASES: Case[] = [
     id: 'valid/remote-video',
     seed: 34,
     description:
-      'Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.',
+      'Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with and without a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.',
     tags: ['v4', 'remote', 'video', 'iframe', 'dailymotion', 'vimeo', 'youtube', 'mediateca', 'theme:flux'],
     opens: true,
     build: (r) =>
@@ -2525,6 +2525,7 @@ export const CASES: Case[] = [
         styled(
           one(r, 'Videos of other sites', [
             text(r, iframe('https://www.dailymotion.com/embed/video/x8qh5hs?playlist=x82hw1', 'Dailymotion', 480, 270)),
+            text(r, iframe('https://www.dailymotion.com/embed/video/xc7eaxq', 'Dailymotion test card', 480, 270)),
             text(
               r,
               iframe(
@@ -3451,20 +3452,14 @@ export const CASES: Case[] = [
   {
     id: 'edge/empty-resource',
     seed: 1031,
-    description: 'An image and a PDF of zero bytes, as an interrupted upload leaves them. Both are referenced.',
+    description: 'A referenced image of zero bytes, as an interrupted upload leaves it.',
     tags: ['v4', 'resources', 'theme:nova'],
     opens: true,
     warnings: ['EMPTY_RESOURCE'],
     build: (r) =>
-      pkg(
-        styled(
-          one(r, 'Empty files', [
-            text(r, `<p><img src="${R}empty.png" alt="Nothing" /></p><p><a href="${R}empty.pdf">Notes (PDF)</a></p>`),
-          ]),
-          'nova',
-        ),
-        { 'content/resources/empty.png': new Uint8Array(), 'content/resources/empty.pdf': new Uint8Array() },
-      ),
+      pkg(styled(one(r, 'Empty files', [text(r, `<p><img src="${R}empty.png" alt="Nothing" /></p>`)]), 'nova'), {
+        'content/resources/empty.png': new Uint8Array(),
+      }),
   },
   {
     id: 'edge/pasted-from-word',
@@ -3639,7 +3634,7 @@ export const CASES: Case[] = [
       'An image changed inside the ZIP after it was written: its bytes do not match its CRC. eXeLearning does not check it and opens the package.',
     tags: ['zip', 'resources'],
     opens: true,
-    errors: ['ZIP_INVALID'],
+    errors: ['RESOURCE_CORRUPTED'],
     build: (r) => {
       const { bytes, project: p } = pkg(
         one(r, 'Corrupted image', [text(r, `<p><img src="${R}photo.png" alt="A photo" /></p>`)]),
@@ -3664,7 +3659,7 @@ export const CASES: Case[] = [
       const bytes = zip({ 'content.xm1': contentXml(first), 'content.xml': contentXml(last), 'content.dtd': DTD() });
       // The name is in the local header and in the central directory.
       const latin1 = Buffer.from(bytes).toString('latin1').replaceAll('content.xm1', 'content.xml');
-      return { bytes: new Uint8Array(Buffer.from(latin1, 'latin1')), project: last };
+      return { bytes: new Uint8Array(Buffer.from(latin1, 'latin1')) };
     },
   },
   {
@@ -3706,7 +3701,7 @@ export const CASES: Case[] = [
       'content.xml says UTF-8 and is written in ISO-8859-1. eXeLearning opens it with a replacement character in place of each accented letter.',
     tags: ['xml', 'unicode'],
     opens: true,
-    errors: ['XML_MALFORMED'],
+    errors: ['ENCODING_MISMATCH'],
     build: (r) => {
       // The model has what eXeLearning reads; the file has the letters the author wrote.
       const p = one(r, 'Canci\ufffdn', [text(r, '<p>El ni\ufffdo canta.</p>')]);

@@ -224,6 +224,16 @@ describe('formulas, diagrams, media and embedded content', () => {
     const html = `<p style=${outer}background: url(${q}{{context_path}}/${name}${q}) no-repeat${outer}>x</p>`;
     expect(resourceReferences(html, '')).toEqual([`content/resources/${decodeURIComponent(name as string)}`]);
   });
+  test('every url() of a style counts, also without spaces between them', () => {
+    const at = (n: string): string => `url('{{context_path}}/${n}.png')`;
+    const html = `<p style="background:${at('a')},${at('b c')};border-image:${at('d')}">x</p>`;
+    expect(resourceReferences(html, '')).toEqual(['a', 'b c', 'd'].map((n) => `content/resources/${n}.png`));
+  });
+  test('a package reads as v3 or v4 only when its root is <ode>', () => {
+    const variant = (xml: string) => detectVariant({ 'content.xml': strToU8(xml) });
+    expect([variant(''), variant('<course/>'), variant('<!-- <ode> --><course/>')]).toEqual([null, null, null]);
+    expect([variant('<?xml version="1.0"?><ode>'), variant('<!-- x --><ode xmlns="y">')]).toEqual(['v3', 'v4']);
+  });
   test('embedded-web-app names its own files, which only look unused', () => {
     const { unused } = entry('edge/embedded-web-app').expected.resources;
     const page = strFromU8(file('edge/embedded-web-app', 'counter/index.html'));

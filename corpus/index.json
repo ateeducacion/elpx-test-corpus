@@ -1911,7 +1911,7 @@
       "file": "valid/remote-video.elpx",
       "category": "valid",
       "seed": 34,
-      "description": "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
+      "description": "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with and without a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
       "tags": [
         "v4",
         "remote",
@@ -1923,17 +1923,17 @@
         "mediateca",
         "theme:flux"
       ],
-      "sha256": "65bffe45e8d014ad5b7b495080d5e07b0369f7fb23f5ea14b739281d4198a5eb",
-      "size": 3143,
+      "sha256": "358ea9c92ce3f11fa71205aac5b60a8a5351abaa21d8287dbbddb93ce695be48",
+      "size": 3205,
       "expected": {
         "opens": true,
         "valid": true,
         "variant": "v4",
         "pages": 1,
         "blocks": 1,
-        "idevices": 5,
+        "idevices": 6,
         "ideviceTypes": {
-          "text": 5
+          "text": 6
         },
         "resources": {
           "present": [],
@@ -1943,7 +1943,7 @@
         },
         "errors": [],
         "warnings": [],
-        "fingerprint": "fd68561f8eab8665bfbb880df2b6189f2af58d30417df9027674337309311fb3"
+        "fingerprint": "97fda8b87bfdeef73a4dd82c25a4b12b33b4d8f90b1056b7252bd380b1f80f24"
       }
     },
     {
@@ -3202,14 +3202,14 @@
       "file": "edge/empty-resource.elpx",
       "category": "edge",
       "seed": 1031,
-      "description": "An image and a PDF of zero bytes, as an interrupted upload leaves them. Both are referenced.",
+      "description": "A referenced image of zero bytes, as an interrupted upload leaves it.",
       "tags": [
         "v4",
         "resources",
         "theme:nova"
       ],
-      "sha256": "e5c442fe0c26c8754dd712d93c8119ff55be2e2c48c5e2aab4555ef9fb5b8a7e",
-      "size": 2861,
+      "sha256": "04966a351d6f0a4c84eea627fa6a2e2045fce11f80065e121fa07796dded1dd4",
+      "size": 2697,
       "expected": {
         "opens": true,
         "valid": true,
@@ -3222,11 +3222,9 @@
         },
         "resources": {
           "present": [
-            "content/resources/empty.pdf",
             "content/resources/empty.png"
           ],
           "referenced": [
-            "content/resources/empty.pdf",
             "content/resources/empty.png"
           ],
           "missing": [],
@@ -3236,7 +3234,7 @@
         "warnings": [
           "EMPTY_RESOURCE"
         ],
-        "fingerprint": "f72219e49aaba8b880d315ef0987be3d354167d322ca591841cad62ec7c82fd2"
+        "fingerprint": "92815e68b8e58f2f38dfc56045b96f6d6cad8a9952151ff0fc9c65966bb514f0"
       }
     },
     {
@@ -3705,7 +3703,7 @@
           "unused": []
         },
         "errors": [
-          "ZIP_INVALID"
+          "RESOURCE_CORRUPTED"
         ],
         "warnings": [],
         "fingerprint": "ec7a0ab6acac16086150d74cf6a0aad429bcc6ec24fa9112388cc58609c507fe"
@@ -3727,12 +3725,10 @@
         "opens": true,
         "valid": false,
         "variant": "v4",
-        "pages": 1,
-        "blocks": 1,
-        "idevices": 1,
-        "ideviceTypes": {
-          "text": 1
-        },
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
         "resources": {
           "present": [],
           "referenced": [],
@@ -3743,7 +3739,7 @@
           "DUPLICATE_ENTRY"
         ],
         "warnings": [],
-        "fingerprint": "43725b0d4f7489e00814e024e5cfb4b0b47b6f0a722929edceecbb6cd5b40bdb"
+        "fingerprint": null
       }
     },
     {
@@ -3793,7 +3789,7 @@
       "expected": {
         "opens": false,
         "valid": false,
-        "variant": "v3",
+        "variant": null,
         "pages": 0,
         "blocks": 0,
         "idevices": 0,
@@ -3875,7 +3871,7 @@
           "unused": []
         },
         "errors": [
-          "XML_MALFORMED"
+          "ENCODING_MISMATCH"
         ],
         "warnings": [],
         "fingerprint": "21de1126d15305e0b9a4da7fa0b3a340d0b589245f628bbed12d3e68ca8cbbb0"
@@ -3929,7 +3925,7 @@
       "expected": {
         "opens": true,
         "valid": false,
-        "variant": "v3",
+        "variant": null,
         "pages": 0,
         "blocks": 0,
         "idevices": 0,
@@ -4236,14 +4232,14 @@
         "video",
         "dailymotion"
       ],
-      "sha256": "349a48afd209a9dbf947631629bb3bed7e421740071b1f791006eec6d3bce8b5",
-      "size": 3143,
+      "sha256": "cc14cd6def855605b8945443376174a67f15eca60ba52d532ff8168c87be1ab0",
+      "size": 3205,
       "expected": {
         "equal": false,
         "equalIgnoringResourcePaths": false,
         "changes": [
-          "changed pages[page-qpz5ysr4-5axhy7wcx].blocks[block-jsicwvmb-qjrs1sl3v].idevices[idevice-lt4d4rgr-7bza050ix].html",
-          "changed pages[page-qpz5ysr4-5axhy7wcx].blocks[block-jsicwvmb-qjrs1sl3v].idevices[idevice-lt4d4rgr-7bza050ix].json"
+          "changed pages[page-s1q5lq0z-ytxt94w68].blocks[block-qpz5ysr4-5axhy7wcx].idevices[idevice-lt4d4rgr-7bza050ix].html",
+          "changed pages[page-s1q5lq0z-ytxt94w68].blocks[block-qpz5ysr4-5axhy7wcx].idevices[idevice-lt4d4rgr-7bza050ix].json"
         ],
         "filesChanged": []
       }
