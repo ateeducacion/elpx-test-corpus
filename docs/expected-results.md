@@ -54,6 +54,8 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
   eXeLearning 4.0.6’s `lomloe-ES-CN.json`, where it differs from the official text
   (`curriculo_lomloe_canarias` v1.1.5). It is what a resource made with eXeLearning 4.0.6 has, so a `valid`
   case can carry it: a tool that compares the text with the official one must expect a difference there.
+  `theme:<name>` is the style of eXeLearning the case applies. `remote` marks a case with content of other
+  sites: check that a tool keeps the addresses, and never make a test depend on the site answering.
 - **`opens`** — whether eXeLearning 4's importer accepts the file. Verified against eXeLearning
   v4.0.6 by `test/upstream.test.ts`. A package can open and still be invalid
   (`invalid/duplicate-ids`, `invalid/zip-slip`).
@@ -68,6 +70,8 @@ edited by hand, and `bun run check:corpus` fails in CI if it or any file drifts 
   In text and in `srcset` candidate lists they delimit references; use percent-encoding for spaces in
   those contexts. JSON-escaped HTML is scanned without changing its other escapes or formatting.
   `resourcesOf(bytes)` computes the same four lists for any package, for example a tool's output.
+  Only the project's own HTML and JSON are read. The files an embedded page loads (`edge/embedded-web-app`) are
+  listed in `unused` although it needs them: `UNUSED_RESOURCE` is a hint, not permission to delete.
 - **`errors` / `warnings`** — diagnostic codes, below. A tool may use its own codes; map them to these in
   its tests. `MISSING_RESOURCE` and `UNUSED_RESOURCE` are derived from `resources`.
 - **`fingerprint`** — see [Semantic fingerprint](#semantic-fingerprint). `null` when the package does
@@ -93,23 +97,34 @@ saved by eXeLearning 2.x does have. eXeLearning 4 reads neither.
 
 Codes in **bold** are the ones eXeLearning's own `ode-xml-validator.ts` uses; keep the same names.
 
-| Code                                                                           | Severity | Meaning                                                             |
-| ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------- |
-| `ZIP_INVALID`                                                                  | error    | Not a ZIP, or a damaged one.                                        |
-| `UNSAFE_PATH`                                                                  | error    | An entry path is absolute or climbs out with `..`.                  |
-| `NESTED_PACKAGE_AMBIGUOUS`                                                     | error    | A ZIP with several `.elp`/`.elpx` and no `content.xml`.             |
-| `CONTENT_XML_MISSING`                                                          | error    | No `content.xml`, `contentv3.xml` or single nested package.         |
-| `XML_MALFORMED`                                                                | error    | `content.xml` is not well-formed.                                   |
-| **`MISSING_NAV_STRUCTURES`**                                                   | error    | No `<odeNavStructures>`.                                            |
-| **`MISSING_PAGE_ID`**, **`MISSING_BLOCK_PAGE_ID`**, **`MISSING_COMP_PAGE_ID`** | error    | Required ids missing.                                               |
-| `DUPLICATE_ID`                                                                 | error    | Two pages, blocks or iDevices share an id.                          |
-| `MISSING_RESOURCE`                                                             | warning  | A reference points at a file that is not in the package.            |
-| `UNUSED_RESOURCE`                                                              | warning  | A file under `content/resources/` nothing references.               |
-| `DUPLICATE_RESOURCE`                                                           | warning  | Two resources with identical bytes.                                 |
-| `CASE_COLLISION`                                                               | warning  | Two paths that differ only in case.                                 |
-| `MALFORMED_JSON_PROPERTIES`                                                    | warning  | `jsonProperties` is not valid JSON (eXeLearning keeps it verbatim). |
-| `ORPHAN_PAGE`                                                                  | warning  | `odeParentPageId` points at no page.                                |
-| `NO_PAGES`                                                                     | warning  | The project has no pages.                                           |
+| Code                                                                                                      | Severity | Meaning                                                                          |
+| --------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
+| `ZIP_INVALID`                                                                                             | error    | Not a ZIP, or a damaged one.                                                     |
+| `ZIP_ENCRYPTED`                                                                                           | error    | The entries are protected with a password.                                       |
+| `DUPLICATE_ENTRY`                                                                                         | error    | Two entries have the same path.                                                  |
+| `UNSAFE_PATH`                                                                                             | error    | An entry path is absolute or climbs out with `..`.                               |
+| `NESTED_PACKAGE_AMBIGUOUS`                                                                                | error    | A ZIP with several `.elp`/`.elpx` and no `content.xml`.                          |
+| `CONTENT_XML_MISSING`                                                                                     | error    | No `content.xml`, `contentv3.xml` or single nested package.                      |
+| `XML_MALFORMED`                                                                                           | error    | `content.xml` is not well-formed.                                                |
+| `EXTERNAL_ENTITY`                                                                                         | error    | `content.xml` declares an entity that names a file or address outside it.        |
+| **`MISSING_ROOT`**                                                                                        | error    | The root of `content.xml` is not `<ode>`.                                        |
+| **`MISSING_NAV_STRUCTURES`**                                                                              | error    | No `<odeNavStructures>`.                                                         |
+| **`MISSING_PAGE_ID`**, **`MISSING_BLOCK_PAGE_ID`**, **`MISSING_COMP_PAGE_ID`**                            | error    | Required ids missing.                                                            |
+| **`MISSING_BLOCK_ID`**, **`MISSING_COMP_BLOCK_ID`**, **`MISSING_IDEVICE_ID`**, **`MISSING_IDEVICE_TYPE`** | error    | Required ids or type missing in a block or an iDevice.                           |
+| `PAGE_CYCLE`                                                                                              | error    | A page is its own ancestor.                                                      |
+| `DUPLICATE_ID`                                                                                            | error    | Two pages, blocks or iDevices share an id.                                       |
+| `MISSING_RESOURCE`                                                                                        | warning  | A reference points at a file that is not in the package.                         |
+| `UNUSED_RESOURCE`                                                                                         | warning  | A file under `content/resources/` nothing references.                            |
+| `DUPLICATE_RESOURCE`                                                                                      | warning  | Two resources with identical bytes.                                              |
+| `EMPTY_RESOURCE`                                                                                          | warning  | A referenced resource has zero bytes.                                            |
+| `RESOURCE_TYPE_MISMATCH`                                                                                  | warning  | The bytes of a resource are not of the type its extension says.                  |
+| `LOCAL_FILE_REFERENCE`                                                                                    | warning  | An address (`file:///`) that only works on the computer of the author.           |
+| `INSECURE_REMOTE`                                                                                         | warning  | Embedded content with an `http://` address, blocked in a page served over HTTPS. |
+| `BROKEN_INTERNAL_LINK`                                                                                    | warning  | An `exe-node:` link to a page that does not exist.                               |
+| `CASE_COLLISION`                                                                                          | warning  | Two paths that differ only in case.                                              |
+| `MALFORMED_JSON_PROPERTIES`                                                                               | warning  | `jsonProperties` is not valid JSON (eXeLearning keeps it verbatim).              |
+| `ORPHAN_PAGE`                                                                                             | warning  | `odeParentPageId` points at no page.                                             |
+| `NO_PAGES`                                                                                                | warning  | The project has no pages.                                                        |
 
 ## Semantic fingerprint
 
@@ -123,6 +138,9 @@ Codes in **bold** are the ones eXeLearning's own `ode-xml-validator.ts` uses; ke
 
 It ignores ZIP order, compression, timestamps, XML formatting, CDATA versus entity escaping, and the stored
 order numbers. `fingerprint()` is the SHA-256 of its canonical JSON.
+
+It does not look inside resources: `pairs/subtitle-changed` rewords the subtitles of a video and keeps the
+fingerprint. `filesChanged` tells it.
 
 The expected fingerprint is computed from the case's model, not from the written file, and the tests check
 that parsing the file gives the same one. The writer and the reader check each other.

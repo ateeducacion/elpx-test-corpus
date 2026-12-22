@@ -19,6 +19,15 @@ function tokens(text: string, offset: number, srcset = false): Reference[] {
   });
 }
 
+/** In CSS, `url(…)` ends at its closing quote or, without quotes, at the parenthesis. */
+function css(text: string, offset: number): Reference[] {
+  return tokens(text, offset).map((r) => {
+    const quote = /url\(\s*('|"|&quot;|&#39;|)$/i.exec(text.slice(0, r.start - offset))?.[1];
+    const end = quote === undefined ? -1 : r.path.indexOf(quote || ')');
+    return end < 0 ? r : { ...r, path: r.path.slice(0, end), end: r.end - r.path.length + end };
+  });
+}
+
 /** Only a single URL-valued attribute or property can contain unescaped spaces. */
 function url(text: string, offset: number): Reference[] {
   // URLs trim ASCII space, not Unicode spaces that may be part of a filename.
@@ -58,7 +67,9 @@ function markup(text: string, embeddedJson = false): Reference[] {
       refs.push(
         ...(URL_ATTRIBUTE.test(name)
           ? url(value, tag.index + start)
-          : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name))),
+          : /^style$/i.test(name)
+            ? css(value, tag.index + start)
+            : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name))),
       );
       end = start + value.length;
     }

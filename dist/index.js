@@ -663,6 +663,13 @@ function tokens(text, offset, srcset = false) {
     return path ? [{ start, end: start + PREFIX.length + path.length, path }] : [];
   });
 }
+function css(text, offset) {
+  return tokens(text, offset).map((r) => {
+    const quote = /url\(\s*('|"|&quot;|&#39;|)$/i.exec(text.slice(0, r.start - offset))?.[1];
+    const end = quote === undefined ? -1 : r.path.indexOf(quote || ")");
+    return end < 0 ? r : { ...r, path: r.path.slice(0, end), end: r.end - r.path.length + end };
+  });
+}
 function url(text, offset) {
   const value = text.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
   if (value.startsWith(PREFIX) && !/["<>\\\r\n\t]/.test(value) && !value.slice(PREFIX.length).includes(PREFIX)) {
@@ -691,7 +698,7 @@ function markup(text, embeddedJson = false) {
       const [name, value] = [attr[1], attr[2] ?? attr[3] ?? attr[4]];
       const start = attr.index + attr[0].length - value.length - (attr[4] === undefined ? 1 : 0);
       refs.push(...tokens(tag[0].slice(end, start), tag.index + end));
-      refs.push(...URL_ATTRIBUTE.test(name) ? url(value, tag.index + start) : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name)));
+      refs.push(...URL_ATTRIBUTE.test(name) ? url(value, tag.index + start) : /^style$/i.test(name) ? css(value, tag.index + start) : tokens(value, tag.index + start, /^(?:srcset|imagesrcset)$/i.test(name)));
       end = start + value.length;
     }
     refs.push(...tokens(tag[0].slice(end), tag.index + end));
@@ -939,6 +946,7 @@ const category = (c) => c.id.split("/")[0];
 const R = "{{context_path}}/content/resources/";
 const DTD = () => readFileSync(new URL("../content.dtd", import.meta.url), "utf8");
 const CLIP = () => new Uint8Array(readFileSync(new URL("../assets/clip.mp4", import.meta.url)));
+const CLIP_WEBM = () => new Uint8Array(readFileSync(new URL("../assets/clip.webm", import.meta.url)));
 const player = (name) => unzipSync2(readFileSync(new URL(`../assets/${name}-player.zip`, import.meta.url)));
 const project = (r, meta, pages, format = "v4") => ({
   format,
@@ -1459,6 +1467,215 @@ function seeded(r, pageCount, maxDepth) {
   return pkg(project(r, { pp_title: `Seeded course (${pageCount} pages)`, pp_author: "elpx-test-corpus" }, pages), files);
 }
 const one = (r, title, idevices, meta = {}) => project(r, { pp_title: title, ...meta }, [page(r, "Home", [block(r, "Content", idevices)])]);
+const styled = (p, theme) => ({ ...p, theme, meta: { ...p.meta, pp_theme: theme } });
+const iframe = (src, title, w = 560, h = 314) => `<p><iframe title="${title}" src="${escapeXml(src)}" width="${w}" height="${h}" allowfullscreen="allowfullscreen"></iframe></p>`;
+const FORMULAS = [
+  String.raw`<h2>Quadratic equations</h2>`,
+  String.raw`<p>Inline: the solutions of \(ax^2 + bx + c = 0\) depend on \(\Delta = b^2 - 4ac\).</p>`,
+  String.raw`<p>Display: \[x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\]</p>`,
+  String.raw`<p>Double dollar: $$\int_0^1 x^2\,dx = \frac{1}{3}$$</p>`,
+  String.raw`<p>\begin{equation}\label{energy}E = mc^2\end{equation}</p>`,
+  String.raw`<p>Equation \eqref{energy} has a number.</p>`,
+  String.raw`<p>With HTML entities: \(a &lt; b\) and \(b &gt; c\), so \(a \neq c\) &amp; more.</p>`,
+  String.raw`<p>A matrix: \[\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}\]</p>`,
+  String.raw`<p>Chemistry: \(\ce{2H2 + O2 -> 2H2O}\)</p>`,
+  String.raw`<p>Not formulas: a ticket costs $5 and two cost $10.</p>`,
+  String.raw`<pre><code>\(x^2\) is written with \( and \)</code></pre>`
+].join(`
+`);
+const formulas = (r, title, mathJax) => styled(one(r, title, [text2(r, FORMULAS)], { pp_addMathJax: String(mathJax) }), "zen");
+const VTT = `WEBVTT
+
+00:00:00.000 --> 00:00:01.000
+A test pattern.
+
+00:00:01.000 --> 00:00:02.000
+[A steady tone]
+`;
+const SRT = `1
+00:00:00,000 --> 00:00:01,000
+Una carta de ajuste.
+
+2
+00:00:01,000 --> 00:00:02,000
+[Un tono continuo]
+`;
+const DOWNLOADS = (r) => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+`;
+  const odf = "urn:oasis:names:tc:opendocument:xmlns";
+  return [
+    [
+      "worksheet.docx",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "Worksheet",
+      zip({
+        "[Content_Types].xml": `${xml}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+        "_rels/.rels": `${xml}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+        "word/document.xml": `${xml}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Measure the shadow of a stick every hour.</w:t></w:r></w:p></w:body></w:document>`
+      })
+    ],
+    [
+      "measures.ods",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "Table of measures",
+      zip({
+        mimetype: "application/vnd.oasis.opendocument.spreadsheet",
+        "META-INF/manifest.xml": `${xml}<manifest:manifest xmlns:manifest="${odf}:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`,
+        "content.xml": `${xml}<office:document-content xmlns:office="${odf}:office:1.0" xmlns:table="${odf}:table:1.0" xmlns:text="${odf}:text:1.0" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Shadow"><table:table-row><table:table-cell office:value-type="string"><text:p>Hour</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>Length (cm)</text:p></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>`
+      })
+    ],
+    ["measures.csv", "text/csv", "The same table as text", new TextEncoder().encode(`hour,length_cm
+10,84
+12,61
+`)],
+    ["worksheet.pdf", "application/pdf", "Worksheet to print", pdf("Measure the shadow of a stick every hour.")],
+    [
+      "triangle.ggb",
+      "application/vnd.geogebra.file",
+      "GeoGebra construction",
+      zip({
+        "geogebra.xml": `${xml}<geogebra format="5.0"><construction><element type="point" label="A"><coords x="1" y="2" z="1"/></element></construction></geogebra>`
+      })
+    ],
+    [
+      "photos.zip",
+      "application/zip",
+      "Photos",
+      zip({ "sun.png": png([250, 200, 0]), "shadow.png": png([60, 60, 60]) })
+    ],
+    [
+      "previous-lesson.elpx",
+      "application/octet-stream",
+      "The previous lesson, to edit",
+      pkg(one(r, "Previous lesson", [text2(r, "<p>The Sun rises in the east.</p>")])).bytes
+    ]
+  ];
+};
+const attachments = (r, intro, files) => {
+  const id = newId(r, "idevice");
+  const kinds = {
+    docx: "document",
+    ods: "spreadsheet",
+    csv: "spreadsheet",
+    pdf: "pdf",
+    zip: "archive"
+  };
+  const items = files.map(([name, , title, bytes]) => {
+    const ext = name.split(".").pop();
+    const icon = `<svg class="fileAttachment-glyph" viewBox="0 0 40 48" width="40" height="48" focusable="false" aria-hidden="true"><path class="fileAttachment-glyph-page" d="M4 2h22l10 10v34a0 0 0 0 1 0 0H4a0 0 0 0 1 0 0V2z"/><path class="fileAttachment-glyph-fold" d="M26 2l10 10H26z"/><text class="fileAttachment-glyph-label" x="20" y="34" text-anchor="middle">${ext.toUpperCase()}</text></svg>`;
+    const kind = kinds[ext] ?? "file";
+    const size = bytes.length < 1024 ? `${bytes.length} B` : `${Math.round(bytes.length / 1024 * 10) / 10} KB`;
+    return `<li class="fileAttachment-item fileAttachment-item--${kind}"><a class="fileAttachment-link" href="${R}${name}" download="${name}">
+                <span class="fileAttachment-icon fileAttachment-icon--${kind}" aria-hidden="true">${icon}</span>
+                <span class="fileAttachment-text">
+                    <span class="exe-sr-only">Download </span><span class="fileAttachment-title">${title}</span>
+                    <span class="fileAttachment-meta">${name} · ${size}</span>
+                </span>
+            </a></li>`;
+  });
+  return idevice2(id, "file-attachment", `<!-- File attachment iDevice template start -->
+<div class="exe-file-attachment-template">
+  <!-- iDevice content start -->
+  <div class="fileAttachment-IDevice"><div class="fileAttachment-intro">${intro}</div><ul class="fileAttachment-list">${items.join("")}</ul></div>
+  <!-- iDevice content end -->
+</div>
+<!-- File attachment iDevice template end -->
+`, JSON.stringify({
+    ideviceId: id,
+    intro,
+    showDescriptions: true,
+    attachments: files.map(([filename, mimeType, title, bytes]) => ({
+      url: R + filename,
+      filename,
+      mimeType,
+      size: bytes.length,
+      title,
+      description: ""
+    }))
+  }));
+};
+const savedGame = (r, type, questions) => {
+  const groups = JSON.parse(readFileSync(new URL("../assets/all-idevices.json", import.meta.url), "utf8"));
+  const s = Object.values(groups).flat().find((x) => x.type === type);
+  const edit = (data) => {
+    const game = data;
+    const key = "cardsGame" in game ? "cardsGame" : "questionsGame";
+    const [first] = game[key];
+    return {
+      ...game,
+      isScorm: 0,
+      evaluation: false,
+      evaluationID: "",
+      [key]: questions.map((q) => ({ ...first, ...q }))
+    };
+  };
+  const html = s.html.replace(/<a href="[^"]*" class="js-hidden [a-z]+-Link(?:Images|Audios)">\d+<\/a>/g, "").replace(/<div class="questionsMedia"[\s\S]*?<\/div>/, "").replace('data-evaluationb="true" data-evaluationid="weather-lab"', 'data-evaluationb="false" data-evaluationid=""').replace(/<p>[^<]*<\/p>/, "<p>Answer with the help of the formulas.</p>").replace(/(?<=flipcards-DataGame js-hidden">)\{[\s\S]*?\}(?=<\/div>)/, (json) => JSON.stringify({ ...edit(JSON.parse(json)), instructions: "" }));
+  return saved(r, {
+    ...s,
+    html,
+    ...s.data ? { data: { ...edit(s.data), instructionsExe: "", instructions: "" } } : {},
+    ...s.json ? { json: { ...edit(s.json), eXeGameInstructions: "<p>Answer with the help of the formulas.</p>" } } : {}
+  });
+};
+const externalWebsite = (r, url) => idevice2(newId(r, "idevice"), "external-website", `<div id="iframeWebsiteIdevice"><iframe src="${escapeXml(url)}" size="2" width="600" height="300" style="width:100%;"></iframe><div class="iframe-error-message" style="display:none;">Unable to display an iframe loaded over HTTP on a website that uses HTTPS.</div></div>`, "");
+function encryptZip(bytes, password) {
+  const table = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0;k < 8; k++)
+      c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (c, b) => (table[(c ^ b) & 255] ^ c >>> 8) >>> 0;
+  const src = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  const end = bytes.length - 22;
+  const local = [];
+  const central = [];
+  let [at, offset] = [src.getUint32(end + 16, true), 0];
+  while (at < end) {
+    const size = 46 + src.getUint16(at + 28, true) + src.getUint16(at + 30, true) + src.getUint16(at + 32, true);
+    const from = src.getUint32(at + 42, true);
+    const length = src.getUint32(at + 20, true);
+    const start = from + 30 + src.getUint16(from + 26, true) + src.getUint16(from + 28, true);
+    let [a, b, c] = [305419896, 591751049, 878082192];
+    const update = (byte) => {
+      a = crc(a, byte);
+      b = Math.imul(b + (a & 255), 134775813) + 1 >>> 0;
+      c = crc(c, b >>> 24);
+    };
+    for (const ch of password)
+      update(ch.charCodeAt(0));
+    const salt = [...new Uint8Array(11), src.getUint8(at + 19)];
+    const body = Uint8Array.from([...salt, ...bytes.subarray(start, start + length)], (byte) => {
+      const t = (c | 2) & 65535;
+      const out = byte ^ Math.imul(t, t ^ 1) >>> 8 & 255;
+      update(byte);
+      return out;
+    });
+    const head = bytes.slice(from, start);
+    const h = new DataView(head.buffer);
+    h.setUint16(6, h.getUint16(6, true) | 1, true);
+    h.setUint32(18, body.length, true);
+    const entry = bytes.slice(at, at + size);
+    const e = new DataView(entry.buffer);
+    e.setUint16(8, e.getUint16(8, true) | 1, true);
+    e.setUint32(20, body.length, true);
+    e.setUint32(42, offset, true);
+    local.push(head, body);
+    central.push(entry);
+    offset += head.length + body.length;
+    at += size;
+  }
+  const tail = bytes.slice(end);
+  new DataView(tail.buffer).setUint32(16, offset, true);
+  return new Uint8Array([...local, ...central, tail].flatMap((x) => [...x]));
+}
+function patch(bytes, from, to) {
+  const latin1 = Buffer.from(bytes).toString("latin1");
+  if (latin1.split(from).length !== 2)
+    throw new Error(`patch: ${JSON.stringify(from)} is not there exactly once`);
+  return new Uint8Array(Buffer.from(latin1.replace(from, () => to), "latin1"));
+}
 const teacherBlock = (r, name, idevices) => block(r, name, idevices, { teacherOnly: "true" });
 const guidePage = (r, title, blocks, o = {}) => page(r, title, [
   block(r, "", [
@@ -2380,6 +2597,218 @@ const CASES = [
     ]), { "content/resources/google drive/open with.png": png([100, 160, 220]) })
   },
   {
+    id: "valid/latex-prerendered",
+    seed: 25,
+    description: "Formulas in every notation eXeLearning renders (\\(…\\), \\[…\\], $$…$$, a numbered equation and its reference, a matrix, chemistry), beside prices and code that are not formulas. Without MathJax: the export draws them as SVG.",
+    tags: ["v4", "latex", "theme:zen"],
+    opens: true,
+    build: (r) => pkg(formulas(r, "Formulas without MathJax", false))
+  },
+  {
+    id: "valid/latex-mathjax",
+    seed: 26,
+    description: "The content of valid/latex-prerendered with pp_addMathJax on: the export ships MathJax and keeps the source of the formulas.",
+    tags: ["v4", "latex", "mathjax", "theme:zen"],
+    opens: true,
+    build: (r) => pkg(formulas(r, "Formulas with MathJax", true))
+  },
+  {
+    id: "valid/latex-in-idevices",
+    seed: 27,
+    description: "Formulas where a scan of htmlView misses them: in the JSON of a true/false game, in the DataGame of flip cards and XOR-obfuscated in quick questions.",
+    tags: [
+      "v4",
+      "latex",
+      "json",
+      "datagame",
+      "encrypted",
+      "assessment",
+      "idevice:trueorfalse",
+      "idevice:flipcards",
+      "idevice:quick-questions",
+      "theme:nova"
+    ],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Formulas in games", [
+      savedGame(r, "trueorfalse", [
+        {
+          question: String.raw`<p>\(\sqrt{16} = 4\)</p>`,
+          solution: 1,
+          feedback: String.raw`<p>Because \(4^2 = 16\).</p>`,
+          suggestion: ""
+        }
+      ]),
+      savedGame(r, "flipcards", [
+        [String.raw`\(\frac{1}{2}\)`, "0.5"],
+        [String.raw`\(2^{10}\)`, "1024"]
+      ].map(([eText, eTextBk]) => ({ url: "", alt: "", eText, eTextBk }))),
+      savedGame(r, "quick-questions", [
+        {
+          type: 0,
+          url: "",
+          alt: "",
+          quextion: String.raw`How much is \(\sum_{i=1}^{4} i\)?`,
+          options: [String.raw`\(10\)`, String.raw`\(8\)`, "4", "5"],
+          solution: 0
+        }
+      ])
+    ]), "nova"))
+  },
+  {
+    id: "valid/mathml-native",
+    seed: 28,
+    description: "Formulas written in MathML, not in LaTeX, inline and as a block.",
+    tags: ["v4", "mathml", "theme:intef"],
+    opens: true,
+    build: (r) => {
+      const ns = 'xmlns="http://www.w3.org/1998/Math/MathML"';
+      return pkg(styled(one(r, "MathML", [
+        text2(r, `<p>Half is <math ${ns}><mfrac><mn>1</mn><mn>2</mn></mfrac></math>.</p>
+<p><math ${ns} display="block"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math></p>`)
+      ]), "intef"));
+    }
+  },
+  {
+    id: "valid/mermaid",
+    seed: 29,
+    description: 'Mermaid diagrams as the editor saves them, in <pre class="mermaid">: a flowchart with accents and a long label, a sequence, a pie chart and a node with a $$ formula (exelearning#2475). Their arrows are HTML entities.',
+    tags: ["v4", "mermaid", "latex", "theme:neo"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Diagrams", [
+      text2(r, [
+        `flowchart TD
+  A[Evaporación] --> B{¿Hace frío?}
+  B -->|Sí| C["El vapor se condensa y forma nubes de gotas muy pequeñas"]
+  B -->|No| A`,
+        `sequenceDiagram
+  Learner->>Browser: Opens the lesson
+  Browser-->>Learner: Shows the diagram`,
+        `pie title Water on Earth
+  "Salt" : 97
+  "Fresh" : 3`,
+        String.raw`flowchart LR${`
+`}  A["$$x = \frac{a}{b}$$"] --> B[Result]`
+      ].map((code) => `<pre class="mermaid">${code.replace(/&/g, "&amp;").replace(/>/g, "&gt;")}</pre>`).join(`
+`))
+    ]), "neo"))
+  },
+  {
+    id: "valid/video-webm-subtitles",
+    seed: 30,
+    description: "A local WebM (VP9 and Opus) with the MP4 as its alternative source and WebVTT subtitles in a track element.",
+    tags: ["v4", "resources", "media", "video", "subtitles", "theme:kids"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Video with subtitles", [
+      text2(r, `<p><video width="320" height="180" controls="controls"><source src="${R}video/clip.webm" type="video/webm" /><source src="${R}video/clip.mp4" type="video/mp4" /><track label="Subtitles" kind="subtitles" src="${R}video/clip.vtt" /></video></p>`)
+    ]), "kids"), {
+      "content/resources/video/clip.webm": CLIP_WEBM(),
+      "content/resources/video/clip.mp4": CLIP(),
+      "content/resources/video/clip.vtt": VTT
+    })
+  },
+  {
+    id: "valid/pdf-embedded",
+    seed: 31,
+    description: "Local PDFs shown in the page and offered as a download: in embed, as the editor inserts them, in an iframe, in an iframe with a #page fragment, in object with a fallback link, and in a link with the download attribute.",
+    tags: ["v4", "resources", "pdf", "references", "theme:cedec"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "PDF documents", [
+      text2(r, [
+        `<p><embed src="${R}docs/map.pdf" type="application/pdf" width="600" height="300" /></p>`,
+        `<p><iframe title="Guide" src="${R}docs/guide.pdf" width="600" height="300"></iframe></p>`,
+        `<p><iframe title="Guide, page 1" src="${R}docs/guide.pdf#page=1" width="600" height="300"></iframe></p>`,
+        `<p><object data="${R}docs/timetable.pdf" type="application/pdf" width="600" height="300"><a href="${R}docs/timetable.pdf">Timetable (PDF)</a></object></p>`,
+        `<p><a href="${R}docs/worksheet.pdf" download="Worksheet.pdf">Download the worksheet (PDF)</a></p>`
+      ].join(`
+`))
+    ]), "cedec"), Object.fromEntries(["map", "guide", "timetable", "worksheet"].map((n) => [`content/resources/docs/${n}.pdf`, pdf(`The ${n}`)])))
+  },
+  {
+    id: "valid/downloads",
+    seed: 32,
+    description: "The attachments iDevice with the kinds of file teachers attach: docx, ods, csv, pdf, ggb, zip and an .elpx, which is a file to download and not the package to open. Several are ZIPs, and one has its own content.xml.",
+    tags: ["v4", "idevice:file-attachment", "resources", "downloads", "zip", "theme:educablue"],
+    opens: true,
+    build: (r) => {
+      const files = DOWNLOADS(r);
+      return pkg(styled(one(r, "Files to download", [
+        attachments(r, "<p>Everything you need to measure shadows.</p>", files),
+        text2(r, `<p>You can also get the <a href="${R}measures.csv">table as text</a>.</p>`)
+      ]), "educablue"), Object.fromEntries(files.map(([name, , , bytes]) => [`content/resources/${name}`, bytes])));
+    }
+  },
+  {
+    id: "valid/internal-links",
+    seed: 33,
+    description: "Links inside the project: to another page (exe-node:), to an anchor of the same page, to an e-mail address, and the link that downloads the source of the project (exe-package:elp).",
+    tags: ["v4", "links", "navigation", "idevice:download-source-file", "theme:etwinning"],
+    opens: true,
+    build: (r) => {
+      const second = page(r, "The harbour", [
+        block(r, "Text", [text2(r, '<p id="boats">Boats come back at noon.</p><p><a href="#boats">Up</a></p>')])
+      ]);
+      return pkg(styled(project(r, { pp_title: "Internal links" }, [
+        page(r, "Start", [
+          block(r, "Text", [
+            text2(r, `<p>Go to <a href="exe-node:${second.id}">the harbour</a> or <a href="mailto:harbour@example.org">write to us</a>.</p>`),
+            idevice2(newId(r, "idevice"), "download-source-file", '<div class="exe-download-package-instructions"><p>Download the project to adapt it.</p></div><p class="exe-download-package-link"><a download="exe-package:elp-name" href="exe-package:elp" style="background-color:#107275;color:#ffffff;">Download .elpx file</a></p>', "")
+          ])
+        ]),
+        second
+      ]), "etwinning"));
+    }
+  },
+  {
+    id: "valid/remote-video",
+    seed: 34,
+    description: "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
+    tags: ["v4", "remote", "video", "iframe", "dailymotion", "vimeo", "youtube", "mediateca", "theme:flux"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Videos of other sites", [
+      text2(r, iframe("https://www.dailymotion.com/embed/video/x8qh5hs?playlist=x82hw1", "Dailymotion", 480, 270)),
+      text2(r, iframe("https://player.vimeo.com/video/76979871?title=0&byline=0&portrait=0&color=8dc7dc", "Vimeo", 425, 350)),
+      text2(r, iframe("https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?start=30&rel=0", "YouTube")),
+      text2(r, iframe("https://mediateca.educa.madrid.org/video/3vmgyeluy8c35xzj/fs", "Mediateca")),
+      text2(r, '<p><video width="480" height="270" controls="controls"><source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm" type="video/webm" /></video></p>')
+    ]), "flux"))
+  },
+  {
+    id: "valid/remote-embeds",
+    seed: 35,
+    description: "Interactive content of other sites in iframes, as teachers paste it: H5P, PhET, Genially, Scratch, OpenStreetMap and a remote PDF, and a page in the external website iDevice.",
+    tags: ["v4", "remote", "iframe", "pdf", "idevice:external-website", "theme:universal"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Content of other sites", [
+      text2(r, iframe("https://h5p.org/h5p/embed/617", "H5P")),
+      text2(r, iframe("https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_es.html", "PhET", 800, 600)),
+      text2(r, iframe("https://view.genially.com/5bb353835b64ad591a0c0924", "Genially", 800, 450)),
+      text2(r, iframe("https://scratch.mit.edu/projects/10128407/embed", "Scratch", 485, 402)),
+      text2(r, iframe("https://www.openstreetmap.org/export/embed.html?bbox=-16.7%2C28.2%2C-16.5%2C28.4&layer=mapnik", "OpenStreetMap", 425, 350)),
+      text2(r, iframe("https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf", "Remote PDF", 600, 400)),
+      externalWebsite(r, "https://www.example.org/?a=1&b=2")
+    ]), "universal"))
+  },
+  {
+    id: "valid/responsive-images",
+    seed: 36,
+    description: "Images referenced outside src: the candidates of srcset, a source in picture and a CSS background in a style attribute.",
+    tags: ["v4", "resources", "references", "srcset", "theme:base"],
+    opens: true,
+    build: (r) => pkg(one(r, "Responsive images", [
+      text2(r, [
+        `<p><img src="${R}img/beach.png" srcset="${R}img/beach.png 1x, ${R}img/beach-2x.png 2x" alt="A beach" width="32" height="32" /></p>`,
+        `<p><picture><source srcset="${R}img/beach-wide.png" media="(min-width: 800px)" /><img src="${R}img/beach.png" alt="The same beach" /></picture></p>`,
+        `<div style="background-image: url('${R}img/sand.png'); padding: 1em;">On the sand</div>`
+      ].join(`
+`))
+    ]), {
+      "content/resources/img/beach.png": png([240, 220, 150], 32, 32),
+      "content/resources/img/beach-2x.png": png([240, 220, 150], 64, 64),
+      "content/resources/img/beach-wide.png": png([240, 220, 150], 96, 32),
+      "content/resources/img/sand.png": png([250, 235, 190])
+    })
+  },
+  {
     id: "edge/cdata-terminator",
     seed: 1001,
     description: 'Content containing "]]>", which the writer must split across CDATA sections.',
@@ -2847,6 +3276,169 @@ const CASES = [
     }
   },
   {
+    id: "edge/subtitles-srt",
+    seed: 1022,
+    description: "A video with SubRip subtitles (.srt), which the editor accepts and browsers do not read, beside a .vtt of the same name. eXeLearning converts it on save, renames it to avoid the other, and rewrites htmlView but not jsonProperties, which is left pointing at a file that is gone.",
+    tags: ["v4", "resources", "video", "subtitles", "references", "theme:kids"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "SubRip subtitles", [
+      text2(r, `<p><video class="mediaelement" width="320" height="180" controls="controls"><source src="${R}clip.webm" type="video/webm" /><track label="Subtitles" kind="subtitles" src="${R}clip.srt" /></video></p><p><a href="${R}clip.vtt">Subtitles in English</a></p>`)
+    ]), "kids"), {
+      "content/resources/clip.webm": CLIP_WEBM(),
+      "content/resources/clip.srt": SRT,
+      "content/resources/clip.vtt": VTT
+    })
+  },
+  {
+    id: "edge/resource-without-extension",
+    seed: 1023,
+    description: "A PDF in an iframe, an image and a sound named asset-<uuid>, with no extension, as old versions of the static editor exported them (exelearning#1933). A server cannot tell their type, so a browser downloads the PDF instead of showing it.",
+    tags: ["v4", "resources", "filenames", "pdf", "theme:cedec"],
+    opens: true,
+    build: (r) => {
+      const names = [
+        "e9e79be2-7b98-4e8c-8143-91e790c196f8",
+        "5d0c2b1e-13f4-4a57-9c3e-6b2f0a9d7e11",
+        "a3b8f6d0-42c7-4be9-8f15-0c7d9e2a4b66"
+      ];
+      const [doc, image, sound] = names.map((n) => `asset-${n}`);
+      return pkg(styled(one(r, "Files without extension", [
+        text2(r, `<p><iframe title="Guide" src="${R}${doc}" width="600" height="300"></iframe></p><p><img src="${R}${image}" alt="A blue square" /></p><p><audio controls="controls" src="${R}${sound}"></audio></p>`)
+      ]), "cedec"), {
+        [`content/resources/${doc}`]: pdf("A PDF without extension"),
+        [`content/resources/${image}`]: png([40, 90, 200]),
+        [`content/resources/${sound}`]: wav(0.25, 330)
+      });
+    }
+  },
+  {
+    id: "edge/mermaid-invalid",
+    seed: 1024,
+    description: "A Mermaid diagram with a syntax error (an unclosed node) between two correct ones. The error must not take the others with it; eXeLearning leaves the source of the wrong one on the page.",
+    tags: ["v4", "mermaid", "theme:neo"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "A wrong diagram", [
+      text2(r, ["A[Seed] --&gt; B[Plant]", "A[[[Seed --&gt; B", "B[Plant] --&gt; C[Fruit]"].map((code) => `<pre class="mermaid">flowchart LR
+  ${code}</pre>`).join(`
+`))
+    ]), "neo"))
+  },
+  {
+    id: "edge/latex-malformed",
+    seed: 1025,
+    description: "Formulas with mistakes: a brace that is not closed, a command that does not exist, and a \\( without its \\) followed by a correct formula.",
+    tags: ["v4", "latex", "theme:zen"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Wrong formulas", [
+      text2(r, String.raw`<p>\(\frac{1\)</p><p>\(\notacommand{x}\)</p><p>Never closed: \(x + 1</p><p>Correct: \[y = 2\]</p>`)
+    ]), "zen"))
+  },
+  {
+    id: "edge/broken-internal-link",
+    seed: 1026,
+    description: "A link to a page that was deleted: exe-node: with an id no page has. eXeLearning exports it as it is, a link that does nothing.",
+    tags: ["v4", "links", "navigation", "theme:etwinning"],
+    opens: true,
+    warnings: ["BROKEN_INTERNAL_LINK"],
+    build: (r) => pkg(styled(one(r, "Broken link", [
+      text2(r, '<p>See <a href="exe-node:page-00000000-deleted00">the page about boats</a>.</p>')
+    ]), "etwinning"))
+  },
+  {
+    id: "edge/embedded-web-app",
+    seed: 1027,
+    description: "A small web app of its own in an iframe. htmlView only names its index.html; the script, the style and the data are named from there, so they look unused and a tool that deletes unused files breaks it.",
+    tags: ["v4", "resources", "iframe", "scripts", "references", "theme:universal"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Web app", [
+      text2(r, `<p><iframe title="Counter" src="${R}counter/index.html" width="400" height="160"></iframe></p>`)
+    ]), "universal"), {
+      "content/resources/counter/index.html": `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counter</title>
+<link rel="stylesheet" href="css/style.css">
+<button type="button">Add one</button> <output>loading</output>
+<script src="js/app.js"></script>
+</html>
+`,
+      "content/resources/counter/css/style.css": `body { font: 1.2rem sans-serif; background: url("../img/dot.png"); }
+`,
+      "content/resources/counter/js/app.js": `const out = document.querySelector('output');
+out.value = 3;
+document.querySelector('button').onclick = () => out.value++;
+`,
+      "content/resources/counter/img/dot.png": png([245, 245, 220], 4, 4)
+    })
+  },
+  {
+    id: "edge/script-embeds",
+    seed: 1028,
+    description: "Embeds that are more than an iframe with an address: the X and Instagram codes, which are a quote and a remote script, an iframe with srcdoc, one with an address without protocol, and an image in a data: URI.",
+    tags: ["v4", "remote", "iframe", "scripts", "theme:flux"],
+    opens: true,
+    build: (r) => pkg(styled(one(r, "Embeds with scripts", [
+      text2(r, `<blockquote class="twitter-tweet"><p lang="en" dir="ltr">just setting up my twttr</p>&mdash; jack (@jack) <a href="https://twitter.com/jack/status/20">March 21, 2006</a></blockquote>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>`),
+      text2(r, `<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/fA9uwTtkSN/" data-instgrm-version="14"><a href="https://www.instagram.com/p/fA9uwTtkSN/">View this post on Instagram</a></blockquote>
+<script async src="//www.instagram.com/embed.js"></script>`),
+      text2(r, '<p><iframe title="Inline" srcdoc="&lt;p&gt;Inside &amp;amp; alone&lt;/p&gt;" width="300" height="80"></iframe></p>'),
+      text2(r, '<p><iframe title="No protocol" src="//www.example.org/" width="300" height="150"></iframe></p>'),
+      text2(r, `<p><img src="data:image/png;base64,${Buffer.from(png([200, 0, 90])).toString("base64")}" alt="A pink square" /></p>`)
+    ]), "flux"))
+  },
+  {
+    id: "edge/insecure-remote",
+    seed: 1029,
+    description: "An iframe, an image and the external website iDevice with http:// addresses: a platform served over HTTPS blocks or upgrades them.",
+    tags: ["v4", "remote", "iframe", "idevice:external-website", "theme:intef"],
+    opens: true,
+    warnings: ["INSECURE_REMOTE"],
+    build: (r) => pkg(styled(one(r, "Insecure addresses", [
+      text2(r, '<p><iframe title="Old site" src="http://example.org/" width="600" height="200"></iframe></p><p><img src="http://example.org/photo.png" alt="A photo of another site" /></p>'),
+      externalWebsite(r, "http://example.org/")
+    ]), "intef"))
+  },
+  {
+    id: "edge/resource-type-mismatch",
+    seed: 1030,
+    description: "Files that are not what their name says: photo.png is the HTML of an error page, as when a download fails, and scan.jpg is a PNG.",
+    tags: ["v4", "resources", "filenames", "theme:educablue"],
+    opens: true,
+    warnings: ["RESOURCE_TYPE_MISMATCH"],
+    build: (r) => pkg(styled(one(r, "Wrong types", [
+      text2(r, `<p><img src="${R}photo.png" alt="A photo" /><img src="${R}scan.jpg" alt="A scan" /></p>`)
+    ]), "educablue"), {
+      "content/resources/photo.png": `<!doctype html><title>404 Not Found</title><h1>Not Found</h1>
+`,
+      "content/resources/scan.jpg": png([90, 160, 90])
+    })
+  },
+  {
+    id: "edge/empty-resource",
+    seed: 1031,
+    description: "An image and a PDF of zero bytes, as an interrupted upload leaves them. Both are referenced.",
+    tags: ["v4", "resources", "theme:nova"],
+    opens: true,
+    warnings: ["EMPTY_RESOURCE"],
+    build: (r) => pkg(styled(one(r, "Empty files", [
+      text2(r, `<p><img src="${R}empty.png" alt="Nothing" /></p><p><a href="${R}empty.pdf">Notes (PDF)</a></p>`)
+    ]), "nova"), { "content/resources/empty.png": new Uint8Array, "content/resources/empty.pdf": new Uint8Array })
+  },
+  {
+    id: "edge/pasted-from-word",
+    seed: 1032,
+    description: "Text pasted from Word: conditional comments, o:p elements, mso- styles, and an image that only exists on the disk of the author (file:///).",
+    tags: ["v4", "html", "theme:base"],
+    opens: true,
+    warnings: ["LOCAL_FILE_REFERENCE"],
+    build: (r) => pkg(one(r, "Pasted from Word", [
+      text2(r, `<!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/></o:OfficeDocumentSettings></xml><![endif]-->
+<p class="MsoNormal" style="margin-bottom:0cm;mso-fareast-language:ES"><span lang="ES" style="mso-ansi-language:ES">Las mareas&nbsp;“vivas”<o:p></o:p></span></p>
+<p class="MsoNormal"><img src="file:///C:/Users/docente/AppData/Local/Temp/msohtmlclip1/01/clip_image002.png" alt="Mareas" width="200" height="100" /></p>`)
+    ]))
+  },
+  {
     id: "invalid/not-a-zip",
     seed: 2001,
     description: "Random bytes with an .elpx extension.",
@@ -2955,6 +3547,177 @@ const CASES = [
         "b.elpx": pkg(one(r, "B", [text2(r, "<p>B</p>")])).bytes
       })
     })
+  },
+  {
+    id: "invalid/empty-file",
+    seed: 2010,
+    description: "A file of zero bytes with an .elpx extension, as an interrupted download leaves it.",
+    tags: ["zip"],
+    opens: false,
+    errors: ["ZIP_INVALID"],
+    build: () => ({ bytes: new Uint8Array })
+  },
+  {
+    id: "invalid/html-instead-of-package",
+    seed: 2011,
+    description: "The HTML of a login page saved as .elpx: what a platform gives when the session has expired.",
+    tags: ["zip"],
+    opens: false,
+    errors: ["ZIP_INVALID"],
+    build: () => ({
+      bytes: new TextEncoder().encode(`<!doctype html>
+<html lang="es">
+<title>Entrar al sitio</title>
+<h1>Su sesión ha caducado</h1>
+</html>
+`)
+    })
+  },
+  {
+    id: "invalid/password-protected",
+    seed: 2012,
+    description: 'A correct package whose entries are encrypted with a password ("elpx").',
+    tags: ["zip", "encrypted"],
+    opens: false,
+    errors: ["ZIP_ENCRYPTED"],
+    build: (r) => ({ bytes: encryptZip(pkg(one(r, "Protected", [text2(r, "<p>Secret</p>")])).bytes, "elpx") })
+  },
+  {
+    id: "invalid/corrupted-resource",
+    seed: 2013,
+    description: "An image changed inside the ZIP after it was written: its bytes do not match its CRC. eXeLearning does not check it and opens the package.",
+    tags: ["zip", "resources"],
+    opens: true,
+    errors: ["ZIP_INVALID"],
+    build: (r) => {
+      const { bytes, project: p } = pkg(one(r, "Corrupted image", [text2(r, `<p><img src="${R}photo.png" alt="A photo" /></p>`)]), { "content/resources/photo.png": png([30, 140, 220]) });
+      return { bytes: patch(bytes, "IHDR", "IHDX"), project: p };
+    }
+  },
+  {
+    id: "invalid/duplicate-entries",
+    seed: 2014,
+    description: "A ZIP with two entries called content.xml and different content: what is opened depends on the reader. eXeLearning takes the last one.",
+    tags: ["zip", "security"],
+    opens: true,
+    errors: ["DUPLICATE_ENTRY"],
+    build: (r) => {
+      const [first, last] = ["First", "Last"].map((t) => one(r, `${t} copy`, [text2(r, `<p>${t}</p>`)]));
+      const bytes = zip({ "content.xm1": contentXml(first), "content.xml": contentXml(last), "content.dtd": DTD() });
+      const latin1 = Buffer.from(bytes).toString("latin1").replaceAll("content.xm1", "content.xml");
+      return { bytes: new Uint8Array(Buffer.from(latin1, "latin1")), project: last };
+    }
+  },
+  {
+    id: "invalid/windows-path-escape",
+    seed: 2015,
+    description: 'An entry that climbs out with backslashes ("..\\..\\evil.txt"): harmless on Linux, outside the folder on Windows.',
+    tags: ["zip", "security"],
+    opens: true,
+    errors: ["UNSAFE_PATH"],
+    build: (r) => {
+      const p = one(r, "Windows zip slip", [text2(r, "<p>Innocent</p>")]);
+      return { bytes: zip({ "content.xml": contentXml(p), "..\\..\\evil.txt": `pwned
+` }) };
+    }
+  },
+  {
+    id: "invalid/empty-content-xml",
+    seed: 2016,
+    description: "content.xml is there, with zero bytes.",
+    tags: ["xml"],
+    opens: false,
+    errors: ["XML_MALFORMED"],
+    build: (r) => ({ bytes: pkg(one(r, "Empty XML", []), {}, "").bytes })
+  },
+  {
+    id: "invalid/control-character",
+    seed: 2017,
+    description: "A vertical tab (U+000B) in the text, as text copied from a PDF or a slide can have. XML 1.0 forbids it, even in CDATA.",
+    tags: ["xml", "escaping"],
+    opens: false,
+    errors: ["XML_MALFORMED"],
+    build: (r) => pkg(one(r, "Control character", [text2(r, "<p>First line\vSecond line</p>")]))
+  },
+  {
+    id: "invalid/encoding-mismatch",
+    seed: 2018,
+    description: "content.xml says UTF-8 and is written in ISO-8859-1. eXeLearning opens it with a replacement character in place of each accented letter.",
+    tags: ["xml", "unicode"],
+    opens: true,
+    errors: ["XML_MALFORMED"],
+    build: (r) => {
+      const p = one(r, "Canci�n", [text2(r, "<p>El ni�o canta.</p>")]);
+      const xml = contentXml(p).replaceAll("Canci�n", "Canción").replaceAll("ni�o", "niño");
+      return { bytes: pkg(p, { "content.xml": new Uint8Array(Buffer.from(xml, "latin1")) }).bytes, project: p };
+    }
+  },
+  {
+    id: "invalid/external-entity",
+    seed: 2019,
+    description: "content.xml declares an external entity (XXE) that names a file outside the package and uses it in a title. The file does not exist; a reader must not look for it.",
+    tags: ["xml", "security"],
+    opens: true,
+    errors: ["EXTERNAL_ENTITY"],
+    build: (r) => {
+      const p = one(r, "External entity", [text2(r, "<p>Innocent</p>")]);
+      const xml = contentXml(p).replace('<!DOCTYPE ode SYSTEM "content.dtd">', '<!DOCTYPE ode SYSTEM "content.dtd" [<!ENTITY outside SYSTEM "file:///elpx-test-corpus/does-not-exist.txt">]>').replace("<pageName>Home</pageName>", "<pageName>&outside;</pageName>");
+      return { bytes: pkg(p, {}, xml).bytes };
+    }
+  },
+  {
+    id: "invalid/wrong-root",
+    seed: 2020,
+    description: "content.xml is well-formed but belongs to another program: its root is <course>, not <ode>. eXeLearning opens it as a project with no pages.",
+    tags: ["xml", "structure"],
+    opens: true,
+    errors: ["MISSING_ROOT"],
+    build: (r) => ({
+      bytes: pkg(one(r, "Wrong root", []), {}, `<?xml version="1.0" encoding="UTF-8"?>
+<course><title>Not an eXeLearning project</title></course>
+`).bytes
+    })
+  },
+  {
+    id: "invalid/missing-block-and-idevice-ids",
+    seed: 2021,
+    description: "A block without <odeBlockId> and an iDevice without <odeIdeviceId>. The page is correct.",
+    tags: ["xml", "structure", "ids"],
+    opens: true,
+    errors: ["MISSING_BLOCK_ID", "MISSING_COMP_BLOCK_ID", "MISSING_IDEVICE_ID"],
+    build: (r) => {
+      const d = { ...text2(r, "<p>Without id</p>"), id: "" };
+      return pkg(project(r, { pp_title: "No block or iDevice id" }, [page(r, "Home", [{ ...block(r, "Text", [d]), id: "" }])]));
+    }
+  },
+  {
+    id: "invalid/missing-idevice-type",
+    seed: 2022,
+    description: "An iDevice without <odeIdeviceTypeName>: nothing says how to show it. eXeLearning takes it for a text.",
+    tags: ["xml", "structure"],
+    opens: true,
+    errors: ["MISSING_IDEVICE_TYPE"],
+    build: (r) => {
+      const p = one(r, "No type", [{ ...text2(r, "<p>What am I?</p>"), type: "" }]);
+      return pkg(p, {}, contentXml(p).replace(`<odeIdeviceTypeName></odeIdeviceTypeName>
+`, ""));
+    }
+  },
+  {
+    id: "invalid/page-cycle",
+    seed: 2023,
+    description: "Two pages, each the parent of the other, beside a correct one. No path reaches them from the root, and a reader that follows parents never ends. eXeLearning drops both without a warning.",
+    tags: ["navigation", "structure"],
+    opens: true,
+    errors: ["PAGE_CYCLE"],
+    build: (r) => {
+      const [a, b] = [newId(r, "page"), newId(r, "page")];
+      return pkg(project(r, { pp_title: "Page cycle" }, [
+        page(r, "Home", [block(r, "Text", [text2(r, "<p>Home</p>")])]),
+        page(r, "Hen", [block(r, "Text", [text2(r, "<p>From an egg</p>")])], { id: a, parent: b }),
+        page(r, "Egg", [block(r, "Text", [text2(r, "<p>From a hen</p>")])], { id: b, parent: a })
+      ]));
+    }
   }
 ];
 function referencedResources(p) {
@@ -3054,6 +3817,48 @@ const PAIRS = [
         game.questionsGame[0].solution = 0;
         return open + encrypt(JSON.stringify(game));
       });
+    }
+  },
+  {
+    id: "pairs/latex-formula-changed",
+    base: "valid/latex-prerendered",
+    description: "One sign changed in a formula, from \\pm to +: the equation loses a solution.",
+    tags: ["latex"],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      const edit = (html) => html.replace(String.raw`-b \pm`, "-b +");
+      d.html = edit(d.html);
+      d.json = JSON.stringify({ ...JSON.parse(d.json), textTextarea: d.html });
+    }
+  },
+  {
+    id: "pairs/remote-video-changed",
+    base: "valid/remote-video",
+    description: "The Dailymotion video replaced by another one: only the id in the address of an iframe changes.",
+    tags: ["remote", "video", "dailymotion"],
+    mutate: (p) => {
+      const d = firstIdevice(p);
+      d.html = d.html.replace("x8qh5hs", "xatdvkq");
+      d.json = d.json.replace("x8qh5hs", "xatdvkq");
+    }
+  },
+  {
+    id: "pairs/subtitle-changed",
+    base: "valid/video-webm-subtitles",
+    description: "A line of the subtitles reworded. The learner reads something else, but only a resource changed, so the fingerprint is the same: see filesChanged.",
+    tags: ["equal", "resources", "subtitles"],
+    repack: (files) => ({
+      ...files,
+      "content/resources/video/clip.vtt": new TextEncoder().encode(VTT.replace("A test pattern.", "A colour chart."))
+    })
+  },
+  {
+    id: "pairs/mathjax-enabled",
+    base: "valid/latex-prerendered",
+    description: "MathJax turned on (pp_addMathJax): the same formulas, drawn by a library instead of as SVG.",
+    tags: ["metadata", "latex", "mathjax"],
+    mutate: (p) => {
+      p.meta.pp_addMathJax = "true";
     }
   },
   {

@@ -1544,6 +1544,493 @@
       }
     },
     {
+      "id": "valid/latex-prerendered",
+      "file": "valid/latex-prerendered.elpx",
+      "category": "valid",
+      "seed": 25,
+      "description": "Formulas in every notation eXeLearning renders (\\(…\\), \\[…\\], $$…$$, a numbered equation and its reference, a matrix, chemistry), beside prices and code that are not formulas. Without MathJax: the export draws them as SVG.",
+      "tags": [
+        "v4",
+        "latex",
+        "theme:zen"
+      ],
+      "sha256": "4dc80d05b7aea2d1ce566aad3f7828e78819812d096b2e6bd0c02598e2c15a07",
+      "size": 3037,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "e6a6a738eb6b08a535c5d48ba0e1028ce15bd865178acae7ea5fc8d4dcb5408c"
+      }
+    },
+    {
+      "id": "valid/latex-mathjax",
+      "file": "valid/latex-mathjax.elpx",
+      "category": "valid",
+      "seed": 26,
+      "description": "The content of valid/latex-prerendered with pp_addMathJax on: the export ships MathJax and keeps the source of the formulas.",
+      "tags": [
+        "v4",
+        "latex",
+        "mathjax",
+        "theme:zen"
+      ],
+      "sha256": "0bd24437ccc8f5b69c32dc6e43f06d95ec197f4b46583acb153bbc8fd7ad8d36",
+      "size": 3030,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "a4f9e7417d795ed435ef4ef57a60af8a370d36ae9269df79e68275da8879f02c"
+      }
+    },
+    {
+      "id": "valid/latex-in-idevices",
+      "file": "valid/latex-in-idevices.elpx",
+      "category": "valid",
+      "seed": 27,
+      "description": "Formulas where a scan of htmlView misses them: in the JSON of a true/false game, in the DataGame of flip cards and XOR-obfuscated in quick questions.",
+      "tags": [
+        "v4",
+        "latex",
+        "json",
+        "datagame",
+        "encrypted",
+        "assessment",
+        "idevice:trueorfalse",
+        "idevice:flipcards",
+        "idevice:quick-questions",
+        "theme:nova"
+      ],
+      "sha256": "41171e6ac0ec7d1e6b2bf0ff30bc1058dfb80a2825590a5521ee141239b2bcdd",
+      "size": 6663,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 3,
+        "ideviceTypes": {
+          "flipcards": 1,
+          "quick-questions": 1,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "07a05072f63ff8786ff8157b8d32b87c6e81832547db0bdd452bd484d6d6f4bb"
+      }
+    },
+    {
+      "id": "valid/mathml-native",
+      "file": "valid/mathml-native.elpx",
+      "category": "valid",
+      "seed": 28,
+      "description": "Formulas written in MathML, not in LaTeX, inline and as a block.",
+      "tags": [
+        "v4",
+        "mathml",
+        "theme:intef"
+      ],
+      "sha256": "9b4d3474948b6b0f10bfdafb7f3128ca8c5ca099c58c3e5cd1ef78ef2904dfd4",
+      "size": 2630,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "9908801406ef52b1962ad2edd5546ac471596c27eb07c56dbc948e3bc27a1ad7"
+      }
+    },
+    {
+      "id": "valid/mermaid",
+      "file": "valid/mermaid.elpx",
+      "category": "valid",
+      "seed": 29,
+      "description": "Mermaid diagrams as the editor saves them, in <pre class=\"mermaid\">: a flowchart with accents and a long label, a sequence, a pie chart and a node with a $$ formula (exelearning#2475). Their arrows are HTML entities.",
+      "tags": [
+        "v4",
+        "mermaid",
+        "latex",
+        "theme:neo"
+      ],
+      "sha256": "83413543139da95bd79f3e953fbb7785ed6999a1e85f3a419afb22508b8481cc",
+      "size": 2843,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "16b8ef73c91c936374556f6a29b3557d6bfd3ae48db8ed943209942439543a75"
+      }
+    },
+    {
+      "id": "valid/video-webm-subtitles",
+      "file": "valid/video-webm-subtitles.elpx",
+      "category": "valid",
+      "seed": 30,
+      "description": "A local WebM (VP9 and Opus) with the MP4 as its alternative source and WebVTT subtitles in a track element.",
+      "tags": [
+        "v4",
+        "resources",
+        "media",
+        "video",
+        "subtitles",
+        "theme:kids"
+      ],
+      "sha256": "1d00f57e2daafb41ba0cb7f167041cea234f08462e400e1cec49a5114f7e4ee6",
+      "size": 398888,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/video/clip.mp4",
+            "content/resources/video/clip.vtt",
+            "content/resources/video/clip.webm"
+          ],
+          "referenced": [
+            "content/resources/video/clip.mp4",
+            "content/resources/video/clip.vtt",
+            "content/resources/video/clip.webm"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "9069441df7693ca4cc8c19d5ba018653ef8ceade7bd8f41bb18b108d500c5be8"
+      }
+    },
+    {
+      "id": "valid/pdf-embedded",
+      "file": "valid/pdf-embedded.elpx",
+      "category": "valid",
+      "seed": 31,
+      "description": "Local PDFs shown in the page and offered as a download: in embed, as the editor inserts them, in an iframe, in an iframe with a #page fragment, in object with a fallback link, and in a link with the download attribute.",
+      "tags": [
+        "v4",
+        "resources",
+        "pdf",
+        "references",
+        "theme:cedec"
+      ],
+      "sha256": "9b1c1067b796f7fd700597b2954a15f960bd7277dff477489e09c61edb676ca8",
+      "size": 5570,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/docs/guide.pdf",
+            "content/resources/docs/map.pdf",
+            "content/resources/docs/timetable.pdf",
+            "content/resources/docs/worksheet.pdf"
+          ],
+          "referenced": [
+            "content/resources/docs/guide.pdf",
+            "content/resources/docs/map.pdf",
+            "content/resources/docs/timetable.pdf",
+            "content/resources/docs/worksheet.pdf"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "a6fdd72b11d911e460056bf0cd85b9c9e2823bf44489d366b90896e7817af0e4"
+      }
+    },
+    {
+      "id": "valid/downloads",
+      "file": "valid/downloads.elpx",
+      "category": "valid",
+      "seed": 32,
+      "description": "The attachments iDevice with the kinds of file teachers attach: docx, ods, csv, pdf, ggb, zip and an .elpx, which is a file to download and not the package to open. Several are ZIPs, and one has its own content.xml.",
+      "tags": [
+        "v4",
+        "idevice:file-attachment",
+        "resources",
+        "downloads",
+        "zip",
+        "theme:educablue"
+      ],
+      "sha256": "f1c845eed809f302b02385ee904f5994cb6de2a582dd90cdd52161ff8aa4e05a",
+      "size": 10234,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 2,
+        "ideviceTypes": {
+          "file-attachment": 1,
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/measures.csv",
+            "content/resources/measures.ods",
+            "content/resources/photos.zip",
+            "content/resources/previous-lesson.elpx",
+            "content/resources/triangle.ggb",
+            "content/resources/worksheet.docx",
+            "content/resources/worksheet.pdf"
+          ],
+          "referenced": [
+            "content/resources/measures.csv",
+            "content/resources/measures.ods",
+            "content/resources/photos.zip",
+            "content/resources/previous-lesson.elpx",
+            "content/resources/triangle.ggb",
+            "content/resources/worksheet.docx",
+            "content/resources/worksheet.pdf"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "9a046f1db9c5eda339dacc34ec079d80ce7f64f699ad86036f082f4ece9ac578"
+      }
+    },
+    {
+      "id": "valid/internal-links",
+      "file": "valid/internal-links.elpx",
+      "category": "valid",
+      "seed": 33,
+      "description": "Links inside the project: to another page (exe-node:), to an anchor of the same page, to an e-mail address, and the link that downloads the source of the project (exe-package:elp).",
+      "tags": [
+        "v4",
+        "links",
+        "navigation",
+        "idevice:download-source-file",
+        "theme:etwinning"
+      ],
+      "sha256": "45c01eee1bf5c1b8261f1204b3ce42da37fd34e6083bec8363f0803f5b9a3fac",
+      "size": 2939,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 2,
+        "idevices": 3,
+        "ideviceTypes": {
+          "download-source-file": 1,
+          "text": 2
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "fdcdc905df264c0c83fe4c3821466a3f5010f84cc660a159f2e9b14c3284b3e2"
+      }
+    },
+    {
+      "id": "valid/remote-video",
+      "file": "valid/remote-video.elpx",
+      "category": "valid",
+      "seed": 34,
+      "description": "Videos of other sites, with the addresses the editor makes from the ones people paste: Dailymotion (with a playlist in the query), Vimeo, YouTube without cookies, Mediateca de EducaMadrid, and a remote WebM in a video element. Tools must keep the addresses; tests must not depend on the sites.",
+      "tags": [
+        "v4",
+        "remote",
+        "video",
+        "iframe",
+        "dailymotion",
+        "vimeo",
+        "youtube",
+        "mediateca",
+        "theme:flux"
+      ],
+      "sha256": "65bffe45e8d014ad5b7b495080d5e07b0369f7fb23f5ea14b739281d4198a5eb",
+      "size": 3143,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 5,
+        "ideviceTypes": {
+          "text": 5
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "fd68561f8eab8665bfbb880df2b6189f2af58d30417df9027674337309311fb3"
+      }
+    },
+    {
+      "id": "valid/remote-embeds",
+      "file": "valid/remote-embeds.elpx",
+      "category": "valid",
+      "seed": 35,
+      "description": "Interactive content of other sites in iframes, as teachers paste it: H5P, PhET, Genially, Scratch, OpenStreetMap and a remote PDF, and a page in the external website iDevice.",
+      "tags": [
+        "v4",
+        "remote",
+        "iframe",
+        "pdf",
+        "idevice:external-website",
+        "theme:universal"
+      ],
+      "sha256": "ef662803e226416f0766d2ea3b34b516947e5e9c62e10f9e8e5ced89577bc404",
+      "size": 3373,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 7,
+        "ideviceTypes": {
+          "external-website": 1,
+          "text": 6
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "37e4bd0e5f769fd38d07cd1c2e5edfeef515e4a877888251634ca4f3ab92373f"
+      }
+    },
+    {
+      "id": "valid/responsive-images",
+      "file": "valid/responsive-images.elpx",
+      "category": "valid",
+      "seed": 36,
+      "description": "Images referenced outside src: the candidates of srcset, a source in picture and a CSS background in a style attribute.",
+      "tags": [
+        "v4",
+        "resources",
+        "references",
+        "srcset",
+        "theme:base"
+      ],
+      "sha256": "738fffddbdcfb1195b340e39ae2d870bb00d858cd58b55d04bd1ce00431734ef",
+      "size": 3801,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/img/beach-2x.png",
+            "content/resources/img/beach-wide.png",
+            "content/resources/img/beach.png",
+            "content/resources/img/sand.png"
+          ],
+          "referenced": [
+            "content/resources/img/beach-2x.png",
+            "content/resources/img/beach-wide.png",
+            "content/resources/img/beach.png",
+            "content/resources/img/sand.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "c4471ea3f85f9c28384c6d3b8a648e51fdd8c502b749b77b1e44fd2ddf34dc6f"
+      }
+    },
+    {
       "id": "edge/cdata-terminator",
       "file": "edge/cdata-terminator.elpx",
       "category": "edge",
@@ -2349,6 +2836,446 @@
       }
     },
     {
+      "id": "edge/subtitles-srt",
+      "file": "edge/subtitles-srt.elpx",
+      "category": "edge",
+      "seed": 1022,
+      "description": "A video with SubRip subtitles (.srt), which the editor accepts and browsers do not read, beside a .vtt of the same name. eXeLearning converts it on save, renames it to avoid the other, and rewrites htmlView but not jsonProperties, which is left pointing at a file that is gone.",
+      "tags": [
+        "v4",
+        "resources",
+        "video",
+        "subtitles",
+        "references",
+        "theme:kids"
+      ],
+      "sha256": "49391430cfb054fbf6dfe609cb9a79bfaf7503cbdb745eb7b4ffd5e108953807",
+      "size": 31300,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/clip.srt",
+            "content/resources/clip.vtt",
+            "content/resources/clip.webm"
+          ],
+          "referenced": [
+            "content/resources/clip.srt",
+            "content/resources/clip.vtt",
+            "content/resources/clip.webm"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "94c54729563b65036d83435947fcf5c212c21ff7ac641afa5e28dec0fc942e74"
+      }
+    },
+    {
+      "id": "edge/resource-without-extension",
+      "file": "edge/resource-without-extension.elpx",
+      "category": "edge",
+      "seed": 1023,
+      "description": "A PDF in an iframe, an image and a sound named asset-<uuid>, with no extension, as old versions of the static editor exported them (exelearning#1933). A server cannot tell their type, so a browser downloads the PDF instead of showing it.",
+      "tags": [
+        "v4",
+        "resources",
+        "filenames",
+        "pdf",
+        "theme:cedec"
+      ],
+      "sha256": "b85ad9466252b17f5a8bb61cd22de310a72ccf8aec1b225ae41b86c9e9b24555",
+      "size": 8053,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/asset-5d0c2b1e-13f4-4a57-9c3e-6b2f0a9d7e11",
+            "content/resources/asset-a3b8f6d0-42c7-4be9-8f15-0c7d9e2a4b66",
+            "content/resources/asset-e9e79be2-7b98-4e8c-8143-91e790c196f8"
+          ],
+          "referenced": [
+            "content/resources/asset-5d0c2b1e-13f4-4a57-9c3e-6b2f0a9d7e11",
+            "content/resources/asset-a3b8f6d0-42c7-4be9-8f15-0c7d9e2a4b66",
+            "content/resources/asset-e9e79be2-7b98-4e8c-8143-91e790c196f8"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "46a4a774e6146ca480d5435941ba11bda3db638657fb740b92a277d999fc7ad7"
+      }
+    },
+    {
+      "id": "edge/mermaid-invalid",
+      "file": "edge/mermaid-invalid.elpx",
+      "category": "edge",
+      "seed": 1024,
+      "description": "A Mermaid diagram with a syntax error (an unclosed node) between two correct ones. The error must not take the others with it; eXeLearning leaves the source of the wrong one on the page.",
+      "tags": [
+        "v4",
+        "mermaid",
+        "theme:neo"
+      ],
+      "sha256": "a9574382bbac2374ce096a1602a5fbfef8c52da0b9b245b6db3f76173b116e8b",
+      "size": 2599,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "4483d52caf37a5137435f1f692ae381f751d9b0a9759ae36db4680b13946ec88"
+      }
+    },
+    {
+      "id": "edge/latex-malformed",
+      "file": "edge/latex-malformed.elpx",
+      "category": "edge",
+      "seed": 1025,
+      "description": "Formulas with mistakes: a brace that is not closed, a command that does not exist, and a \\( without its \\) followed by a correct formula.",
+      "tags": [
+        "v4",
+        "latex",
+        "theme:zen"
+      ],
+      "sha256": "a620ef66db64fc32f5302255ed1b5c6fc7bf5ddacd4efe4eedc4f3339ea1b265",
+      "size": 2588,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "b34945ca0c5f3a41de17de355d34411c80554784eecad0b1c505d117b228e138"
+      }
+    },
+    {
+      "id": "edge/broken-internal-link",
+      "file": "edge/broken-internal-link.elpx",
+      "category": "edge",
+      "seed": 1026,
+      "description": "A link to a page that was deleted: exe-node: with an id no page has. eXeLearning exports it as it is, a link that does nothing.",
+      "tags": [
+        "v4",
+        "links",
+        "navigation",
+        "theme:etwinning"
+      ],
+      "sha256": "0ce4905c7987e0f873769be73d41c1a607ef2158bb7786ed71230485f71a99e0",
+      "size": 2560,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "BROKEN_INTERNAL_LINK"
+        ],
+        "fingerprint": "f712d8e999a2c972d9eb1b0266eb08b8c8e56a01a221d42b2dab804a6dacd2d0"
+      }
+    },
+    {
+      "id": "edge/embedded-web-app",
+      "file": "edge/embedded-web-app.elpx",
+      "category": "edge",
+      "seed": 1027,
+      "description": "A small web app of its own in an iframe. htmlView only names its index.html; the script, the style and the data are named from there, so they look unused and a tool that deletes unused files breaks it.",
+      "tags": [
+        "v4",
+        "resources",
+        "iframe",
+        "scripts",
+        "references",
+        "theme:universal"
+      ],
+      "sha256": "4a6fcfea21d1b4d432b12f9059af44f691cec49dd87da695988a78690184f37d",
+      "size": 3597,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/counter/css/style.css",
+            "content/resources/counter/img/dot.png",
+            "content/resources/counter/index.html",
+            "content/resources/counter/js/app.js"
+          ],
+          "referenced": [
+            "content/resources/counter/index.html"
+          ],
+          "missing": [],
+          "unused": [
+            "content/resources/counter/css/style.css",
+            "content/resources/counter/img/dot.png",
+            "content/resources/counter/js/app.js"
+          ]
+        },
+        "errors": [],
+        "warnings": [
+          "UNUSED_RESOURCE"
+        ],
+        "fingerprint": "2d36fc81adb8182ed63d3ef8aeeed33705d77b92ae4f8b57331b748dde38e72a"
+      }
+    },
+    {
+      "id": "edge/script-embeds",
+      "file": "edge/script-embeds.elpx",
+      "category": "edge",
+      "seed": 1028,
+      "description": "Embeds that are more than an iframe with an address: the X and Instagram codes, which are a quote and a remote script, an iframe with srcdoc, one with an address without protocol, and an image in a data: URI.",
+      "tags": [
+        "v4",
+        "remote",
+        "iframe",
+        "scripts",
+        "theme:flux"
+      ],
+      "sha256": "de95800cc732aabef6e91790c8d477a2b5a73b7d1fcfffa0f49428c5ff787f5c",
+      "size": 3293,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 5,
+        "ideviceTypes": {
+          "text": 5
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "f3136dc509298b168cfd16b48981bf741fff3940e48c4ff58e538578fa10cf18"
+      }
+    },
+    {
+      "id": "edge/insecure-remote",
+      "file": "edge/insecure-remote.elpx",
+      "category": "edge",
+      "seed": 1029,
+      "description": "An iframe, an image and the external website iDevice with http:// addresses: a platform served over HTTPS blocks or upgrades them.",
+      "tags": [
+        "v4",
+        "remote",
+        "iframe",
+        "idevice:external-website",
+        "theme:intef"
+      ],
+      "sha256": "67b118a6271bb6bc6fb8a4c1337a82c1b275170e953efaedd1f04f98f02750fb",
+      "size": 2822,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 2,
+        "ideviceTypes": {
+          "external-website": 1,
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "INSECURE_REMOTE"
+        ],
+        "fingerprint": "26414f9dd85945806c097f99628ffb2d5900093c4c435422d249ae8aedacbc05"
+      }
+    },
+    {
+      "id": "edge/resource-type-mismatch",
+      "file": "edge/resource-type-mismatch.elpx",
+      "category": "edge",
+      "seed": 1030,
+      "description": "Files that are not what their name says: photo.png is the HTML of an error page, as when a download fails, and scan.jpg is a PNG.",
+      "tags": [
+        "v4",
+        "resources",
+        "filenames",
+        "theme:educablue"
+      ],
+      "sha256": "e3bb9968d9347867293ac889f8f8de6530882e7ef49456cc3acb5cacd8564af9",
+      "size": 2985,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/photo.png",
+            "content/resources/scan.jpg"
+          ],
+          "referenced": [
+            "content/resources/photo.png",
+            "content/resources/scan.jpg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "RESOURCE_TYPE_MISMATCH"
+        ],
+        "fingerprint": "2d7ac962c945ae585c4118d0c472f709b0b45e4b2ca10f35ce5316518645082b"
+      }
+    },
+    {
+      "id": "edge/empty-resource",
+      "file": "edge/empty-resource.elpx",
+      "category": "edge",
+      "seed": 1031,
+      "description": "An image and a PDF of zero bytes, as an interrupted upload leaves them. Both are referenced.",
+      "tags": [
+        "v4",
+        "resources",
+        "theme:nova"
+      ],
+      "sha256": "e5c442fe0c26c8754dd712d93c8119ff55be2e2c48c5e2aab4555ef9fb5b8a7e",
+      "size": 2861,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/empty.pdf",
+            "content/resources/empty.png"
+          ],
+          "referenced": [
+            "content/resources/empty.pdf",
+            "content/resources/empty.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "EMPTY_RESOURCE"
+        ],
+        "fingerprint": "f72219e49aaba8b880d315ef0987be3d354167d322ca591841cad62ec7c82fd2"
+      }
+    },
+    {
+      "id": "edge/pasted-from-word",
+      "file": "edge/pasted-from-word.elpx",
+      "category": "edge",
+      "seed": 1032,
+      "description": "Text pasted from Word: conditional comments, o:p elements, mso- styles, and an image that only exists on the disk of the author (file:///).",
+      "tags": [
+        "v4",
+        "html",
+        "theme:base"
+      ],
+      "sha256": "f6556a5ef207f37713f2126b0d43431f00846bde5d3d0bbd2c45910452d504d2",
+      "size": 2841,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [
+          "LOCAL_FILE_REFERENCE"
+        ],
+        "fingerprint": "84a905a71b9f71293dec51b733128386698fdaab07732d273f3f3dd6054304d4"
+      }
+    },
+    {
       "id": "invalid/not-a-zip",
       "file": "invalid/not-a-zip.elpx",
       "category": "invalid",
@@ -2647,6 +3574,486 @@
         "warnings": [],
         "fingerprint": null
       }
+    },
+    {
+      "id": "invalid/empty-file",
+      "file": "invalid/empty-file.elpx",
+      "category": "invalid",
+      "seed": 2010,
+      "description": "A file of zero bytes with an .elpx extension, as an interrupted download leaves it.",
+      "tags": [
+        "zip"
+      ],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_INVALID"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/html-instead-of-package",
+      "file": "invalid/html-instead-of-package.elpx",
+      "category": "invalid",
+      "seed": 2011,
+      "description": "The HTML of a login page saved as .elpx: what a platform gives when the session has expired.",
+      "tags": [
+        "zip"
+      ],
+      "sha256": "60d9c2d97f14448c655ff3d46ad75d089dd3c55c42a9125133450d8b988b7809",
+      "size": 104,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_INVALID"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/password-protected",
+      "file": "invalid/password-protected.elpx",
+      "category": "invalid",
+      "seed": 2012,
+      "description": "A correct package whose entries are encrypted with a password (\"elpx\").",
+      "tags": [
+        "zip",
+        "encrypted"
+      ],
+      "sha256": "ab18788eb5e973ea9c911286629b0d46c682b23fb4cc27454184c54c3d8f8080",
+      "size": 2534,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_ENCRYPTED"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/corrupted-resource",
+      "file": "invalid/corrupted-resource.elpx",
+      "category": "invalid",
+      "seed": 2013,
+      "description": "An image changed inside the ZIP after it was written: its bytes do not match its CRC. eXeLearning does not check it and opens the package.",
+      "tags": [
+        "zip",
+        "resources"
+      ],
+      "sha256": "3b79f645786405cabcba5ef6957ff7cb3b3c57a296d5c158f133bc9255d24232",
+      "size": 2781,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/photo.png"
+          ],
+          "referenced": [
+            "content/resources/photo.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "ZIP_INVALID"
+        ],
+        "warnings": [],
+        "fingerprint": "ec7a0ab6acac16086150d74cf6a0aad429bcc6ec24fa9112388cc58609c507fe"
+      }
+    },
+    {
+      "id": "invalid/duplicate-entries",
+      "file": "invalid/duplicate-entries.elpx",
+      "category": "invalid",
+      "seed": 2014,
+      "description": "A ZIP with two entries called content.xml and different content: what is opened depends on the reader. eXeLearning takes the last one.",
+      "tags": [
+        "zip",
+        "security"
+      ],
+      "sha256": "37239b4aea51f4e6c55599a0566a8655733935be573b31a9c90e1dcb2969dd23",
+      "size": 6276,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "DUPLICATE_ENTRY"
+        ],
+        "warnings": [],
+        "fingerprint": "43725b0d4f7489e00814e024e5cfb4b0b47b6f0a722929edceecbb6cd5b40bdb"
+      }
+    },
+    {
+      "id": "invalid/windows-path-escape",
+      "file": "invalid/windows-path-escape.elpx",
+      "category": "invalid",
+      "seed": 2015,
+      "description": "An entry that climbs out with backslashes (\"..\\..\\evil.txt\"): harmless on Linux, outside the folder on Windows.",
+      "tags": [
+        "zip",
+        "security"
+      ],
+      "sha256": "b7ed8f3d916cff2ea369db01d1c8bca79f8e8dc35b0a8f0d496d448e64ef63cc",
+      "size": 1113,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "UNSAFE_PATH"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/empty-content-xml",
+      "file": "invalid/empty-content-xml.elpx",
+      "category": "invalid",
+      "seed": 2016,
+      "description": "content.xml is there, with zero bytes.",
+      "tags": [
+        "xml"
+      ],
+      "sha256": "3e334a1b556c2f5fd7597bb682e8d8c2145961d957959b695f0f45e78d8ee50d",
+      "size": 1628,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": "v3",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "XML_MALFORMED"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/control-character",
+      "file": "invalid/control-character.elpx",
+      "category": "invalid",
+      "seed": 2017,
+      "description": "A vertical tab (U+000B) in the text, as text copied from a PDF or a slide can have. XML 1.0 forbids it, even in CDATA.",
+      "tags": [
+        "xml",
+        "escaping"
+      ],
+      "sha256": "87913104818907760e0c87204782a77943c68abf3ef73b5543ae8b3b69619f71",
+      "size": 2535,
+      "expected": {
+        "opens": false,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "XML_MALFORMED"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/encoding-mismatch",
+      "file": "invalid/encoding-mismatch.elpx",
+      "category": "invalid",
+      "seed": 2018,
+      "description": "content.xml says UTF-8 and is written in ISO-8859-1. eXeLearning opens it with a replacement character in place of each accented letter.",
+      "tags": [
+        "xml",
+        "unicode"
+      ],
+      "sha256": "4ee78b28f5c1c45d3a418aa562fabc93c747b50fa0f1dec4162a9e543e719cf7",
+      "size": 2507,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "XML_MALFORMED"
+        ],
+        "warnings": [],
+        "fingerprint": "21de1126d15305e0b9a4da7fa0b3a340d0b589245f628bbed12d3e68ca8cbbb0"
+      }
+    },
+    {
+      "id": "invalid/external-entity",
+      "file": "invalid/external-entity.elpx",
+      "category": "invalid",
+      "seed": 2019,
+      "description": "content.xml declares an external entity (XXE) that names a file outside the package and uses it in a title. The file does not exist; a reader must not look for it.",
+      "tags": [
+        "xml",
+        "security"
+      ],
+      "sha256": "2fb3fe3635b647b8ace0a3823db41603270123d634978f59fffc5e15cf362e75",
+      "size": 2568,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "EXTERNAL_ENTITY"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/wrong-root",
+      "file": "invalid/wrong-root.elpx",
+      "category": "invalid",
+      "seed": 2020,
+      "description": "content.xml is well-formed but belongs to another program: its root is <course>, not <ode>. eXeLearning opens it as a project with no pages.",
+      "tags": [
+        "xml",
+        "structure"
+      ],
+      "sha256": "9164a1673521416d681ff4ff95b2d9f8f19ff6df2975cbd68f123f3c8637cec6",
+      "size": 1717,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v3",
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "MISSING_ROOT"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
+      "id": "invalid/missing-block-and-idevice-ids",
+      "file": "invalid/missing-block-and-idevice-ids.elpx",
+      "category": "invalid",
+      "seed": 2021,
+      "description": "A block without <odeBlockId> and an iDevice without <odeIdeviceId>. The page is correct.",
+      "tags": [
+        "xml",
+        "structure",
+        "ids"
+      ],
+      "sha256": "1b354c4247279c82d5c7fbf37a9750219ed88a3bb6963c65a3727ae3d2f92f33",
+      "size": 2486,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "text": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "MISSING_BLOCK_ID",
+          "MISSING_COMP_BLOCK_ID",
+          "MISSING_IDEVICE_ID"
+        ],
+        "warnings": [],
+        "fingerprint": "ac8cf6b894b90aaae1cfb22b632adaad2e4ce91b0afb1a67c68c0861ced0bb80"
+      }
+    },
+    {
+      "id": "invalid/missing-idevice-type",
+      "file": "invalid/missing-idevice-type.elpx",
+      "category": "invalid",
+      "seed": 2022,
+      "description": "An iDevice without <odeIdeviceTypeName>: nothing says how to show it. eXeLearning takes it for a text.",
+      "tags": [
+        "xml",
+        "structure"
+      ],
+      "sha256": "a1e65ac5fb3d41cf48c28fa8e7bc5f3bef5fd2eefd87d7832a9422371346bc2c",
+      "size": 2489,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "MISSING_IDEVICE_TYPE"
+        ],
+        "warnings": [],
+        "fingerprint": "bd1d9f65a5f964ae8045bcb8d097d815cd93aae243b7118fa29547bd482979c8"
+      }
+    },
+    {
+      "id": "invalid/page-cycle",
+      "file": "invalid/page-cycle.elpx",
+      "category": "invalid",
+      "seed": 2023,
+      "description": "Two pages, each the parent of the other, beside a correct one. No path reaches them from the root, and a reader that follows parents never ends. eXeLearning drops both without a warning.",
+      "tags": [
+        "navigation",
+        "structure"
+      ],
+      "sha256": "db425546b90f510c2bd9f1fdf996fef651b8ca0079d6753c7e1fa89c48efd9c6",
+      "size": 2750,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": "v4",
+        "pages": 3,
+        "blocks": 3,
+        "idevices": 3,
+        "ideviceTypes": {
+          "text": 3
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "PAGE_CYCLE"
+        ],
+        "warnings": [],
+        "fingerprint": "217d95665f4b21ae2c1a878cef761b0c7e11d98f55c076f04c1fd621e4b1a62d"
+      }
     }
   ],
   "pairs": [
@@ -2795,6 +4202,90 @@
         "equalIgnoringResourcePaths": false,
         "changes": [
           "changed pages[page-7tekkvkv-pk9ut7fdn].blocks[block-he7zy9yu-zpyyx7j7a].idevices[idevice-i0n7j20x-y7xd01gsm].html"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/latex-formula-changed",
+      "file": "pairs/latex-formula-changed.elpx",
+      "base": "valid/latex-prerendered.elpx",
+      "description": "One sign changed in a formula, from \\pm to +: the equation loses a solution.",
+      "tags": [
+        "latex"
+      ],
+      "sha256": "59766e145f0d392f413dfa76ad8a2d7ac44a8e2120dd6ccc17bab8f7e1d1d777",
+      "size": 3033,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-te8dw6gk-rwbxmlsob].blocks[block-egxvxtw1-5ak47n3yd].idevices[idevice-ltkq93fg-c981i6qa8].html",
+          "changed pages[page-te8dw6gk-rwbxmlsob].blocks[block-egxvxtw1-5ak47n3yd].idevices[idevice-ltkq93fg-c981i6qa8].json"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/remote-video-changed",
+      "file": "pairs/remote-video-changed.elpx",
+      "base": "valid/remote-video.elpx",
+      "description": "The Dailymotion video replaced by another one: only the id in the address of an iframe changes.",
+      "tags": [
+        "remote",
+        "video",
+        "dailymotion"
+      ],
+      "sha256": "349a48afd209a9dbf947631629bb3bed7e421740071b1f791006eec6d3bce8b5",
+      "size": 3143,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed pages[page-qpz5ysr4-5axhy7wcx].blocks[block-jsicwvmb-qjrs1sl3v].idevices[idevice-lt4d4rgr-7bza050ix].html",
+          "changed pages[page-qpz5ysr4-5axhy7wcx].blocks[block-jsicwvmb-qjrs1sl3v].idevices[idevice-lt4d4rgr-7bza050ix].json"
+        ],
+        "filesChanged": []
+      }
+    },
+    {
+      "id": "pairs/subtitle-changed",
+      "file": "pairs/subtitle-changed.elpx",
+      "base": "valid/video-webm-subtitles.elpx",
+      "description": "A line of the subtitles reworded. The learner reads something else, but only a resource changed, so the fingerprint is the same: see filesChanged.",
+      "tags": [
+        "equal",
+        "resources",
+        "subtitles"
+      ],
+      "sha256": "cc6084f3257401308a645db600cb5bffbd748aa57d6d2029e656aa2215fce207",
+      "size": 398888,
+      "expected": {
+        "equal": true,
+        "equalIgnoringResourcePaths": true,
+        "changes": [],
+        "filesChanged": [
+          "content/resources/video/clip.vtt"
+        ]
+      }
+    },
+    {
+      "id": "pairs/mathjax-enabled",
+      "file": "pairs/mathjax-enabled.elpx",
+      "base": "valid/latex-prerendered.elpx",
+      "description": "MathJax turned on (pp_addMathJax): the same formulas, drawn by a library instead of as SVG.",
+      "tags": [
+        "metadata",
+        "latex",
+        "mathjax"
+      ],
+      "sha256": "eeda32c459ba086a882ca1dc983651992d63fd31da92069b616700930a52fdd4",
+      "size": 3038,
+      "expected": {
+        "equal": false,
+        "equalIgnoringResourcePaths": false,
+        "changes": [
+          "changed metadata.pp_addMathJax"
         ],
         "filesChanged": []
       }

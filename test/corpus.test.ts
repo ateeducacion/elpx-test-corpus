@@ -19,6 +19,7 @@ import {
   fingerprint,
   openPackage,
   parseContentXml,
+  resourceReferences,
   resourcesOf,
   stripResourcePaths,
   summarize,
@@ -93,6 +94,162 @@ describe('invalid cases fail for the stated reason', () => {
   test('missing-page-id has no odePageId', () => {
     expect(strFromU8(openPackage(bytesOf('invalid/missing-page-id'))['content.xml'] as Uint8Array)).not.toContain(
       '<odePageId>',
+    );
+  });
+});
+
+describe('invalid cases of the media and structure batch', () => {
+  const raw = (id: string): string => Buffer.from(bytesOf(id)).toString('latin1');
+  const xmlOf = (id: string): string => strFromU8(openPackage(bytesOf(id))['content.xml'] as Uint8Array);
+
+  test('empty-file and html-instead-of-package are not ZIPs', () => {
+    expect(bytesOf('invalid/empty-file').length).toBe(0);
+    expect(raw('invalid/html-instead-of-package')).toStartWith('<!doctype html>');
+    for (const id of ['invalid/empty-file', 'invalid/html-instead-of-package'])
+      expect(() => unzipSync(bytesOf(id))).toThrow();
+  });
+  test('password-protected has the encryption bit in every entry and opens with its password', () => {
+    const view = new DataView(new Uint8Array(bytesOf('invalid/password-protected')).buffer);
+    expect(view.getUint16(6, true) & 1).toBe(1);
+    expect(() => unzipSync(bytesOf('invalid/password-protected'))).toThrow();
+    const file = join(mkdtempSync(join(tmpdir(), 'elpx-corpus-')), 'protected.zip');
+    writeFileSync(file, bytesOf('invalid/password-protected'));
+    const xml = execFileSync('unzip', ['-P', 'elpx', '-p', file, 'content.xml'], { encoding: 'utf8' });
+    expect(xml).toContain('<p>Secret</p>');
+  });
+  test('corrupted-resource has an image that does not match its CRC', () => {
+    const bytes = bytesOf('invalid/corrupted-resource');
+    const photo = openPackage(bytes)['content/resources/photo.png'] as Uint8Array;
+    const view = new DataView(new Uint8Array(bytes).buffer);
+    const at = raw('invalid/corrupted-resource').indexOf('content/resources/photo.png') - 30;
+    expect(view.getUint32(at + 14, true)).not.toBe(Bun.hash.crc32(photo));
+  });
+  test('duplicate-entries has content.xml twice, in the headers and in the directory', () => {
+    expect(raw('invalid/duplicate-entries').split('content.xml').length - 1).toBe(4);
+    expect(summarize(bytesOf('invalid/duplicate-entries')).metadata.pp_title).toBe('Last copy');
+  });
+  test('windows-path-escape climbs out with backslashes, and openPackage refuses it', () => {
+    expect(Object.keys(unzipSync(bytesOf('invalid/windows-path-escape')))).toContain('..\\..\\evil.txt');
+    expect(() => openPackage(bytesOf('invalid/windows-path-escape'))).toThrow(/Unsafe/);
+  });
+  test('empty-content-xml and control-character are not well-formed', () => {
+    expect(xmlOf('invalid/empty-content-xml')).toBe('');
+    expect(xmlOf('invalid/control-character')).toContain('\u000b');
+    for (const id of ['invalid/empty-content-xml', 'invalid/control-character'])
+      expect(() => parseContentXml(xmlOf(id))).toThrow();
+  });
+  test('encoding-mismatch is not UTF-8', () => {
+    const xml = openPackage(bytesOf('invalid/encoding-mismatch'))['content.xml'] as Uint8Array;
+    expect(() => new TextDecoder('utf-8', { fatal: true }).decode(xml)).toThrow();
+    expect(new TextDecoder('iso-8859-1').decode(xml)).toContain('El niño canta.');
+  });
+  test('external-entity declares an entity outside the package and nothing reads it', () => {
+    expect(xmlOf('invalid/external-entity')).toMatch(/<!ENTITY outside SYSTEM "file:/);
+    expect(() => parseContentXml(xmlOf('invalid/external-entity'))).toThrow(/entity/);
+  });
+  test('wrong-root is well-formed and is not an ode', () => {
+    expect(parseContentXml(xmlOf('invalid/wrong-root')).tagName).toBe('course');
+  });
+  test('the missing elements are missing', () => {
+    expect(xmlOf('invalid/missing-block-and-idevice-ids')).not.toMatch(/<ode(Block|Idevice)Id>/);
+    expect(xmlOf('invalid/missing-block-and-idevice-ids')).toContain('<odePageId>');
+    expect(xmlOf('invalid/missing-idevice-type')).not.toContain('odeIdeviceTypeName');
+  });
+  test('page-cycle has two pages that are each the parent of the other', () => {
+    const pages = summarize(bytesOf('invalid/page-cycle')).pages;
+    const [hen, egg] = ['Hen', 'Egg'].map((t) => pages.find((p) => p.title === t));
+    expect([hen?.parent, egg?.parent]).toEqual([egg?.id as string, hen?.id as string]);
+  });
+});
+
+describe('formulas, diagrams, media and embedded content', () => {
+  const entry = (id: string): Entry => index.cases.find((c) => c.id === id) as Entry;
+  const idevices = (id: string) => summarize(bytesOf(id)).pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+  const htmlOf = (id: string): string =>
+    idevices(id)
+      .map((d) => d.html)
+      .join('\n');
+  const file = (id: string, name: string): Uint8Array =>
+    openPackage(bytesOf(id))[`content/resources/${name}`] as Uint8Array;
+
+  test('the two LaTeX cases differ in the MathJax option and not in the content', () => {
+    const [off, on] = ['valid/latex-prerendered', 'valid/latex-mathjax'];
+    expect(htmlOf(off)).toBe(htmlOf(on));
+    expect([off, on].map((id) => summarize(bytesOf(id)).metadata.pp_addMathJax)).toEqual(['false', 'true']);
+    for (const s of ['\\(', '\\[', '$$', '\\begin{equation}', '\\eqref', '\\ce{', '&lt;'])
+      expect(htmlOf(off)).toContain(s);
+  });
+  test('latex-in-idevices hides formulas in JSON and in an encrypted game', () => {
+    const [quiz, , quext] = idevices('valid/latex-in-idevices');
+    expect(quiz?.html).not.toContain('\\(');
+    expect(JSON.parse(quiz?.json ?? '').questionsGame[0].question).toContain('\\(\\sqrt{16} = 4\\)');
+    expect(quext?.html).not.toContain('sum');
+    expect(xor146(unescape(/quext-DataGame js-hidden">([^<]+)</.exec(quext?.html ?? '')?.[1] ?? ''))).toContain('sum');
+  });
+  test('mermaid keeps the source of its diagrams, with $$', () => {
+    expect(htmlOf('valid/mermaid').match(/<pre class="mermaid">/g)).toHaveLength(4);
+    expect(htmlOf('valid/mermaid')).toContain('$$x = \\frac{a}{b}$$');
+  });
+  test('video-webm-subtitles has a real WebM and WebVTT; subtitles-srt has SubRip and no track in .vtt', () => {
+    expect([...file('valid/video-webm-subtitles', 'video/clip.webm').slice(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+    expect(strFromU8(file('valid/video-webm-subtitles', 'video/clip.vtt'))).toStartWith('WEBVTT\n');
+    expect(strFromU8(file('edge/subtitles-srt', 'clip.srt'))).toMatch(/^1\n00:00:00,000 --> /);
+    expect(htmlOf('edge/subtitles-srt')).toMatch(/<track [^>]*clip\.srt"/);
+  });
+  test('downloads carries files of the type they say, and the inner .elpx opens on its own', () => {
+    for (const name of ['worksheet.docx', 'measures.ods', 'triangle.ggb', 'photos.zip'])
+      expect(Object.keys(unzipSync(file('valid/downloads', name))).length).toBeGreaterThan(0);
+    expect(summarize(file('valid/downloads', 'previous-lesson.elpx')).metadata.pp_title).toBe('Previous lesson');
+    expect(summarize(bytesOf('valid/downloads')).metadata.pp_title).toBe('Files to download');
+  });
+  test('internal links point at a page in one case and at none in the other', () => {
+    const target = (id: string): string | undefined => /exe-node:([^"]+)/.exec(htmlOf(id))?.[1];
+    const exists = (id: string): boolean => summarize(bytesOf(id)).pages.some((p) => p.id === target(id));
+    expect([exists('valid/internal-links'), exists('edge/broken-internal-link')]).toEqual([true, false]);
+  });
+  test('remote cases need no file of the package', () => {
+    for (const id of ['valid/remote-video', 'valid/remote-embeds']) {
+      expect(entry(id).expected.resources.referenced).toEqual([]);
+      expect(htmlOf(id)).not.toContain('"http:');
+    }
+    expect(htmlOf('valid/remote-video')).toContain('www.dailymotion.com/embed/video/x8qh5hs?playlist=x82hw1');
+    expect(htmlOf('edge/insecure-remote')).toContain('src="http://');
+  });
+  test('srcset, picture and CSS url() count as references', () => {
+    const names = ['beach-2x', 'beach-wide', 'beach', 'sand'].map((n) => `content/resources/img/${n}.png`);
+    expect(entry('valid/responsive-images').expected.resources.referenced).toEqual(names);
+  });
+  test.each(["'", '"', '&quot;', ''])('url() ends at its quote: %p', (q) => {
+    const [outer, name] = [q === '"' ? "'" : '"', q ? 'a (1).png' : 'a.png'].map((x) => x.replace(' ', '%20'));
+    const html = `<p style=${outer}background: url(${q}{{context_path}}/${name}${q}) no-repeat${outer}>x</p>`;
+    expect(resourceReferences(html, '')).toEqual([`content/resources/${decodeURIComponent(name as string)}`]);
+  });
+  test('embedded-web-app names its own files, which only look unused', () => {
+    const { unused } = entry('edge/embedded-web-app').expected.resources;
+    const page = strFromU8(file('edge/embedded-web-app', 'counter/index.html'));
+    const css = strFromU8(file('edge/embedded-web-app', 'counter/css/style.css'));
+    expect(unused).toHaveLength(3);
+    for (const n of unused) expect(page + css).toContain(n.replace('content/resources/counter/', ''));
+  });
+  test('files that lie about what they are', () => {
+    const { present } = entry('edge/resource-without-extension').expected.resources;
+    expect(present.every((n) => /\/asset-[\da-f-]{36}$/.test(n))).toBe(true);
+    expect(strFromU8(file('edge/resource-type-mismatch', 'photo.png'))).toStartWith('<!doctype html>');
+    expect(file('edge/resource-type-mismatch', 'scan.jpg')[1]).toBe(0x50);
+    expect(file('edge/empty-resource', 'empty.png').length).toBe(0);
+  });
+  test('the other edge cases have their defect', () => {
+    expect(htmlOf('edge/mermaid-invalid')).toContain('A[[[Seed');
+    expect(htmlOf('edge/latex-malformed')).toContain('\\(\\frac{1\\)');
+    expect(htmlOf('edge/pasted-from-word')).toMatch(/<o:p>[\s\S]*src="file:\/\/\//);
+    for (const s of ['<script async', 'srcdoc=', 'src="//', 'src="data:'])
+      expect(htmlOf('edge/script-embeds')).toContain(s);
+  });
+  test('the new cases use every style of eXeLearning 4.0.6', () => {
+    const themes = CASES.flatMap((c) => c.tags.filter((t) => t.startsWith('theme:')).map((t) => [c.id, t.slice(6)]));
+    for (const [id, theme] of themes) expect(summarize(bytesOf(id as string)).metadata.pp_theme).toBe(theme as string);
+    expect([...new Set(themes.map(([, t]) => t))].sort()).toEqual(
+      'base cedec educablue etwinning flux intef kids neo nova universal zen'.split(' '),
     );
   });
 });
@@ -621,6 +778,23 @@ describe('pairs are what they claim', () => {
       JSON.parse(xor146(unescape(/quext-DataGame js-hidden">([^<]+)</.exec(idevice(file)?.html ?? '')?.[1] ?? '')))
         .questionsGame[0].solution;
     expect([solution(p.base), solution(p.file)]).toEqual([1, 0]);
+  });
+  test('subtitle-changed is only visible in filesChanged', () => {
+    const { equal, changes, filesChanged } = pair('pairs/subtitle-changed').expected;
+    expect([equal, changes, filesChanged]).toEqual([true, [], ['content/resources/video/clip.vtt']]);
+  });
+  test('latex-formula-changed, remote-video-changed and mathjax-enabled change what they say', () => {
+    const [f, v, m] = ['latex-formula-changed', 'remote-video-changed', 'mathjax-enabled'].map((n) =>
+      pair(`pairs/${n}`),
+    );
+    expect(idevice(f?.base as string)?.html).toContain('-b \\pm \\sqrt');
+    for (const text of [
+      idevice(f?.file as string)?.html,
+      JSON.parse(idevice(f?.file as string)?.json ?? '').textTextarea,
+    ])
+      expect(text).toContain('-b + \\sqrt');
+    expect(idevice(v?.file as string)?.html).toContain('/embed/video/xatdvkq?playlist=x82hw1');
+    expect(m?.expected.changes).toEqual(['changed metadata.pp_addMathJax']);
   });
   test('image-recompressed changes the bytes of one file and nothing else', () => {
     expect(pair('pairs/image-recompressed').expected).toEqual({
