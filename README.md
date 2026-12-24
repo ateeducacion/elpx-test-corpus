@@ -30,7 +30,9 @@ videos must never change its questions, answers, educational metadata or navigat
   a local video, LOMLOE curriculum declarations (the `lomloe` iDevice, Canary Islands dataset), a 3.0-era
   package and seeded random courses up to 200 pages; formulas in LaTeX (with and without MathJax) and MathML,
   Mermaid diagrams, subtitled video, embedded PDFs, files to download, and videos and activities of other
-  sites, each in a different style of eXeLearning. Three are for trying a platform by hand: Signal Studio
+  sites, each in a different style of eXeLearning; video inside iDevices: the embed codes the video sites
+  give today, an interactive video and six question games on YouTube and Mediateca videos, a 360° viewer
+  with video hotspots, and links that open media in the lightbox. Three are for trying a platform by hand: Signal Studio
   (`preview-isolation`), a probe of what a package's scripts can reach (`script-isolation`) and one page for
   each iDevice, 35 of them graded, to try SCORM (`all-idevices`).
 - **`edge/`** — opens, but stresses readers and writers: `]]>` in content, malformed `jsonProperties`,

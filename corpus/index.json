@@ -2031,6 +2031,428 @@
       }
     },
     {
+      "id": "valid/remote-video-embed-codes",
+      "file": "valid/remote-video-embed-codes.elpx",
+      "category": "valid",
+      "seed": 37,
+      "description": "Videos of other sites with the code the sites give today, pasted as code, so the attributes of the site stay: the Dailymotion test card with the address that names the player (geo.dailymotion.com/player/xtv3w.html?video=xc7eaxq), in the two codes of Dailymotion's documentation, an iframe with a size and a wrapper with percentages; YouTube with si, allow and referrerpolicy; Vimeo as its oEmbed gives it. Then the short links (dai.ly, youtu.be) and the pages of the videos as plain links. The si value is made up.",
+      "tags": [
+        "v4",
+        "remote",
+        "video",
+        "iframe",
+        "links",
+        "dailymotion",
+        "youtube",
+        "vimeo"
+      ],
+      "sha256": "d21576635293224534acf083ed5d37b027f94ba890ea55896e65a6e7d92977e2",
+      "size": 3515,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 5,
+        "ideviceTypes": {
+          "text": 5
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "daaf076af75a6ff1e21bf1dc4b3e132c2563bc261fc66141ddcd19d74487b1c0"
+      }
+    },
+    {
+      "id": "valid/interactive-video-youtube",
+      "file": "valid/interactive-video-youtube.elpx",
+      "category": "valid",
+      "seed": 38,
+      "description": "An interactive video on a YouTube video with all that the editor saves: its strings (i18n), the options, a cover with text and one slide of each kind (text, image, single and multiple choice, dropdown, cloze, match and sortable list). The script of the iDevice runs it; valid/interactive-video lacks the strings.",
+      "tags": [
+        "v4",
+        "idevice:interactive-video",
+        "video",
+        "youtube",
+        "remote",
+        "resources",
+        "assessment"
+      ],
+      "sha256": "3e6925a64590270647aad1f09f388eae480819e503c4ed34f3175764a2097dab",
+      "size": 4781,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "interactive-video": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/rabbit.png"
+          ],
+          "referenced": [
+            "content/resources/rabbit.png"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "4905cc51865da9da0189e4aa520a421944ab4cbfbaad482c65e5229a8c085969"
+      }
+    },
+    {
+      "id": "valid/game-quext-video",
+      "file": "valid/game-quext-video.elpx",
+      "category": "valid",
+      "seed": 39,
+      "description": "Quick questions as the editor saves them, obfuscated: an intro video (YouTube, seconds 5 to 15) and two questions, one about a stretch of a YouTube video (seconds 10 to 20) and one with no media. The editor takes no file of the package for a video question.",
+      "tags": [
+        "v4",
+        "idevice:quick-questions",
+        "datagame",
+        "encrypted",
+        "video",
+        "youtube",
+        "remote",
+        "assessment"
+      ],
+      "sha256": "2f5a680505b1bdc65cf62ddb2f0863e91c88449fc3abe3e6e4db4fb6e91fee6a",
+      "size": 4902,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "quick-questions": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "fa8a3dd146872f952704134f9fe3e911980810ad039119a3e6f71e629b65c000"
+      }
+    },
+    {
+      "id": "valid/game-vquext-video",
+      "file": "valid/game-vquext-video.elpx",
+      "category": "valid",
+      "seed": 40,
+      "description": "Two video tests (quick-questions-video), each on its page, as the editor saves them, obfuscated: one on a YouTube video (seconds 10 to 40, questions at 15 and 25) and one on an MP4 of the package (a question at second 1). The whole game plays one video, which stops at the second of each question.",
+      "tags": [
+        "v4",
+        "idevice:quick-questions-video",
+        "datagame",
+        "encrypted",
+        "video",
+        "youtube",
+        "remote",
+        "resources",
+        "media",
+        "assessment"
+      ],
+      "sha256": "589c6ad0fa1073c76a6856f6cc54a17a1f2dd3d8ce211398c7e1cddc9a013abc",
+      "size": 373648,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 2,
+        "blocks": 2,
+        "idevices": 2,
+        "ideviceTypes": {
+          "quick-questions-video": 2
+        },
+        "resources": {
+          "present": [
+            "content/resources/clip.mp4"
+          ],
+          "referenced": [
+            "content/resources/clip.mp4"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "df666eba1b0e84ae61ed9022023d651bba9834664798e6d3c85e23d9e039ca5a"
+      }
+    },
+    {
+      "id": "valid/game-selecciona-video",
+      "file": "valid/game-selecciona-video.elpx",
+      "category": "valid",
+      "seed": 41,
+      "description": "A multiple choice game (quick-questions-multiple-choice) as the editor saves it, obfuscated: an intro video (YouTube, seconds 5 to 15) and three questions: a stretch of a YouTube video (seconds 10 to 20), a stretch of a video of the Mediateca de EducaMadrid, and one with no media.",
+      "tags": [
+        "v4",
+        "idevice:quick-questions-multiple-choice",
+        "datagame",
+        "encrypted",
+        "video",
+        "youtube",
+        "mediateca",
+        "remote",
+        "assessment"
+      ],
+      "sha256": "ce8efa64c6e8d5443f609b94fea2474a7c3663f73592fbb1ec6a47ebe27fbbc5",
+      "size": 5515,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "quick-questions-multiple-choice": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "237bf27bb65920d1b54dd58384d69656c993fddefa1bd79e34bfc34b8490b5d7"
+      }
+    },
+    {
+      "id": "valid/game-adivina-video",
+      "file": "valid/game-adivina-video.elpx",
+      "category": "valid",
+      "seed": 42,
+      "description": "A guess game as the editor saves it, obfuscated, with two words: the clue of the first is a stretch of a YouTube video (seconds 10 to 20) and the second has only its definition. This game has no intro video, and its editor takes no file of the package for a clue.",
+      "tags": [
+        "v4",
+        "idevice:guess",
+        "datagame",
+        "encrypted",
+        "video",
+        "youtube",
+        "remote",
+        "assessment"
+      ],
+      "sha256": "5cd6215901bd5d8e865807dacd712b55fc78ed179ba92021854cfab10bf6f6d1",
+      "size": 5021,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "guess": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "3a578dd0ed139cbfe034e9e3b11bc8ad06123e4ba4e901a482ae41b8cf5c72d6"
+      }
+    },
+    {
+      "id": "valid/game-mapa-video",
+      "file": "valid/game-mapa-video.elpx",
+      "category": "valid",
+      "seed": 43,
+      "description": "A map as the editor saves it, its data as plain JSON, in the mode that only asks to visit the points: one plays a stretch of a YouTube video (seconds 10 to 20), one a stretch of a video of the Mediateca de EducaMadrid, and one shows a text, which the editor keeps outside the data.",
+      "tags": [
+        "v4",
+        "idevice:map",
+        "datagame",
+        "video",
+        "youtube",
+        "mediateca",
+        "remote",
+        "resources"
+      ],
+      "sha256": "488e9b987ce26c9ae7161895d5c83b5453a98e5bba55de50bbbc3d0e14bf9f5f",
+      "size": 5462,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "map": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/day.svg"
+          ],
+          "referenced": [
+            "content/resources/day.svg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "3b165fa4b885fdae1b67ca7539afc6be9247ee00817a8aaffc810a690b29d986"
+      }
+    },
+    {
+      "id": "valid/game-trivial-video",
+      "file": "valid/game-trivial-video.elpx",
+      "category": "valid",
+      "seed": 44,
+      "description": "A trivia board game as the editor saves it, its data as plain JSON with one letter per field and the answers in Base64. Its two topics hold the same three questions, which the game shuffles: about a stretch of a YouTube video (seconds 10 to 20), about a stretch of a video of the Mediateca de EducaMadrid, which the game plays in a video element, and one with no media.",
+      "tags": [
+        "v4",
+        "idevice:trivial",
+        "datagame",
+        "video",
+        "youtube",
+        "mediateca",
+        "remote",
+        "assessment"
+      ],
+      "sha256": "cf7399b02dff1aa301df7b62928f020ba8b4ac5b9ae12d0ec223f1dd1f817b72",
+      "size": 4240,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "trivial": 1
+        },
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "31252349cac21b399ea749d32407fd7b4cc2262e9f4ace22861dd63323059cbd"
+      }
+    },
+    {
+      "id": "valid/three-sixty-video-hotspots",
+      "file": "valid/three-sixty-video-hotspots.elpx",
+      "category": "valid",
+      "seed": 45,
+      "description": "A 360° panorama with two hotspots that open a video: a WebM of the package and a YouTube address. The viewer shows YouTube, Vimeo and Mediateca addresses in a frame and gives any other address to a video element, so a Dailymotion video has no place here.",
+      "tags": [
+        "v4",
+        "idevice:three-sixty-viewer",
+        "json",
+        "video",
+        "youtube",
+        "remote",
+        "resources",
+        "media"
+      ],
+      "sha256": "b13bc050538cd3c6b263ecbcf2c34183b59f7188ee7d3223b523ecc7aad21db9",
+      "size": 32424,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 1,
+        "ideviceTypes": {
+          "three-sixty-viewer": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/clip.webm",
+            "content/resources/panorama.svg"
+          ],
+          "referenced": [
+            "content/resources/clip.webm",
+            "content/resources/panorama.svg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "c9f2704debe1fb51f3a8486ce6172b2ade0419037fc0c737be8a674526d84ef9"
+      }
+    },
+    {
+      "id": "valid/lightbox-media",
+      "file": "valid/lightbox-media.elpx",
+      "category": "valid",
+      "seed": 46,
+      "description": "Links that open in the lightbox (rel=\"lightbox\"), as the link dialog writes them: to an MP4, an MP3 and an image of the package, to YouTube (page and short link), Vimeo and Mediateca, which the lightbox knows, and to the Dailymotion test card with iframe=true, the way to show any other page in it. The lightbox takes only .mp3 for sound and .mp4, .flv, .ogg and .ogv for video.",
+      "tags": [
+        "v4",
+        "links",
+        "lightbox",
+        "video",
+        "audio",
+        "resources",
+        "media",
+        "remote",
+        "youtube",
+        "vimeo",
+        "mediateca",
+        "dailymotion"
+      ],
+      "sha256": "0d4bd3ea2f24dd28c064dd749731b37fbf6008cbd3d7d285d9c38a11a2b50a7b",
+      "size": 375945,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 1,
+        "blocks": 1,
+        "idevices": 2,
+        "ideviceTypes": {
+          "text": 2
+        },
+        "resources": {
+          "present": [
+            "content/resources/card.png",
+            "content/resources/clip.mp4",
+            "content/resources/tone.mp3"
+          ],
+          "referenced": [
+            "content/resources/card.png",
+            "content/resources/clip.mp4",
+            "content/resources/tone.mp3"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "c76d951455e2be60fe8d15d6e62dfdc3cb30684b5370841a4cd7ebf707df371a"
+      }
+    },
+    {
       "id": "edge/cdata-terminator",
       "file": "edge/cdata-terminator.elpx",
       "category": "edge",

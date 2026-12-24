@@ -732,6 +732,16 @@ const saved = (r: Rng, s: SavedIdevice): Idevice => {
   const html = s.html.replaceAll('{{id}}', id).replace('{{data}}', () => encrypt(fill(s.data)));
   return idevice(id, s.type, html, s.json ? fill(s.json) : '');
 };
+/** An iDevice of `assets/all-idevices.json`, as the editor of 4.0.6 saved it. */
+const savedIdevice = (type: string): SavedIdevice => {
+  const groups = JSON.parse(readFileSync(new URL('../assets/all-idevices.json', import.meta.url), 'utf8')) as Record<
+    string,
+    SavedIdevice[]
+  >;
+  return Object.values(groups)
+    .flat()
+    .find((x) => x.type === type) as SavedIdevice;
+};
 
 const pkg = (p: Project, files: Record<string, string | Uint8Array> = {}, xml = contentXml(p)) => ({
   bytes: zip({
@@ -931,15 +941,15 @@ const attachments = (r: Rng, intro: string, files: ReturnType<typeof DOWNLOADS>)
   );
 };
 
+/** How a saved game says in its page that it is graded, and how it says that it is not: what a `replace` takes. */
+const NOT_GRADED_HTML = [
+  'data-evaluationb="true" data-evaluationid="weather-lab"',
+  'data-evaluationb="false" data-evaluationid=""',
+] as const;
+
 /** A game of `assets/all-idevices.json`, saved by the editor of 4.0.6, with other questions, no files and no grading. */
 const savedGame = (r: Rng, type: string, questions: { [key: string]: unknown }[]): Idevice => {
-  const groups = JSON.parse(readFileSync(new URL('../assets/all-idevices.json', import.meta.url), 'utf8')) as Record<
-    string,
-    SavedIdevice[]
-  >;
-  const s = Object.values(groups)
-    .flat()
-    .find((x) => x.type === type) as SavedIdevice;
+  const s = savedIdevice(type);
   // Each question keeps the fields of the first one that it does not change.
   const edit = (data: unknown): Record<string, unknown> => {
     const game = data as Record<string, unknown>;
@@ -956,7 +966,7 @@ const savedGame = (r: Rng, type: string, questions: { [key: string]: unknown }[]
   const html = s.html
     .replace(/<a href="[^"]*" class="js-hidden [a-z]+-Link(?:Images|Audios)">\d+<\/a>/g, '')
     .replace(/<div class="questionsMedia"[\s\S]*?<\/div>/, '')
-    .replace('data-evaluationb="true" data-evaluationid="weather-lab"', 'data-evaluationb="false" data-evaluationid=""')
+    .replace(...NOT_GRADED_HTML)
     .replace(/<p>[^<]*<\/p>/, '<p>Answer with the help of the formulas.</p>')
     .replace(/(?<=flipcards-DataGame js-hidden">)\{[\s\S]*?\}(?=<\/div>)/, (json) =>
       JSON.stringify({ ...edit(JSON.parse(json)), instructions: '' }),
@@ -979,6 +989,144 @@ const externalWebsite = (r: Rng, url: string): Idevice =>
     `<div id="iframeWebsiteIdevice"><iframe src="${escapeXml(url)}" size="2" width="600" height="300" style="width:100%;"></iframe><div class="iframe-error-message" style="display:none;">Unable to display an iframe loaded over HTTP on a website that uses HTTPS.</div></div>`,
     '',
   );
+
+// ---------- video in iDevices ----------
+
+/** Big Buck Bunny, and the video of the examples of YouTube's player. */
+const YOUTUBE = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+const YOUTUBE_INTRO = 'https://www.youtube.com/watch?v=M7lc1UVf-VE';
+/** A video of the Mediateca of EducaMadrid, the one the editors give as an example. Games play it in a video element. */
+const MEDIATECA = 'https://mediateca.educa.madrid.org/video/3vmgyeluy8c35xzj';
+/** The test card of the corpus on Dailymotion, in the address Dailymotion gives to embed it today: with the player in it. */
+const DAILYMOTION = 'https://geo.dailymotion.com/player/xtv3w.html?video=xc7eaxq';
+
+/** Lowercase letters and digits, as the ids the editors make from the clock and `Math.random()`. */
+const token = (r: Rng, n: number): string =>
+  int(r, 0, 36 ** n - 1)
+    .toString(36)
+    .padStart(n, '0');
+
+type GameData = Record<string, unknown>;
+/**
+ * A game of `assets/all-idevices.json` with other data: `instructions` for its own, `media` for the hidden links to
+ * its files, no grading, and as data what `edit` makes of the saved one, obfuscated or plain as the editor left it.
+ */
+const savedVideoGame = (
+  r: Rng,
+  type: string,
+  instructions: string,
+  media: string,
+  edit: (game: GameData) => GameData,
+): Idevice => {
+  const s = savedIdevice(type);
+  // Map and trivial keep their data as plain JSON in the page.
+  const plain = /(?<=-DataGame js-hidden">)\{[\s\S]*\}(?=<\/div>)/;
+  const was = (s.data ?? JSON.parse(plain.exec(s.html)?.[0] as string)) as GameData;
+  const data = edit({ ...was, isScorm: 0, evaluation: false, evaluationID: '' });
+  const html = s.html
+    .replace(plain, '{{data}}')
+    .replace(/(?<=\{\{data\}\}<\/div>)[\s\S]*?(?=<div class="[a-z]+-bns )/, () => media)
+    .replace(...NOT_GRADED_HTML)
+    .replace(/<p>[^<]*<\/p>/, () => instructions);
+  return saved(r, s.data ? { ...s, html, data } : { ...s, html: html.replace('{{data}}', () => JSON.stringify(data)) });
+};
+
+/** The first question of a saved game with no picture, sound or video: what the editor fills in for a new one. */
+const blankQuestion = (questions: unknown): GameData => ({
+  ...(questions as [GameData])[0],
+  type: 0,
+  url: '',
+  alt: '',
+  audio: '',
+});
+
+const ON_YOUTUBE = { type: 2, url: YOUTUBE, iVideo: 10, fVideo: 20 };
+const ON_MEDIATECA = { type: 2, url: MEDIATECA, iVideo: 1, fVideo: 11 };
+/**
+ * What the question games ask here: about a stretch of YouTube, about one of Mediateca, and with no media. The editor
+ * of every one of them takes a Mediateca address, but the scripts of quick-questions and guess never give it to their
+ * video element (seen in eXeLearning's main branch of 2026-12-22), so those two leave that question out.
+ */
+const VIDEO_QUESTIONS: [
+  question: string,
+  options: string[],
+  solution: number,
+  video: { type?: number; url?: string; iVideo?: number; fVideo?: number },
+][] = [
+  [
+    'What kind of film is this?',
+    ['An animated film', 'A news report', 'A football match', 'A cooking show'],
+    0,
+    ON_YOUTUBE,
+  ],
+  ['Which site serves this clip?', ['YouTube', 'Mediateca de EducaMadrid', 'Vimeo', 'Dailymotion'], 1, ON_MEDIATECA],
+  ['How many seconds are there in a minute?', ['30', '60', '90', '100'], 1, {}],
+];
+const NOT_ON_MEDIATECA = VIDEO_QUESTIONS.filter(([, , , video]) => video !== ON_MEDIATECA);
+
+/** Quick questions on one video, YouTube or a file of the package, which stops at the second of each question. */
+const videoQuestions = (
+  r: Rng,
+  video: string,
+  [start, end]: [number, number],
+  questions: [second: number, question: string, options: string[], solution: number][],
+): Idevice => {
+  const instructions = '<p>Play the video. It stops so that you can answer.</p>';
+  const local = video.startsWith(R);
+  return savedVideoGame(
+    r,
+    'quick-questions-video',
+    instructions,
+    `<a href="${local ? video : '#'}" class="js-hidden vquext-LinkLocalVideo">0</a>`,
+    (game) => ({
+      ...game,
+      idVideoQuExt: video,
+      videoType: local ? 1 : 0,
+      startVideoQuExt: start,
+      endVideoQuExt: end,
+      instructionsExe: escape(instructions),
+      questionsGame: questions.map(([pointVideo, quextion, options, solution]) => ({
+        ...(game.questionsGame as [GameData])[0],
+        id: token(r, 8),
+        pointVideo,
+        quextion,
+        options,
+        solution,
+      })),
+    }),
+  );
+};
+
+/**
+ * The interactive video of `assets/all-idevices.json` on a YouTube video: the strings and options the editor saves,
+ * with a cover, these slides and no grading. The editor repeats the picture of an image slide after the player.
+ */
+const youtubeInteractiveVideo = (
+  r: Rng,
+  video: string,
+  before: string,
+  cover: GameData,
+  slides: GameData[],
+): Idevice => {
+  const s = savedIdevice('interactive-video');
+  const pictures = slides.map((slide, i) =>
+    slide.type === 'image'
+      ? `<p class="exe-interactive-video-img sr-av"><img src="${slide.url}" id="exe-interactive-video-img-${i}" alt="" /></p>`
+      : '',
+  );
+  const html = s.html
+    .replace(/(?<=<a href=")[^"]*">[^<]*/, () => `${video}">${video.split('.').pop()}`)
+    .replace(/\{"slides"[\s\S]*\}(?=\s*<\/script>)/, (json) => {
+      const was = JSON.parse(json) as { scorm: GameData };
+      const data = { ...was, slides, scorm: { ...was.scorm, isScorm: 0 }, scoreNIA: true, ...cover };
+      return JSON.stringify({ ...data, evaluation: false, evaluationID: '' });
+    })
+    // A file of the package also gets a video element, for pages without scripts; a YouTube address does not.
+    .replace(/<p class="sr-av"><video[\s\S]*$/, () => pictures.join(''))
+    .replace(...NOT_GRADED_HTML)
+    .replace(/<p>[^<]*<\/p>/, () => before);
+  return saved(r, { ...s, html });
+};
 
 /** A ZIP protected with a password (the traditional PKWARE cipher, which every unzipper knows), made from another. */
 function encryptZip(bytes: Uint8Array, password: string): Uint8Array {
@@ -2614,6 +2762,453 @@ export const CASES: Case[] = [
           'content/resources/img/sand.png': png([250, 235, 190]),
         },
       ),
+  },
+  {
+    id: 'valid/remote-video-embed-codes',
+    seed: 37,
+    description:
+      "Videos of other sites with the code the sites give today, pasted as code, so the attributes of the site stay: the Dailymotion test card with the address that names the player (geo.dailymotion.com/player/xtv3w.html?video=xc7eaxq), in the two codes of Dailymotion's documentation, an iframe with a size and a wrapper with percentages; YouTube with si, allow and referrerpolicy; Vimeo as its oEmbed gives it. Then the short links (dai.ly, youtu.be) and the pages of the videos as plain links. The si value is made up.",
+    tags: ['v4', 'remote', 'video', 'iframe', 'links', 'dailymotion', 'youtube', 'vimeo'],
+    opens: true,
+    build: (r) => {
+      const policy = 'referrerpolicy="strict-origin-when-cross-origin"';
+      // As the editor serialises the codes: its media plugin (exemedia) writes width and height first, then style,
+      // and allowfullscreen with its name as value. The other attributes keep the order of the site.
+      return pkg(
+        one(r, 'Videos of other sites, as the sites give them', [
+          text(
+            r,
+            `<p><iframe width="640" height="360" frameborder="0" src="${DAILYMOTION}" allowfullscreen="allowfullscreen" allow="autoplay; fullscreen; picture-in-picture; web-share"></iframe></p>`,
+          ),
+          text(
+            r,
+            `<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"><iframe width="100%" height="100%" style="width: 100%; height: 100%; position: absolute; left: 0px; top: 0px; overflow: hidden;" frameborder="0" type="text/html" src="${DAILYMOTION}" allowfullscreen="allowfullscreen" allow="autoplay; web-share">\n  </iframe></div>`,
+          ),
+          text(
+            r,
+            `<p><iframe width="560" height="315" src="https://www.youtube.com/embed/aqz-KE-bpKQ?si=AbCdEfGhIjKlMnOp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ${policy} allowfullscreen="allowfullscreen"></iframe></p>`,
+          ),
+          text(
+            r,
+            `<p><iframe width="480" height="270" src="https://player.vimeo.com/video/76979871?app_id=122963" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" ${policy} title="The New Vimeo Player (You Know, For Videos)"></iframe></p>`,
+          ),
+          text(
+            r,
+            [
+              '<p>The test card on Dailymotion: <a href="https://dai.ly/xc7eaxq">https://dai.ly/xc7eaxq</a> or <a href="https://www.dailymotion.com/video/xc7eaxq">its page</a>.</p>',
+              '<p>Big Buck Bunny on <a href="https://youtu.be/aqz-KE-bpKQ?si=AbCdEfGhIjKlMnOp">YouTube</a>, and the player of <a href="https://vimeo.com/76979871">Vimeo</a>.</p>',
+            ].join('\n'),
+          ),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'valid/interactive-video-youtube',
+    seed: 38,
+    description:
+      'An interactive video on a YouTube video with all that the editor saves: its strings (i18n), the options, a cover with text and one slide of each kind (text, image, single and multiple choice, dropdown, cloze, match and sortable list). The script of the iDevice runs it; valid/interactive-video lacks the strings.',
+    tags: ['v4', 'idevice:interactive-video', 'video', 'youtube', 'remote', 'resources', 'assessment'],
+    opens: true,
+    build: (r) => {
+      const gap = (word: string): string => `<span style="text-decoration: line-through;">${word}</span>`;
+      return pkg(
+        one(r, 'Interactive video on YouTube', [
+          youtubeInteractiveVideo(
+            r,
+            YOUTUBE,
+            '<p>Play the film. It stops for a note, a picture and six questions.</p>',
+            {
+              title: 'Big Buck Bunny',
+              description: '<p>A short film of the Blender Foundation.</p>',
+              coverType: 'text',
+            },
+            [
+              { type: 'text', text: '<p>The film stops here until you press play.</p>', startTime: 3 },
+              { type: 'image', url: `${R}rabbit.png`, description: 'The colour of the rabbit', startTime: 6 },
+              {
+                type: 'singleChoice',
+                question: '<p>What kind of film is this?</p>',
+                answers: [
+                  ['An animated film', 1],
+                  ['A news report', 0],
+                  ['A cooking show', 0],
+                ],
+                startTime: 9,
+              },
+              {
+                type: 'multipleChoice',
+                question: '<p>Which of these are animals?</p>',
+                answers: [
+                  ['A rabbit', 1],
+                  ['A tree', 0],
+                  ['A squirrel', 1],
+                  ['A cloud', 0],
+                ],
+                startTime: 12,
+              },
+              {
+                type: 'dropdown',
+                text: `<p>The rabbit is ${gap('big')} and the butterfly is ${gap('small')}.</p>`,
+                startTime: 15,
+                additionalWords: ['green'],
+              },
+              { type: 'cloze', text: `<p>Big Buck ${gap('Bunny')} is a short film.</p>`, startTime: 18 },
+              {
+                type: 'matchElements',
+                text: '<p>Match each animal with its sound.</p>',
+                startTime: 21,
+                pairs: [
+                  ['Dog', 'Woof'],
+                  ['Cat', 'Meow'],
+                  ['Cow', 'Moo'],
+                ],
+              },
+              {
+                type: 'sortableList',
+                text: '<p>Sort from small to big.</p>',
+                startTime: 24,
+                items: ['Ant', 'Cat', 'Horse'],
+              },
+            ],
+          ),
+        ]),
+        { 'content/resources/rabbit.png': png([190, 190, 200], 320, 180) },
+      );
+    },
+  },
+  {
+    id: 'valid/game-quext-video',
+    seed: 39,
+    description:
+      'Quick questions as the editor saves them, obfuscated: an intro video (YouTube, seconds 5 to 15) and two questions, one about a stretch of a YouTube video (seconds 10 to 20) and one with no media. The editor takes no file of the package for a video question.',
+    tags: ['v4', 'idevice:quick-questions', 'datagame', 'encrypted', 'video', 'youtube', 'remote', 'assessment'],
+    opens: true,
+    build: (r) => {
+      const instructions = '<p>Watch each clip and choose the right answer.</p>';
+      return pkg(
+        one(r, 'Quick questions with video', [
+          savedVideoGame(r, 'quick-questions', instructions, '', (game) => {
+            const blank = blankQuestion(game.questionsGame);
+            return {
+              ...game,
+              idVideo: YOUTUBE_INTRO,
+              startVideo: 5,
+              endVideo: 15,
+              instructionsExe: escape(instructions),
+              questionsGame: NOT_ON_MEDIATECA.map(([question, options, solution, video]) => ({
+                ...blank,
+                ...video,
+                quextion: question,
+                options,
+                solution,
+              })),
+            };
+          }),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'valid/game-vquext-video',
+    seed: 40,
+    description:
+      'Two video tests (quick-questions-video), each on its page, as the editor saves them, obfuscated: one on a YouTube video (seconds 10 to 40, questions at 15 and 25) and one on an MP4 of the package (a question at second 1). The whole game plays one video, which stops at the second of each question.',
+    tags: [
+      'v4',
+      'idevice:quick-questions-video',
+      'datagame',
+      'encrypted',
+      'video',
+      'youtube',
+      'remote',
+      'resources',
+      'media',
+      'assessment',
+    ],
+    opens: true,
+    build: (r) => {
+      const options = ['An animated film', 'A news report', 'A football match', 'A cooking show'];
+      return pkg(
+        project(r, { pp_title: 'Video tests' }, [
+          page(r, 'On YouTube', [
+            block(r, 'Video test', [
+              videoQuestions(
+                r,
+                YOUTUBE,
+                [10, 40],
+                [
+                  [15, 'What kind of film is this?', options, 0],
+                  [25, 'Which site serves this video?', ['Vimeo', 'YouTube', 'Dailymotion', 'Mediateca'], 1],
+                ],
+              ),
+            ]),
+          ]),
+          page(r, 'On a file of the package', [
+            block(r, 'Video test', [
+              videoQuestions(
+                r,
+                `${R}clip.mp4`,
+                [0, 2],
+                [[1, 'What is on the screen?', ['A test pattern', 'A rabbit', 'A map', 'Nothing'], 0]],
+              ),
+            ]),
+          ]),
+        ]),
+        { 'content/resources/clip.mp4': CLIP() },
+      );
+    },
+  },
+  {
+    id: 'valid/game-selecciona-video',
+    seed: 41,
+    description:
+      'A multiple choice game (quick-questions-multiple-choice) as the editor saves it, obfuscated: an intro video (YouTube, seconds 5 to 15) and three questions: a stretch of a YouTube video (seconds 10 to 20), a stretch of a video of the Mediateca de EducaMadrid, and one with no media.',
+    tags: [
+      'v4',
+      'idevice:quick-questions-multiple-choice',
+      'datagame',
+      'encrypted',
+      'video',
+      'youtube',
+      'mediateca',
+      'remote',
+      'assessment',
+    ],
+    opens: true,
+    build: (r) => {
+      const instructions = '<p>Watch each clip, choose the right answer and check it.</p>';
+      return pkg(
+        one(r, 'Multiple choice with video', [
+          savedVideoGame(r, 'quick-questions-multiple-choice', instructions, '', (game) => {
+            const blank = blankQuestion(game.selectsGame);
+            return {
+              ...game,
+              idVideo: YOUTUBE_INTRO,
+              startVideo: 5,
+              endVideo: 15,
+              instructionsExe: escape(instructions),
+              selectsGame: VIDEO_QUESTIONS.map(([question, options, solution, video]) => ({
+                ...blank,
+                ...video,
+                quextion: question,
+                options,
+                solution: 'ABCD'[solution],
+              })),
+            };
+          }),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'valid/game-adivina-video',
+    seed: 42,
+    description:
+      'A guess game as the editor saves it, obfuscated, with two words: the clue of the first is a stretch of a YouTube video (seconds 10 to 20) and the second has only its definition. This game has no intro video, and its editor takes no file of the package for a clue.',
+    tags: ['v4', 'idevice:guess', 'datagame', 'encrypted', 'video', 'youtube', 'remote', 'assessment'],
+    opens: true,
+    build: (r) => {
+      const instructions = '<p>Watch the clip, read the clue and write the word.</p>';
+      const words: [string, string, GameData][] = [
+        ['Bunny', 'A young rabbit, as in the title of this film', ON_YOUTUBE],
+        ['Minute', 'Sixty seconds', {}],
+      ];
+      return pkg(
+        one(r, 'Guess with video', [
+          savedVideoGame(r, 'guess', instructions, '', (game) => ({
+            ...game,
+            instructions,
+            wordsGame: words.map(([word, definition, video]) => ({
+              ...blankQuestion(game.wordsGame),
+              ...video,
+              word,
+              definition,
+            })),
+          })),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'valid/game-mapa-video',
+    seed: 43,
+    description:
+      'A map as the editor saves it, its data as plain JSON, in the mode that only asks to visit the points: one plays a stretch of a YouTube video (seconds 10 to 20), one a stretch of a video of the Mediateca de EducaMadrid, and one shows a text, which the editor keeps outside the data.',
+    tags: ['v4', 'idevice:map', 'datagame', 'video', 'youtube', 'mediateca', 'remote', 'resources'],
+    opens: true,
+    build: (r) => {
+      const media = [
+        `<img src="${R}day.svg" class="js-hidden mapa-ImageMap" data-id="0" />`,
+        '<div class="js-hidden mapa-LinkTextsPoints" data-id="p300000000002"><p>It is colder high in the mountains, so snow stays longer there.</p></div>',
+      ].join('');
+      return pkg(
+        one(r, 'Map with video', [
+          savedVideoGame(r, 'map', '<p>Visit the three points of the valley.</p>', media, (game) => {
+            // The saved points keep their ids; the picture and the sound of two of them give way to a video and its icon.
+            const [picture, note, sound] = game.points as [GameData, GameData, GameData];
+            const film = { type: 1, url: '', alt: '', audio: '', iconType: 5 };
+            return {
+              ...game,
+              points: [
+                {
+                  ...picture,
+                  ...film,
+                  title: 'The film',
+                  video: YOUTUBE,
+                  iVideo: 10,
+                  fVideo: 20,
+                  footer: 'Big Buck Bunny.',
+                },
+                {
+                  ...sound,
+                  ...film,
+                  title: 'The archive',
+                  video: MEDIATECA,
+                  iVideo: 1,
+                  fVideo: 11,
+                  footer: 'A video of the Mediateca.',
+                },
+                note,
+              ],
+              evaluationG: 0,
+              // The question the editor starts with, which this mode does not ask.
+              selectsGame: [
+                {
+                  typeSelect: 0,
+                  numberOptions: 4,
+                  quextion: '',
+                  options: ['', '', '', ''],
+                  solution: '',
+                  solutionWord: '',
+                  percentageShow: 35,
+                  msgError: '',
+                  msgHit: '',
+                  tests: [],
+                  respuesta: '',
+                  numbertests: 0,
+                },
+              ],
+            };
+          }),
+        ]),
+        { 'content/resources/day.svg': readFileSync(new URL('../assets/weather/day.svg', import.meta.url)) },
+      );
+    },
+  },
+  {
+    id: 'valid/game-trivial-video',
+    seed: 44,
+    description:
+      'A trivia board game as the editor saves it, its data as plain JSON with one letter per field and the answers in Base64. Its two topics hold the same three questions, which the game shuffles: about a stretch of a YouTube video (seconds 10 to 20), about a stretch of a video of the Mediateca de EducaMadrid, which the game plays in a video element, and one with no media.',
+    tags: ['v4', 'idevice:trivial', 'datagame', 'video', 'youtube', 'mediateca', 'remote', 'assessment'],
+    opens: true,
+    build: (r) => {
+      const instructions = '<p>Roll the dice, move and answer the question about the clip.</p>';
+      return pkg(
+        one(r, 'Trivia with video', [
+          savedVideoGame(r, 'trivial', instructions, '', (game) => {
+            const [, blank] = (game.temas as [GameData[]])[0];
+            const questions = VIDEO_QUESTIONS.map(([question, options, solution, video]) => ({
+              ...blank,
+              f: video.iVideo ?? 0,
+              o: options,
+              p: video.type ?? 0,
+              q: question,
+              s: btoa(`${question.length}${'ABCD'[solution]}`),
+              u: video.url ?? '',
+              z: video.fVideo ?? 0,
+            }));
+            return {
+              ...game,
+              instructionsExe: instructions,
+              nombresTemas: ['Clips', 'More clips', ...(game.nombresTemas as string[]).slice(2)],
+              temas: [questions, questions],
+            };
+          }),
+        ]),
+      );
+    },
+  },
+  {
+    id: 'valid/three-sixty-video-hotspots',
+    seed: 45,
+    description:
+      'A 360° panorama with two hotspots that open a video: a WebM of the package and a YouTube address. The viewer shows YouTube, Vimeo and Mediateca addresses in a frame and gives any other address to a video element, so a Dailymotion video has no place here.',
+    tags: ['v4', 'idevice:three-sixty-viewer', 'json', 'video', 'youtube', 'remote', 'resources', 'media'],
+    opens: true,
+    build: (r) => {
+      const s = savedIdevice('three-sixty-viewer');
+      const viewer = s.json as { scenes: [{ hotspots: [GameData] }] };
+      const [field] = viewer.scenes;
+      const [station] = field.hotspots;
+      const video = (label: string, yaw: number, src: string): GameData => ({
+        ...station,
+        id: `hs-${token(r, 8)}-${token(r, 4)}`,
+        label,
+        yaw,
+        action: { type: 'video', payload: { src, poster: '' } },
+      });
+      const hotspots = [video('A test pattern', 150, `${R}clip.webm`), video('Big Buck Bunny', 210, YOUTUBE)];
+      return pkg(
+        one(r, '360° panorama with video', [saved(r, { ...s, json: { ...viewer, scenes: [{ ...field, hotspots }] } })]),
+        {
+          'content/resources/panorama.svg': readFileSync(new URL('../assets/weather/panorama.svg', import.meta.url)),
+          'content/resources/clip.webm': CLIP_WEBM(),
+        },
+      );
+    },
+  },
+  {
+    id: 'valid/lightbox-media',
+    seed: 46,
+    description:
+      'Links that open in the lightbox (rel="lightbox"), as the link dialog writes them: to an MP4, an MP3 and an image of the package, to YouTube (page and short link), Vimeo and Mediateca, which the lightbox knows, and to the Dailymotion test card with iframe=true, the way to show any other page in it. The lightbox takes only .mp3 for sound and .mp4, .flv, .ogg and .ogv for video.',
+    tags: [
+      'v4',
+      'links',
+      'lightbox',
+      'video',
+      'audio',
+      'resources',
+      'media',
+      'remote',
+      'youtube',
+      'vimeo',
+      'mediateca',
+      'dailymotion',
+    ],
+    opens: true,
+    build: (r) => {
+      const link = (href: string, label: string): string => `<p><a href="${href}" rel="lightbox">${label}</a></p>`;
+      return pkg(
+        one(r, 'Media in the lightbox', [
+          text(
+            r,
+            [
+              link(`${R}clip.mp4`, 'A test pattern (video)'),
+              link(`${R}tone.mp3`, 'A tone (sound)'),
+              link(`${R}card.png`, 'A card (image)'),
+            ].join('\n'),
+          ),
+          text(
+            r,
+            [
+              link(YOUTUBE, 'Big Buck Bunny on YouTube'),
+              link('https://youtu.be/aqz-KE-bpKQ', 'The same film, by its short link'),
+              link('https://vimeo.com/76979871', 'The player of Vimeo'),
+              link(MEDIATECA, 'A video of the Mediateca'),
+              link(`${DAILYMOTION}&amp;iframe=true&amp;width=640&amp;height=360`, 'The test card on Dailymotion'),
+            ].join('\n'),
+          ),
+        ]),
+        {
+          'content/resources/clip.mp4': CLIP(),
+          'content/resources/tone.mp3': readFileSync(new URL('../assets/tone.mp3', import.meta.url)),
+          'content/resources/card.png': png([20, 30, 70], 426, 240),
+        },
+      );
+    },
   },
 
   // ----- edge: open, but stress readers and writers -----

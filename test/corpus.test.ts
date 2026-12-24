@@ -29,6 +29,19 @@ const corpus = buildAll();
 const index = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as { cases: Entry[]; pairs: PairEntry[] };
 const bytesOf = (id: string): Uint8Array =>
   corpus.get((index.cases.find((c) => c.id === id) as Entry).file) as Uint8Array;
+const entry = (id: string): Entry => index.cases.find((c) => c.id === id) as Entry;
+const idevices = (id: string) => summarize(bytesOf(id)).pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+const htmlOf = (id: string): string =>
+  idevices(id)
+    .map((d) => d.html)
+    .join('\n');
+const file = (id: string, name: string): Uint8Array =>
+  openPackage(bytesOf(id))[`content/resources/${name}`] as Uint8Array;
+/** The data of a game: obfuscated as the editor does it (XOR 146, then escape), or plain JSON. */
+const game = (html: string) => {
+  const raw = /-DataGame js-hidden">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
+  return JSON.parse(raw.startsWith('{') ? raw : xor146(unescape(raw)));
+};
 interface Lomloe {
   lomloeSelections: Record<string, unknown>[];
   lomloeSummaryHtml: string;
@@ -163,15 +176,6 @@ describe('invalid cases of the media and structure batch', () => {
 });
 
 describe('formulas, diagrams, media and embedded content', () => {
-  const entry = (id: string): Entry => index.cases.find((c) => c.id === id) as Entry;
-  const idevices = (id: string) => summarize(bytesOf(id)).pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
-  const htmlOf = (id: string): string =>
-    idevices(id)
-      .map((d) => d.html)
-      .join('\n');
-  const file = (id: string, name: string): Uint8Array =>
-    openPackage(bytesOf(id))[`content/resources/${name}`] as Uint8Array;
-
   test('the two LaTeX cases differ in the MathJax option and not in the content', () => {
     const [off, on] = ['valid/latex-prerendered', 'valid/latex-mathjax'];
     expect(htmlOf(off)).toBe(htmlOf(on));
@@ -261,6 +265,252 @@ describe('formulas, diagrams, media and embedded content', () => {
     expect([...new Set(themes.map(([, t]) => t))].sort()).toEqual(
       'base cedec educablue etwinning flux intef kids neo nova universal zen'.split(' '),
     );
+  });
+});
+
+describe('video in iDevices', () => {
+  const R = '{{context_path}}/content/resources/';
+  const YOUTUBE = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
+  const MEDIATECA = 'https://mediateca.educa.madrid.org/video/';
+  /** The owner's test card on Dailymotion, in the only address that plays it. */
+  const GEO = 'https://geo.dailymotion.com/player/xtv3w.html?video=xc7eaxq';
+  const GAMES = ['quext', 'vquext', 'selecciona', 'adivina', 'mapa', 'trivial'].map((n) => `valid/game-${n}-video`);
+  const CASES_WITH_VIDEO = [
+    'valid/remote-video-embed-codes',
+    'valid/interactive-video-youtube',
+    ...GAMES,
+    'valid/three-sixty-video-hotspots',
+    'valid/lightbox-media',
+  ];
+
+  test('every case is there, has no diagnostics and needs no file that it does not carry', () => {
+    for (const id of CASES_WITH_VIDEO) {
+      const { expected } = entry(id);
+      expect([id, expected.opens, expected.errors, expected.warnings]).toEqual([id, true, [], []]);
+      expect([id, expected.resources.missing, expected.resources.unused]).toEqual([id, [], []]);
+    }
+  });
+
+  test('remote-video-embed-codes has the addresses players give today, and none of remote-video', () => {
+    const html = htmlOf('valid/remote-video-embed-codes');
+    const frames = [...html.matchAll(/<iframe [^>]*src="([^"]+)"/g)].map((m) => m[1] as string);
+    expect(frames).toEqual([
+      GEO,
+      GEO,
+      'https://www.youtube.com/embed/aqz-KE-bpKQ?si=AbCdEfGhIjKlMnOp',
+      'https://player.vimeo.com/video/76979871?app_id=122963',
+    ]);
+    // Dailymotion answers 403 to the address with no player in it, which is also where /embed/video/ leads.
+    expect(html).not.toContain('dailymotion.com/player.html');
+    for (const src of frames) expect(htmlOf('valid/remote-video')).not.toContain(src);
+    // Pasted as code: the attributes of the provider stay, but the media plugin of the editor (exemedia) writes
+    // every iframe again: width and height first, then style, and the boolean attribute with its name as value.
+    expect([...html.matchAll(/<iframe (\w+)="[^"]*" (\w+)=/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(
+      frames.map(() => 'width height'),
+    );
+    expect(html).not.toContain('allowfullscreen=""');
+    expect(html).toContain(
+      '<iframe width="640" height="360" frameborder="0" src="https://geo.dailymotion.com/player/xtv3w.html?video=xc7eaxq" allowfullscreen="allowfullscreen" allow="autoplay; fullscreen; picture-in-picture; web-share">',
+    );
+    expect(html).toContain('referrerpolicy="strict-origin-when-cross-origin" allowfullscreen="allowfullscreen">');
+    expect(html).toMatch(
+      /<div style="position: relative; padding-bottom: 56.25%;[^>]*><iframe width="100%" height="100%" style="width: 100%;/,
+    );
+    // The example of Dailymotion's documentation has a line break inside its iframe, and TinyMCE keeps it.
+    expect(html).toContain('allowfullscreen="allowfullscreen" allow="autoplay; web-share">\n  </iframe></div>');
+    const links = [...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1] as string);
+    expect(links).toEqual([
+      'https://dai.ly/xc7eaxq',
+      'https://www.dailymotion.com/video/xc7eaxq',
+      'https://youtu.be/aqz-KE-bpKQ?si=AbCdEfGhIjKlMnOp',
+      'https://vimeo.com/76979871',
+    ]);
+    expect(entry('valid/remote-video-embed-codes').expected.resources.present).toEqual([]);
+    expect(htmlOf('valid/remote-video')).toContain('https://www.dailymotion.com/embed/video/xc7eaxq');
+  });
+
+  test('interactive-video-youtube has all that the editor saves, and interactive-video still does not', () => {
+    const contents = (id: string) => {
+      const [d] = idevices(id);
+      const json = /id="exe-interactive-video-contents"[^>]*>([\s\S]*?)<\/(?:script|div)>/.exec(d?.html ?? '')?.[1];
+      return { d, data: JSON.parse(json ?? '') };
+    };
+    const { d, data } = contents('valid/interactive-video-youtube');
+    expect(d?.html).toContain('<script id="exe-interactive-video-contents" type="application/json">');
+    expect(d?.html).toContain('<a href="https://www.youtube.com/watch?v=aqz-KE-bpKQ">com/watch?v=aqz-KE-bpKQ</a>');
+    expect(d?.html).not.toContain('<video');
+    expect(data.slides.map((s: { type: string }) => s.type)).toEqual(
+      'text image singleChoice multipleChoice dropdown cloze matchElements sortableList'.split(' '),
+    );
+    const times = data.slides.map((s: { startTime: number }) => s.startTime);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(new Set(times).size).toBe(times.length);
+    expect([data.i18n.cover, data.i18n.start, Object.keys(data.i18n).length]).toEqual(['Cover', 'Start', 40]);
+    expect([data.coverType, data.title, data.ideviceID]).toEqual(['text', 'Big Buck Bunny', d?.id]);
+    expect([data.scorm.isScorm, data.evaluation, data.scoreNIA]).toEqual([0, false, true]);
+    const image = data.slides[1].url as string;
+    expect(image).toBe(`${R}rabbit.png`);
+    expect(d?.html).toContain(`<img src="${image}" id="exe-interactive-video-img-1" alt="" />`);
+    expect([...file('valid/interactive-video-youtube', 'rabbit.png').slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+    // The published case is the thin one: its script reads `i18n.cover` and finds no `i18n`.
+    expect(Object.keys(contents('valid/interactive-video').data)).toEqual(['slides', 'ideviceID']);
+  });
+
+  // Only the script of selecciona plays a Mediateca video: the other two show an empty video element.
+  test.each([
+    ['quext', 'questionsGame', 'QuExt', ['youtube', 'plain'], [0, 1]],
+    ['selecciona', 'selectsGame', 'Selecciona', ['youtube', 'mediateca', 'plain'], ['A', 'B', 'B']],
+    ['adivina', 'wordsGame', 'Adivina', ['youtube', 'plain'], ['Bunny', 'Minute']],
+  ])('game-%s-video asks about a stretch of video and with no media', (name, list, type, kinds, answers) => {
+    const [d, ...rest] = idevices(`valid/game-${name}-video`);
+    expect(rest).toEqual([]);
+    // Obfuscated: a plain-text scan sees no address.
+    expect(d?.html).not.toMatch(/youtube|mediateca/);
+    const data = game(d?.html ?? '');
+    expect([data.typeGame, data.id, data.isScorm, data.evaluation]).toEqual([type, d?.id, 0, false]);
+    expect(Object.keys(data.msgs).length).toBeGreaterThan(50);
+    const questions: {
+      type: number;
+      url: string;
+      iVideo: number;
+      fVideo: number;
+      solution?: number | string;
+      word?: string;
+    }[] = data[list as string];
+    // The right answer: the place of the option, its letter, or the word to guess.
+    expect(questions.map((q) => q.solution ?? q.word)).toEqual(answers as (number | string)[]);
+    const kind = (url: string): string =>
+      url.startsWith(MEDIATECA) ? 'mediateca' : YOUTUBE.test(url) ? 'youtube' : `unknown: ${url}`;
+    expect(questions.map((q) => (q.type === 2 ? kind(q.url) : 'plain'))).toEqual(kinds as string[]);
+    for (const q of questions) {
+      if (q.type === 2) {
+        // The editors refuse a video question that starts at second 0.
+        expect(q.iVideo).toBeGreaterThan(0);
+        expect(q.fVideo).toBeGreaterThan(q.iVideo);
+      } else expect([q.type, q.url, q.iVideo, q.fVideo]).toEqual([0, '', 0, 0]);
+    }
+    expect(entry(`valid/game-${name}-video`).expected.resources.present).toEqual([]);
+  });
+
+  test('quext and selecciona start with an intro video; adivina has none to offer', () => {
+    for (const name of ['quext', 'selecciona']) {
+      const data = game(htmlOf(`valid/game-${name}-video`));
+      expect(data.idVideo).toMatch(YOUTUBE);
+      expect(data.idVideo).not.toBe(data[name === 'quext' ? 'questionsGame' : 'selectsGame'][0].url);
+      expect(data.endVideo).toBeGreaterThan(data.startVideo);
+    }
+    expect(game(htmlOf('valid/game-adivina-video'))).not.toHaveProperty('idVideo');
+  });
+
+  test('game-vquext-video has one game on a YouTube video and one on a file of the package', () => {
+    const games = idevices('valid/game-vquext-video').map((d) => ({ html: d.html, data: game(d.html) }));
+    const [youtube, local] = games as [(typeof games)[0], (typeof games)[0]];
+    expect(games).toHaveLength(2);
+    expect([youtube.data.videoType, local.data.videoType]).toEqual([0, 1]);
+    expect(games.map((g) => g.data.questionsGame.map((q: { solution: number }) => q.solution))).toEqual([[0, 1], [0]]);
+    expect(youtube.data.idVideoQuExt).toMatch(YOUTUBE);
+    expect(youtube.html).toContain('<a href="#" class="js-hidden vquext-LinkLocalVideo">0</a>');
+    expect(local.data.idVideoQuExt).toBe(`${R}clip.mp4`);
+    expect(local.html).toContain(`<a href="${R}clip.mp4" class="js-hidden vquext-LinkLocalVideo">0</a>`);
+    for (const { data } of games) {
+      const { startVideoQuExt: start, endVideoQuExt: end, questionsGame: questions } = data;
+      expect(end).toBeGreaterThan(start);
+      expect(questions.length).toBeGreaterThan(0);
+      // The editor refuses a question at the first or the last second of the stretch.
+      for (const q of questions) expect(q.pointVideo > start && q.pointVideo < end).toBe(true);
+      expect(new Set(questions.map((q: { id: string }) => q.id)).size).toBe(questions.length);
+      expect(Object.keys(data.msgs).length).toBeGreaterThan(50);
+    }
+    expect(entry('valid/game-vquext-video').expected.resources.present).toEqual(['content/resources/clip.mp4']);
+    expect(strFromU8(file('valid/game-vquext-video', 'clip.mp4').slice(4, 8))).toBe('ftyp');
+  });
+
+  test('game-mapa-video has two points that play a video and one that shows a text', () => {
+    const [d] = idevices('valid/game-mapa-video');
+    const data = game(d?.html ?? '');
+    expect([data.typeGame, data.version, data.evaluationG, data.id]).toEqual(['Mapa', 3, 0, d?.id]);
+    const [youtube, mediateca, text] = data.points;
+    expect(data.points.map((p: { type: number }) => p.type)).toEqual([1, 1, 2]);
+    expect(youtube.video).toMatch(YOUTUBE);
+    expect(mediateca.video).toStartWith(MEDIATECA);
+    // 5 is the icon of a video; the author chooses it apart from what the point holds.
+    for (const p of [youtube, mediateca]) expect([p.iconType, p.fVideo > p.iVideo]).toEqual([5, true]);
+    // The editor moves the text of a point out of the data.
+    expect(text.eText).toBe('');
+    expect(d?.html).toMatch(new RegExp(`<div class="js-hidden mapa-LinkTextsPoints" data-id="${text.id}"><p>`));
+    expect(d?.html).toContain(`<img src="${data.url}" class="js-hidden mapa-ImageMap" data-id="0" />`);
+    expect(entry('valid/game-mapa-video').expected.resources.present).toEqual(['content/resources/day.svg']);
+  });
+
+  test('game-trivial-video asks the same three questions in both of its topics', () => {
+    const [d] = idevices('valid/game-trivial-video');
+    const data = game(d?.html ?? '');
+    expect([data.typeGame, data.numeroTemas, data.temas.length]).toEqual(['Trivial', 2, 2]);
+    // The editor always saves both, and the game shuffles the questions of a topic.
+    expect([data.optionsRamdon, data.answersRamdon]).toEqual([true, true]);
+    expect(data.temas[1]).toEqual(data.temas[0]);
+    // One letter per field: p is the kind of question, u the address, f and z the first and last second.
+    const [youtube, mediateca, plain] = data.temas[0];
+    expect(data.temas[0].map((q: { p: number }) => q.p)).toEqual([2, 2, 0]);
+    expect(youtube.u).toMatch(YOUTUBE);
+    expect(mediateca.u).toStartWith(MEDIATECA);
+    for (const q of [youtube, mediateca]) expect(q.f > 0 && q.z > q.f).toBe(true);
+    expect([plain.u, plain.f, plain.z]).toEqual(['', 0, 0]);
+    // The answer is not readable: the length of the question and the letter of the option, in Base64.
+    expect(data.temas[0].map((q: { s: string }) => atob(q.s))).toEqual(
+      data.temas[0].map((q: { q: string }, i: number) => `${q.q.length}${'ABB'[i]}`),
+    );
+  });
+
+  test('three-sixty-video-hotspots opens a file of the package and a YouTube video from its panorama', () => {
+    const [d] = idevices('valid/three-sixty-video-hotspots');
+    const { scenes, ideviceId } = JSON.parse(d?.json ?? '');
+    const videos = scenes[0].hotspots.filter((h: { action: { type: string } }) => h.action.type === 'video');
+    expect(ideviceId).toBe(d?.id);
+    expect(videos.map((h: { action: { payload: unknown } }) => h.action.payload)).toEqual([
+      { src: `${R}clip.webm`, poster: '' },
+      { src: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', poster: '' },
+    ]);
+    expect(scenes[0].hotspots).toHaveLength(videos.length);
+    expect(new Set(scenes[0].hotspots.map((h: { id: string }) => h.id)).size).toBe(videos.length);
+    expect(entry('valid/three-sixty-video-hotspots').expected.resources.present).toEqual(
+      ['clip.webm', 'panorama.svg'].map((n) => `content/resources/${n}`),
+    );
+    // The viewer knows YouTube, Vimeo, Mediateca and files: it would give a Dailymotion address to a video element.
+    expect(d?.json).not.toContain('dailymotion');
+  });
+
+  test('lightbox-media links to a video, a sound and an image of the package, and to four sites', () => {
+    const html = htmlOf('valid/lightbox-media');
+    const links = [...html.matchAll(/<a href="([^"]+)" rel="lightbox"/g)].map((m) => m[1] as string);
+    expect(html.match(/<a /g)).toHaveLength(links.length);
+    expect(links).toEqual([
+      `${R}clip.mp4`,
+      `${R}tone.mp3`,
+      `${R}card.png`,
+      'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+      'https://youtu.be/aqz-KE-bpKQ',
+      'https://vimeo.com/76979871',
+      'https://mediateca.educa.madrid.org/video/3vmgyeluy8c35xzj',
+      // The lightbox knows no Dailymotion: `iframe=true` makes it show the address in a frame of that size.
+      `${GEO}&amp;iframe=true&amp;width=640&amp;height=360`,
+    ]);
+    expect(entry('valid/lightbox-media').expected.resources.present).toEqual(
+      ['card.png', 'clip.mp4', 'tone.mp3'].map((n) => `content/resources/${n}`),
+    );
+    expect(strFromU8(file('valid/lightbox-media', 'clip.mp4').slice(4, 8))).toBe('ftyp');
+    // MPEG-1 Layer III with no ID3 tag: the first bytes are the header of a frame.
+    expect([...file('valid/lightbox-media', 'tone.mp3').slice(0, 2)]).toEqual([0xff, 0xfb]);
+  });
+
+  test('the test card of Dailymotion is where a site video fits, and in no game', () => {
+    const withCard = CASES_WITH_VIDEO.filter((id) =>
+      idevices(id).some((d) => {
+        const hidden = /-DataGame js-hidden">[^<{]/.test(d.html) ? JSON.stringify(game(d.html)) : '';
+        return `${d.html}${d.json}${hidden}`.includes('xc7eaxq');
+      }),
+    );
+    expect(withCard).toEqual(['valid/remote-video-embed-codes', 'valid/lightbox-media']);
   });
 });
 

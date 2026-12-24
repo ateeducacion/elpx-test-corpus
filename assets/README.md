@@ -25,6 +25,17 @@ ffmpeg -f lavfi -i "testsrc2=size=320x180:rate=25" -f lavfi -i "sine=frequency=4
   -map_metadata -1 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact clip.webm
 ```
 
+## tone.mp3
+
+One second of a 440 Hz tone: MPEG-1 Layer III, mono, 44.1 kHz at 32 kbit/s, with no ID3 tag and no Xing header.
+It is for `valid/lightbox-media`: the lightbox of eXeLearning plays only `.mp3` as sound, and an MP3 encoder does
+not fit in a few lines of JS as the WAV writer does. Generated with FFmpeg 9.1; no third-party content.
+
+```bash
+ffmpeg -f lavfi -i "sine=frequency=440:sample_rate=44100" -t 1 -c:a libmp3lame -b:a 32k -ac 1 \
+  -map_metadata -1 -fflags +bitexact -flags:a +bitexact -id3v2_version 0 -write_xing 0 tone.mp3
+```
+
 ## Signal Studio
 
 `studio.css` and `studio-poster.svg` are original artwork for `valid/preview-isolation`.
