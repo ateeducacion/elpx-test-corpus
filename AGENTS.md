@@ -8,12 +8,13 @@ A shared test corpus of eXeLearning `.elpx` packages, with expected results, for
 - `src/cases.ts` — every case: id, seed, description, tags, expected `opens`, errors and warnings, and a
   `build(rng)` that returns the bytes and, when it has one, the project model. Also `PAIRS`: a base case
   plus a `mutate(project)` and/or `repack(files)` that makes one known change. iDevice helpers (`text`,
-  `trueOrFalse`, `flipcards`, `quext`, `interactiveVideo`) write the shapes eXeLearning 4 writes.
+  `trueOrFalse`, `flipcards`, `quext`, `interactiveVideo`) write the shapes eXeLearning 4 writes; `savedIdevice`,
+  `savedVideoGame` and `youtubeInteractiveVideo` start from what the editor saved (`assets/all-idevices.json`).
 - `src/elpx.ts` — seeded RNG (mulberry32), ids, the project model, the `content.xml` writer (v4 and the
   3.0-era v3) and the deterministic ZIP.
 - `src/legacy.ts` — the writer of eXeLearning 2.x packages (`contentv3.xml`) and its iDevice helpers.
 - `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS. `assets/` — media that cannot be
-  written in pure JS (the MP4), committed with its provenance.
+  written in pure JS (the MP4, the WebM, the MP3), committed with its provenance.
 - `src/summary.ts` — `openPackage` (unwrap, nested, rejects unsafe paths), `summarize`, `fingerprint`,
   `compare`, `changedPaths`, `stripResourcePaths`, `resourcesOf`. This is the semantic contract other tools test against.
 - `src/corpus.ts` — turns cases into files, `corpus/index.json` and `corpus/README.md`.
