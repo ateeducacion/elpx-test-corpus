@@ -21,6 +21,9 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Codecov upload via OIDC, no secret token
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,7 +41,13 @@ jobs:
       - run: bun run typecheck
       # Byte-for-byte: proves corpus/ is up to date and reproducible on another machine and time zone.
       - run: bun run check:corpus
-      - run: bun test
+      - run: bun test --coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          files: coverage/lcov.info
+          disable_search: true
+          use_oidc: true
+          fail_ci_if_error: false
 
   upstream:
     name: eXeLearning round trip

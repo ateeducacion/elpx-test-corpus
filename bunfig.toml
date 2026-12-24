@@ -1,8 +1,8 @@
 [test]
 coverageReporter = ["text", "lcov"]
 coverageSkipTestFiles = true
-# cli.ts is exercised in a subprocess (test/cli.test.ts), which coverage cannot see.
-coveragePathIgnorePatterns = ["test/**", "src/cli.ts", "node_modules/**"]
+# cli.ts is exercised in a subprocess (test/cli.test.ts), which coverage cannot see. dist/ is src/ compiled.
+coveragePathIgnorePatterns = ["test/**", "src/cli.ts", "dist/**", "node_modules/**"]
 
 # Lint (bun lint): Bun's defaults (ESLint and typescript-eslint recommended) plus these.
 [lint]

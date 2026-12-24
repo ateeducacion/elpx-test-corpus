@@ -1,6 +1,11 @@
 # elpx-test-corpus
 
 [![CI](https://github.com/ateeducacion/elpx-test-corpus/actions/workflows/ci.yml/badge.svg)](https://github.com/ateeducacion/elpx-test-corpus/actions/workflows/ci.yml)
+[![Verified with eXeLearning](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fateeducacion%2Felpx-test-corpus%2Fmain%2F.github%2Fworkflows%2Fci.yml&search=%27%28v%5Cd%5B%5Cd.%5D%2A%29%27&replace=%241&label=verified%20with%20eXeLearning)](https://github.com/ateeducacion/elpx-test-corpus/blob/main/test/upstream.test.ts)
+[![Weekly run against eXeLearning main](https://img.shields.io/github/actions/workflow/status/ateeducacion/elpx-test-corpus/ci.yml?event=schedule&label=eXeLearning%20main%20%28weekly%29)](https://github.com/ateeducacion/elpx-test-corpus/actions/workflows/ci.yml?query=event%3Aschedule)
+[![Cases](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fateeducacion%2Felpx-test-corpus%2Fmain%2Fcorpus%2Findex.json&query=%24.cases.length&label=cases&color=blue)](corpus/README.md)
+[![Coverage](https://codecov.io/gh/ateeducacion/elpx-test-corpus/graph/badge.svg)](https://codecov.io/gh/ateeducacion/elpx-test-corpus)
+[![Release](https://img.shields.io/github/v/release/ateeducacion/elpx-test-corpus)](https://github.com/ateeducacion/elpx-test-corpus/releases/latest)
 
 A shared set of [eXeLearning](https://github.com/exelearning/exelearning) projects (`.elpx`) for testing
 the tools that read, write and transform them: valid files, invalid files and edge cases, each with its
