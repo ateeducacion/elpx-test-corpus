@@ -134,6 +134,9 @@ Codes in **bold** are the ones eXeLearning's own `ode-xml-validator.ts` uses; ke
 repository) must refuse, although eXeLearning may open them. They are not in `cases` because the answer depends
 on what the tool does: one that only reads the project may accept them.
 
+`opens` says what eXeLearning 4 does today, not that it should: refusing these packages in the editor too would be
+better for most of them. A platform must check them anyway, because a ZIP can be made without the editor.
+
 ```jsonc
 {
   "id": "hostile/server-script",
