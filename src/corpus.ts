@@ -5,6 +5,7 @@ import { strToU8, unzipSync } from 'fflate';
 
 import { type Case, CASES, category, type Pair, PAIRS, referencedResources } from './cases.ts';
 import { contentXml, rng, zip } from './elpx.ts';
+import { ENTRY_NAMES, type EntryName, HOSTILE, type Hostile, type Refusal } from './hostile.ts';
 import {
   changedPaths,
   detectVariant,
@@ -63,6 +64,28 @@ export interface PairEntry {
     /** Package files added, removed or with different bytes, content.xml aside. */
     filesChanged: string[];
   };
+}
+
+export interface HostileEntry {
+  id: string;
+  file: string;
+  seed: number;
+  description: string;
+  tags: string[];
+  sha256: string;
+  size: number;
+  expected: {
+    /** eXeLearning 4 imports it. */
+    opens: boolean;
+    /** Why a platform that extracts packages must refuse it. */
+    refuse: Refusal;
+  };
+}
+
+/** corpus/entry-names.json. */
+export interface EntryNames {
+  schemaVersion: number;
+  names: EntryName[];
 }
 
 export const SCHEMA_VERSION = 1;
@@ -127,8 +150,27 @@ export function build(c: Case): { entry: Entry; bytes: Uint8Array } {
   };
 }
 
+export function buildHostile(h: Hostile): { entry: HostileEntry; bytes: Uint8Array } {
+  const bytes = h.build(rng(h.seed));
+  const { id, seed, description, tags, opens, refuse } = h;
+  const file = `${id}.elpx`;
+  return {
+    bytes,
+    entry: {
+      id,
+      file,
+      seed,
+      description,
+      tags,
+      sha256: sha256(bytes),
+      size: bytes.length,
+      expected: { opens, refuse },
+    },
+  };
+}
+
 /** corpus/README.md: the cases at a glance, for people browsing the repository. */
-function table(entries: Entry[], pairs: PairEntry[]): string {
+function table(entries: Entry[], pairs: PairEntry[], hostile: HostileEntry[]): string {
   const cell = (s: string): string => s.replaceAll('|', '\\|');
   const rows = entries.map((e) => {
     const x = e.expected;
@@ -154,6 +196,18 @@ function table(entries: Entry[], pairs: PairEntry[]): string {
     ...pairs.map(
       (p) =>
         `| [${p.id}](${p.file}) | [${p.base.replace(/\.[a-z]+$/, '')}](${p.base}) | ${cell(p.description)} | ${p.expected.equal ? 'yes' : 'no'} | ${p.expected.equalIgnoringResourcePaths ? 'yes' : 'no'} |`,
+    ),
+    '',
+    '## Hostile',
+    '',
+    'Packages that a platform that extracts and serves them must refuse, although eXeLearning may open them.',
+    '[entry-names.json](entry-names.json) has the names of files that must be accepted or refused.',
+    '',
+    '| Package | What it is | Opens in eXeLearning | Refuse because |',
+    '| --- | --- | --- | --- |',
+    ...hostile.map(
+      (h) =>
+        `| [${h.id}](${h.file}) | ${cell(h.description)} | ${h.expected.opens ? 'yes' : 'no'} | ${h.expected.refuse} |`,
     ),
     '',
   ].join('\n');
@@ -196,7 +250,7 @@ export function buildPair(pair: Pair): { entry: PairEntry; bytes: Uint8Array } {
   };
 }
 
-/** The whole corpus in memory: index.json, README.md and every file, keyed by path under corpus/. */
+/** The whole corpus in memory: index.json, entry-names.json, README.md and every file, keyed by path under corpus/. */
 export function buildAll(): Map<string, Uint8Array> {
   const out = new Map<string, Uint8Array>();
   const entries = CASES.map((c) => {
@@ -209,8 +263,18 @@ export function buildAll(): Map<string, Uint8Array> {
     out.set(entry.file, bytes);
     return entry;
   });
-  const index = { schemaVersion: SCHEMA_VERSION, generator: 'elpx-test-corpus', cases: entries, pairs };
-  out.set('index.json', new TextEncoder().encode(`${JSON.stringify(index, null, 2)}\n`));
-  out.set('README.md', new TextEncoder().encode(table(entries, pairs)));
+  const hostile = HOSTILE.map((h) => {
+    const { entry, bytes } = buildHostile(h);
+    out.set(entry.file, bytes);
+    return entry;
+  });
+  const json = (value: object): Uint8Array => strToU8(`${JSON.stringify(value, null, 2)}\n`);
+  const names: EntryNames = { schemaVersion: SCHEMA_VERSION, names: ENTRY_NAMES };
+  out.set(
+    'index.json',
+    json({ schemaVersion: SCHEMA_VERSION, generator: 'elpx-test-corpus', cases: entries, pairs, hostile }),
+  );
+  out.set('entry-names.json', json(names));
+  out.set('README.md', strToU8(table(entries, pairs, hostile)));
   return out;
 }

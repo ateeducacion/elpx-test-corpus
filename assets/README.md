@@ -56,6 +56,7 @@ export EXELEARNING_DIR=/path/to/exelearning
 bun scripts/player.ts valid/preview-isolation assets/studio-player.zip
 bun scripts/player.ts valid/script-isolation assets/script-isolation-player.zip
 bun scripts/player.ts valid/all-idevices assets/all-idevices-player.zip
+bun scripts/player.ts valid/small-export assets/small-export-player.zip
 bun run generate
 ```
 

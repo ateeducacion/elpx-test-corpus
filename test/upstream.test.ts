@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { strFromU8 } from 'fflate';
 
 import { type Case, CASES } from '../src/cases.ts';
-import { buildAll, type Entry } from '../src/corpus.ts';
+import { buildAll, type Entry, type HostileEntry } from '../src/corpus.ts';
 import { type Project, rng, zip } from '../src/elpx.ts';
 import {
   compare,
@@ -97,8 +97,25 @@ function expectImported(c: Entry, input: Uint8Array, output: Uint8Array): void {
 
 describe.skipIf(!EXE)('eXeLearning round trip', () => {
   const corpus = buildAll();
-  const { cases } = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as { cases: Entry[] };
+  const { cases, hostile } = JSON.parse(strFromU8(corpus.get('index.json') as Uint8Array)) as {
+    cases: Entry[];
+    hostile: HostileEntry[];
+  };
   const dir = mkdtempSync(join(tmpdir(), 'elpx-corpus-upstream-'));
+
+  test.each(hostile.map((h) => [h.id, h] as const))(
+    '%s',
+    (_, h) => {
+      const input = join(dir, h.file.replaceAll('/', '_'));
+      writeFileSync(input, corpus.get(h.file) as Uint8Array);
+      const run = spawnSync('bun', ['run', 'src/cli/index.ts', 'elp:export', input, `${input}.out.elpx`, 'elpx'], {
+        cwd: EXE,
+        encoding: 'utf8',
+      });
+      expect(run.status === 0).toBe(h.expected.opens);
+    },
+    60_000,
+  );
 
   test.each(cases.map((c) => [c.id, c] as const))(
     '%s',

@@ -20,6 +20,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [valid/preview-isolation](valid/preview-isolation.elpx) | Signal Studio, three graded lessons with theme and text scripts, local video and audio, and YouTube. | yes | 3 / 6 |  |
 | [valid/script-isolation](valid/script-isolation.elpx) | A read-only probe of what a package can reach on the platform that shows it, and six ways a package can run a script. | yes | 2 / 2 |  |
 | [valid/all-idevices](valid/all-idevices.elpx) | Every iDevice of eXeLearning 4.0.6 (51 types), one per page, as its editor saved it. The 35 that can be graded report to SCORM with the same weight and count in the progress report. | yes | 57 / 57 |  |
+| [valid/small-export](valid/small-export.elpx) | A small course with all that eXeLearning exports: three pages, theme, libraries and thumbnail. Two graded activities, a true or false and a guess game, on a page each. | yes | 3 / 3 |  |
 | [valid/lomloe-es-cn](valid/lomloe-es-cn.elpx) | A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe. | yes | 1 / 2 |  |
 | [valid/lomloe-interdisciplinary](valid/lomloe-interdisciplinary.elpx) | An interdisciplinary declaration: criterios of two materias of 1.º ESO (Biología y Geología, Matemáticas) in one lomloe iDevice, one of them marked partial. | yes | 1 / 1 |  |
 | [valid/lomloe-teacher-only](valid/lomloe-teacher-only.elpx) | The curriculum declaration in a teacher-only block: learners do not see it, tools must keep it. | yes | 1 / 2 |  |
@@ -101,6 +102,7 @@ described in [docs/expected-results.md](../docs/expected-results.md).
 | [invalid/corrupted-resource](invalid/corrupted-resource.elpx) | An image changed inside the ZIP after it was written: its bytes do not match its CRC. eXeLearning does not check it and opens the package. | yes | 1 / 1 | ❌ RESOURCE_CORRUPTED |
 | [invalid/duplicate-entries](invalid/duplicate-entries.elpx) | A ZIP with two entries called content.xml and different content: what is opened depends on the reader. eXeLearning takes the last one. | yes | 0 / 0 | ❌ DUPLICATE_ENTRY |
 | [invalid/windows-path-escape](invalid/windows-path-escape.elpx) | An entry that climbs out with backslashes ("..\..\evil.txt"): harmless on Linux, outside the folder on Windows. | yes | 0 / 0 | ❌ UNSAFE_PATH |
+| [invalid/absolute-path](invalid/absolute-path.elpx) | An entry with an absolute path ("/tmp/…"): a tool that does not check it writes outside its folder. | yes | 0 / 0 | ❌ UNSAFE_PATH |
 | [invalid/empty-content-xml](invalid/empty-content-xml.elpx) | content.xml is there, with zero bytes. | no | 0 / 0 | ❌ XML_MALFORMED |
 | [invalid/control-character](invalid/control-character.elpx) | A vertical tab (U+000B) in the text, as text copied from a PDF or a slide can have. XML 1.0 forbids it, even in CDATA. | no | 1 / 1 | ❌ XML_MALFORMED |
 | [invalid/encoding-mismatch](invalid/encoding-mismatch.elpx) | content.xml says UTF-8 and is written in ISO-8859-1. eXeLearning opens it with a replacement character in place of each accented letter. | yes | 1 / 1 | ❌ ENCODING_MISMATCH |
@@ -136,3 +138,17 @@ A case and a variant of it with one known change, for tools that compare or tran
 | [pairs/oa-sin-metacognicion](pairs/oa-sin-metacognicion.elpx) | [valid/oa-sin-evaluacion](valid/oa-sin-evaluacion.elpx) | The same OA without its reflection on learning: OA-004 goes from PASS to REVIEW, and nothing else changes. | no | no |
 | [pairs/sa-sin-metacognicion](pairs/sa-sin-metacognicion.elpx) | [valid/sa-instrumentos-fuera](valid/sa-instrumentos-fuera.elpx) | The same SA without its reflection on learning: SA-008 goes from PASS to REVIEW, and nothing else changes. | no | no |
 | [pairs/portada-otra-area](pairs/portada-otra-area.elpx) | [valid/oa-sin-evaluacion](valid/oa-sin-evaluacion.elpx) | The cover names another area (Matemáticas) than the one the curriculum declaration marks (Conocimiento del Medio). | no | no |
+
+## Hostile
+
+Packages that a platform that extracts and serves them must refuse, although eXeLearning may open them.
+[entry-names.json](entry-names.json) has the names of files that must be accepted or refused.
+
+| Package | What it is | Opens in eXeLearning | Refuse because |
+| --- | --- | --- | --- |
+| [hostile/server-script](hostile/server-script.elpx) | A PHP file among the libraries: a server that runs it hands over the platform. This one only prints a text. | yes | SERVER_SCRIPT |
+| [hostile/server-config](hostile/server-config.elpx) | A .htaccess file that tells Apache to run the text files of the package as PHP. | yes | SERVER_CONFIG |
+| [hostile/deep-path](hostile/deep-path.elpx) | A file inside 21 folders. Real courses nest up to 6, and each folder is made on disk without counting as a file. | yes | PATH_TOO_DEEP |
+| [hostile/symlink](hostile/symlink.elpx) | An entry that is a symbolic link to a path outside the package. A tool that makes the link reads or writes there. The path does not exist. | yes | SYMLINK |
+| [hostile/compression-bomb](hostile/compression-bomb.elpx) | 64 MB of zeros in a ZIP of less than 100 KB: about a thousand times larger once extracted. | yes | COMPRESSION_BOMB |
+| [hostile/false-size](hostile/false-size.elpx) | An entry that says it has 10 bytes and has 32 MB: a limit that trusts the ZIP headers does not see it. Count the bytes while extracting. | yes | FALSE_SIZE |

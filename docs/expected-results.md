@@ -128,6 +128,48 @@ Codes in **bold** are the ones eXeLearning's own `ode-xml-validator.ts` uses; ke
 | `ORPHAN_PAGE`                                                                                             | warning  | `odeParentPageId` points at no page.                                                            |
 | `NO_PAGES`                                                                                                | warning  | The project has no pages.                                                                       |
 
+## Hostile packages
+
+`index.json` also has `hostile`: packages that a platform which extracts and serves them (an LMS, a CMS, a
+repository) must refuse, although eXeLearning may open them. They are not in `cases` because the answer depends
+on what the tool does: one that only reads the project may accept them.
+
+`opens` says what eXeLearning 4 does today, not that it should: refusing these packages in the editor too would be
+better for most of them. A platform must check them anyway, because a ZIP can be made without the editor.
+
+```jsonc
+{
+  "id": "hostile/server-script",
+  "file": "hostile/server-script.elpx",
+  "seed": 3001,
+  "description": "…",
+  "tags": ["security", "names"],
+  "sha256": "…",
+  "size": 2655,
+  "expected": {
+    "opens": true, // eXeLearning 4 imports it
+    "refuse": "SERVER_SCRIPT", // why a platform must refuse it
+  },
+}
+```
+
+| Reason             | Meaning                                                                         |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `SERVER_SCRIPT`    | A file that a web server can run: PHP, CGI, ASP, JSP.                           |
+| `SERVER_CONFIG`    | A file that configures a web server or PHP: `.htaccess`, `web.config`.          |
+| `PATH_TOO_DEEP`    | More than 20 folders. Real courses nest up to 6.                                |
+| `SYMLINK`          | An entry that is a symbolic link.                                               |
+| `COMPRESSION_BOMB` | It is hundreds of times larger once extracted.                                  |
+| `FALSE_SIZE`       | An entry with more bytes than its header says: count them while extracting.     |
+| `UNSAFE_PATH`      | A name that is absolute, climbs out or is not portable. See `invalid/zip-slip`. |
+
+A platform should also refuse the `invalid` cases with the tag `security`. A path that climbs out is an error for
+every tool, so it is there and not here.
+
+**`entry-names.json`** has `{ "name", "refuse", "why" }` for names of files in a ZIP: `refuse` is a reason of the
+table, or `null` when the name must be accepted. It tests the function that decides without making a ZIP. A tool
+may be stricter with names that are not in it.
+
 ## Semantic fingerprint
 
 `summarize()` in `src/summary.ts` reduces a package to what learners and teachers see:
