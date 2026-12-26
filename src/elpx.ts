@@ -155,11 +155,14 @@ const DEFLATED = /\.(css|csv|dtd|htm|html|js|json|map|mjs|ncx|opf|svg|txt|xhtml|
 // without changing the time zone of whoever imports this module.
 const MTIME = new Date(2026, 0, 1);
 
-/** A byte-for-byte reproducible ZIP: fixed order (as given), fixed timestamps, fixed levels. */
-export function zip(files: Record<string, string | Uint8Array>): Uint8Array {
+/** A byte-for-byte reproducible ZIP: fixed order (as given), fixed timestamps, fixed levels. `options` is for one entry. */
+export function zip(files: Record<string, string | Uint8Array>, options: Record<string, ZipOptions> = {}): Uint8Array {
   const entries: Record<string, [Uint8Array, ZipOptions]> = {};
   for (const [name, body] of Object.entries(files)) {
-    entries[name] = [typeof body === 'string' ? strToU8(body) : body, { level: DEFLATED.test(name) ? 6 : 0 }];
+    entries[name] = [
+      typeof body === 'string' ? strToU8(body) : body,
+      { level: DEFLATED.test(name) ? 6 : 0, ...options[name] },
+    ];
   }
   return zipSync(entries, { mtime: MTIME });
 }

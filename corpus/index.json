@@ -658,6 +658,53 @@
       }
     },
     {
+      "id": "valid/small-export",
+      "file": "valid/small-export.elpx",
+      "category": "valid",
+      "seed": 304,
+      "description": "A small course with all that eXeLearning exports: three pages, theme, libraries and thumbnail. Two graded activities, a true or false and a guess game, on a page each.",
+      "tags": [
+        "v4",
+        "idevice:text",
+        "idevice:trueorfalse",
+        "idevice:guess",
+        "export",
+        "resources",
+        "assessment",
+        "scorm"
+      ],
+      "sha256": "1aef20330880d5e55c24cdd6c538c9f24acb46c2c48501b02e6e3045c44dd91f",
+      "size": 370270,
+      "expected": {
+        "opens": true,
+        "valid": true,
+        "variant": "v4",
+        "pages": 3,
+        "blocks": 3,
+        "idevices": 3,
+        "ideviceTypes": {
+          "guess": 1,
+          "text": 1,
+          "trueorfalse": 1
+        },
+        "resources": {
+          "present": [
+            "content/resources/rainbow.svg",
+            "content/resources/storm.svg"
+          ],
+          "referenced": [
+            "content/resources/rainbow.svg",
+            "content/resources/storm.svg"
+          ],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [],
+        "warnings": [],
+        "fingerprint": "d2af78e0b510b8644306e924dee3b149323d1a4b79ac7c6603eb08c3903fb826"
+      }
+    },
+    {
       "id": "valid/lomloe-es-cn",
       "file": "valid/lomloe-es-cn.elpx",
       "category": "valid",
@@ -4198,6 +4245,39 @@
       }
     },
     {
+      "id": "invalid/absolute-path",
+      "file": "invalid/absolute-path.elpx",
+      "category": "invalid",
+      "seed": 2024,
+      "description": "An entry with an absolute path (\"/tmp/…\"): a tool that does not check it writes outside its folder.",
+      "tags": [
+        "zip",
+        "security"
+      ],
+      "sha256": "ac7b5e6f186693974fa1a4774ee451534bcb79ba3e45ee741b92bf7a17ce6d98",
+      "size": 1141,
+      "expected": {
+        "opens": true,
+        "valid": false,
+        "variant": null,
+        "pages": 0,
+        "blocks": 0,
+        "idevices": 0,
+        "ideviceTypes": {},
+        "resources": {
+          "present": [],
+          "referenced": [],
+          "missing": [],
+          "unused": []
+        },
+        "errors": [
+          "UNSAFE_PATH"
+        ],
+        "warnings": [],
+        "fingerprint": null
+      }
+    },
+    {
       "id": "invalid/empty-content-xml",
       "file": "invalid/empty-content-xml.elpx",
       "category": "invalid",
@@ -4889,6 +4969,106 @@
           "changed pages[page-etzvn1ob-qmofsfee0].blocks[block-fa4xs3id-kpoj9s4lw].idevices[idevice-02f7idd2-482zkofrl].json"
         ],
         "filesChanged": []
+      }
+    }
+  ],
+  "hostile": [
+    {
+      "id": "hostile/server-script",
+      "file": "hostile/server-script.elpx",
+      "seed": 3001,
+      "description": "A PHP file among the libraries: a server that runs it hands over the platform. This one only prints a text.",
+      "tags": [
+        "security",
+        "names"
+      ],
+      "sha256": "d6dbfd5cdcb6a25a34487d90572076e06418024ac2745e8e6ef5621e2638eaac",
+      "size": 2655,
+      "expected": {
+        "opens": true,
+        "refuse": "SERVER_SCRIPT"
+      }
+    },
+    {
+      "id": "hostile/server-config",
+      "file": "hostile/server-config.elpx",
+      "seed": 3002,
+      "description": "A .htaccess file that tells Apache to run the text files of the package as PHP.",
+      "tags": [
+        "security",
+        "names"
+      ],
+      "sha256": "13bd490f02c8fc1e8fd1ca8fca72ac0041cec19f88fbcd6638cd848afcaab81d",
+      "size": 2691,
+      "expected": {
+        "opens": true,
+        "refuse": "SERVER_CONFIG"
+      }
+    },
+    {
+      "id": "hostile/deep-path",
+      "file": "hostile/deep-path.elpx",
+      "seed": 3003,
+      "description": "A file inside 21 folders. Real courses nest up to 6, and each folder is made on disk without counting as a file.",
+      "tags": [
+        "security",
+        "names"
+      ],
+      "sha256": "05957370df525e6efc7bace4cb2092e1e5a636e40aca8b4f42f06f53aaed4aad",
+      "size": 2715,
+      "expected": {
+        "opens": true,
+        "refuse": "PATH_TOO_DEEP"
+      }
+    },
+    {
+      "id": "hostile/symlink",
+      "file": "hostile/symlink.elpx",
+      "seed": 3004,
+      "description": "An entry that is a symbolic link to a path outside the package. A tool that makes the link reads or writes there. The path does not exist.",
+      "tags": [
+        "security",
+        "zip"
+      ],
+      "sha256": "d903d4e1fb0fbb39da84eb9b70c7a07259aadbc698a4f68b5e01ddd87e4d0d0b",
+      "size": 2691,
+      "expected": {
+        "opens": true,
+        "refuse": "SYMLINK"
+      }
+    },
+    {
+      "id": "hostile/compression-bomb",
+      "file": "hostile/compression-bomb.elpx",
+      "seed": 3005,
+      "description": "64 MB of zeros in a ZIP of less than 100 KB: about a thousand times larger once extracted.",
+      "tags": [
+        "security",
+        "zip",
+        "size"
+      ],
+      "sha256": "4176724bc1b6b23bf4f41504936acd20289c355e74272b23904f2c35651dc367",
+      "size": 68154,
+      "expected": {
+        "opens": true,
+        "refuse": "COMPRESSION_BOMB"
+      }
+    },
+    {
+      "id": "hostile/false-size",
+      "file": "hostile/false-size.elpx",
+      "seed": 3006,
+      "description": "An entry that says it has 10 bytes and has 32 MB: a limit that trusts the ZIP headers does not see it. Count the bytes while extracting.",
+      "tags": [
+        "security",
+        "zip",
+        "size"
+      ],
+      "sha256": "8beba5e5bebfe7feac44260d7b69b0dc11e3556cccefeff0f80adb0254c65709",
+      "size": 35403,
+      "expected": {
+        "opens": true,
+        "refuse": "FALSE_SIZE"
       }
     }
   ]

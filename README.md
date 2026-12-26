@@ -53,6 +53,10 @@ videos must never change its questions, answers, educational metadata or navigat
   XOR-obfuscated game), a reworded question, a teacher-only block exposed, pages moved or reordered, a
   changed license, a declared criterio removed or marked partial; and changes that must _not_ count: a repacked ZIP, a recompressed image, a renamed file.
 
+- **`hostile/`** — packages that a platform which extracts and serves them must refuse, although eXeLearning opens
+  them: a server script, a server configuration file, a symbolic link, 21 folders, a compression bomb and a false
+  size. `corpus/entry-names.json` has the file names to accept and to refuse. [Details →](docs/expected-results.md#hostile-packages)
+
 Expected results for every file are in [`corpus/index.json`](corpus/index.json):
 whether eXeLearning opens it, counts, resources (present, referenced, missing, unused), diagnostic codes,
 and a **semantic fingerprint** of its content. [Format and codes →](docs/expected-results.md)
@@ -87,6 +91,8 @@ for (const p of pairs) {
   expect(myDiff(readCorpusFile(p.base), readCorpusFile(p.file)).hasChanges).toBe(!p.expected.equal);
 }
 ```
+
+A platform that extracts packages has two more lists: `loadIndex().hostile` and `loadEntryNames().names`.
 
 From the command line:
 

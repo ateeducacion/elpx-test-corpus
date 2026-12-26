@@ -2248,6 +2248,47 @@ export const CASES: Case[] = [
     },
   },
   {
+    id: 'valid/small-export',
+    seed: 304,
+    description:
+      'A small course with all that eXeLearning exports: three pages, theme, libraries and thumbnail. Two graded activities, a true or false and a guess game, on a page each.',
+    tags: ['v4', 'idevice:text', 'idevice:trueorfalse', 'idevice:guess', 'export', 'resources', 'assessment', 'scorm'],
+    opens: true,
+    build: (r) => {
+      const asset = (name: string): Buffer => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      const welcome = page(r, 'Rain and rainbows', [
+        block(r, 'Before you start', [
+          text(
+            r,
+            `<p>After the rain, look for the rainbow on the side away from the sun. Then try the two activities.</p><p><img src="${R}rainbow.svg" alt="A rainbow in the sky" width="160" height="160"></p>`,
+          ),
+        ]),
+      ]);
+      const activity = (title: string, type: string): Page =>
+        page(r, title, [block(r, title, [saved(r, savedIdevice(type))])], { parent: welcome.id });
+      return pkg(
+        project(
+          r,
+          {
+            pp_title: 'Rain and rainbows',
+            pp_author: 'elpx-test-corpus',
+            pp_description: 'A short course with two graded activities.',
+            pp_license: 'creative commons: attribution - share alike 4.0',
+            pp_licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            pp_addPagination: 'true',
+          },
+          [welcome, activity('True or false', 'trueorfalse'), activity('Guess the word', 'guess')],
+        ),
+        {
+          ...player('small-export'),
+          'screenshot.png': png([110, 170, 220], 1280, 720),
+          'content/resources/rainbow.svg': asset('weather/rainbow.svg'),
+          'content/resources/storm.svg': asset('weather/storm.svg'),
+        },
+      );
+    },
+  },
+  {
     id: 'valid/lomloe-es-cn',
     seed: 13,
     description:
@@ -4268,6 +4309,18 @@ export const CASES: Case[] = [
     build: (r) => {
       const p = one(r, 'Windows zip slip', [text(r, '<p>Innocent</p>')]);
       return { bytes: zip({ 'content.xml': contentXml(p), '..\\..\\evil.txt': 'pwned\n' }) };
+    },
+  },
+  {
+    id: 'invalid/absolute-path',
+    seed: 2024,
+    description: 'An entry with an absolute path ("/tmp/…"): a tool that does not check it writes outside its folder.',
+    tags: ['zip', 'security'],
+    opens: true,
+    errors: ['UNSAFE_PATH'],
+    build: (r) => {
+      const p = one(r, 'Absolute path', [text(r, '<p>Innocent</p>')]);
+      return { bytes: zip({ 'content.xml': contentXml(p), '/tmp/elpx-test-corpus-evil.txt': 'pwned\n' }) };
     },
   },
   {

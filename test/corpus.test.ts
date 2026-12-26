@@ -145,6 +145,10 @@ describe('invalid cases of the media and structure batch', () => {
     expect(Object.keys(unzipSync(bytesOf('invalid/windows-path-escape')))).toContain('..\\..\\evil.txt');
     expect(() => openPackage(bytesOf('invalid/windows-path-escape'))).toThrow(/Unsafe/);
   });
+  test('absolute-path has an entry at the root of the disk, and openPackage refuses it', () => {
+    expect(Object.keys(unzipSync(bytesOf('invalid/absolute-path')))).toContain('/tmp/elpx-test-corpus-evil.txt');
+    expect(() => openPackage(bytesOf('invalid/absolute-path'))).toThrow(/Unsafe/);
+  });
   test('empty-content-xml and control-character are not well-formed', () => {
     expect(xmlOf('invalid/empty-content-xml')).toBe('');
     expect(xmlOf('invalid/control-character')).toContain('\u000b');
@@ -1223,5 +1227,37 @@ describe('script-isolation', () => {
       reachable: ['origin', 'parent', 'top', 'cookies', 'storage', 'scorm'],
     });
     expect(verdict(null, false).verdict).toBe('not embedded');
+  });
+});
+
+describe('small-export', () => {
+  const files = unzipSync(bytesOf('valid/small-export'));
+  const pages = summarize(bytesOf('valid/small-export')).pages;
+
+  test('it has all that eXeLearning exports, with its thumbnail', () => {
+    for (const name of [
+      'index.html',
+      'html/true-or-false.html',
+      'html/guess-the-word.html',
+      'theme/config.xml',
+      'libs/common.js',
+      'idevices/trueorfalse/trueorfalse.js',
+      'idevices/guess/guess.js',
+    ])
+      expect(files[name]?.length).toBeGreaterThan(0);
+    const thumbnail = files['screenshot.png'] as Uint8Array;
+    const view = new DataView(thumbnail.buffer, thumbnail.byteOffset);
+    expect([view.getUint32(16), view.getUint32(20)]).toEqual([1280, 720]);
+    expect(bytesOf('valid/small-export').length).toBeLessThan(500_000);
+  });
+  test('its pages show the project of content.xml, with two graded activities', () => {
+    const graded = pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices)).filter((d) => d.type !== 'text');
+    expect(graded.map((d) => d.type).sort()).toEqual(['guess', 'trueorfalse']);
+    for (const d of graded) {
+      const data = d.type === 'guess' ? game(d.html) : JSON.parse(d.json);
+      expect(data.isScorm).toBe(1);
+      const page = d.type === 'guess' ? 'guess-the-word' : 'true-or-false';
+      expect(strFromU8(files[`html/${page}.html`] as Uint8Array)).toContain(d.id);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { type Case, type Pair } from './cases.js';
+import { type EntryName, type Hostile, type Refusal } from './hostile.js';
 import { type Variant } from './summary.js';
 export interface Expected {
     opens: boolean;
@@ -52,14 +53,38 @@ export interface PairEntry {
         filesChanged: string[];
     };
 }
+export interface HostileEntry {
+    id: string;
+    file: string;
+    seed: number;
+    description: string;
+    tags: string[];
+    sha256: string;
+    size: number;
+    expected: {
+        /** eXeLearning 4 imports it. */
+        opens: boolean;
+        /** Why a platform that extracts packages must refuse it. */
+        refuse: Refusal;
+    };
+}
+/** corpus/entry-names.json. */
+export interface EntryNames {
+    schemaVersion: number;
+    names: EntryName[];
+}
 export declare const SCHEMA_VERSION = 1;
 export declare function build(c: Case): {
     entry: Entry;
+    bytes: Uint8Array;
+};
+export declare function buildHostile(h: Hostile): {
+    entry: HostileEntry;
     bytes: Uint8Array;
 };
 export declare function buildPair(pair: Pair): {
     entry: PairEntry;
     bytes: Uint8Array;
 };
-/** The whole corpus in memory: index.json, README.md and every file, keyed by path under corpus/. */
+/** The whole corpus in memory: index.json, entry-names.json, README.md and every file, keyed by path under corpus/. */
 export declare function buildAll(): Map<string, Uint8Array>;

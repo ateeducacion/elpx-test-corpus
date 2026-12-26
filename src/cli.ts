@@ -6,6 +6,8 @@ import { buildAll } from './corpus.ts';
 import { compare, fingerprint, summarize } from './summary.ts';
 
 const CORPUS = join(import.meta.dir, '..', 'corpus');
+/** index.json, entry-names.json and README.md. */
+const NOT_PACKAGES = 3;
 const USAGE = `elpx-corpus <command>
 
   generate              Rebuild corpus/ from src/cases.ts
@@ -31,7 +33,7 @@ if (cmd === 'generate') {
     mkdirSync(dirname(join(CORPUS, name)), { recursive: true });
     writeFileSync(join(CORPUS, name), bytes);
   }
-  console.log(`Wrote ${files.size - 2} packages to corpus/`);
+  console.log(`Wrote ${files.size - NOT_PACKAGES} packages to corpus/`);
 } else if (cmd === 'check') {
   const want = buildAll();
   const have = listFiles(CORPUS);
@@ -46,7 +48,7 @@ if (cmd === 'generate') {
     console.error(`${problems.join('\n')}\n\ncorpus/ is out of date or not reproducible: run \`bun run generate\`.`);
     process.exit(1);
   }
-  console.log(`corpus/ is up to date (${want.size - 2} packages)`);
+  console.log(`corpus/ is up to date (${want.size - NOT_PACKAGES} packages)`);
 } else if (cmd === 'summary' && a) {
   const s = summarize(readFileSync(a));
   console.log(JSON.stringify({ fingerprint: fingerprint(s), summary: s }, null, 2));

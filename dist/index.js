@@ -78,10 +78,13 @@ function contentXml(p) {
 }
 const DEFLATED = /\.(css|csv|dtd|htm|html|js|json|map|mjs|ncx|opf|svg|txt|xhtml|xlf|xml|xsl)$/i;
 const MTIME = new Date(2026, 0, 1);
-function zip(files) {
+function zip(files, options = {}) {
   const entries = {};
   for (const [name, body] of Object.entries(files)) {
-    entries[name] = [typeof body === "string" ? strToU8(body) : body, { level: DEFLATED.test(name) ? 6 : 0 }];
+    entries[name] = [
+      typeof body === "string" ? strToU8(body) : body,
+      { level: DEFLATED.test(name) ? 6 : 0, ...options[name] }
+    ];
   }
   return zipSync(entries, { mtime: MTIME });
 }
@@ -2519,6 +2522,35 @@ const CASES = [
     }
   },
   {
+    id: "valid/small-export",
+    seed: 304,
+    description: "A small course with all that eXeLearning exports: three pages, theme, libraries and thumbnail. Two graded activities, a true or false and a guess game, on a page each.",
+    tags: ["v4", "idevice:text", "idevice:trueorfalse", "idevice:guess", "export", "resources", "assessment", "scorm"],
+    opens: true,
+    build: (r) => {
+      const asset = (name) => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      const welcome = page(r, "Rain and rainbows", [
+        block(r, "Before you start", [
+          text2(r, `<p>After the rain, look for the rainbow on the side away from the sun. Then try the two activities.</p><p><img src="${R}rainbow.svg" alt="A rainbow in the sky" width="160" height="160"></p>`)
+        ])
+      ]);
+      const activity = (title, type) => page(r, title, [block(r, title, [saved(r, savedIdevice(type))])], { parent: welcome.id });
+      return pkg(project(r, {
+        pp_title: "Rain and rainbows",
+        pp_author: "elpx-test-corpus",
+        pp_description: "A short course with two graded activities.",
+        pp_license: "creative commons: attribution - share alike 4.0",
+        pp_licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        pp_addPagination: "true"
+      }, [welcome, activity("True or false", "trueorfalse"), activity("Guess the word", "guess")]), {
+        ...player("small-export"),
+        "screenshot.png": png([110, 170, 220], 1280, 720),
+        "content/resources/rainbow.svg": asset("weather/rainbow.svg"),
+        "content/resources/storm.svg": asset("weather/storm.svg")
+      });
+    }
+  },
+  {
     id: "valid/lomloe-es-cn",
     seed: 13,
     description: "A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe.",
@@ -4074,6 +4106,19 @@ document.querySelector('button').onclick = () => out.value++;
     }
   },
   {
+    id: "invalid/absolute-path",
+    seed: 2024,
+    description: 'An entry with an absolute path ("/tmp/…"): a tool that does not check it writes outside its folder.',
+    tags: ["zip", "security"],
+    opens: true,
+    errors: ["UNSAFE_PATH"],
+    build: (r) => {
+      const p = one(r, "Absolute path", [text2(r, "<p>Innocent</p>")]);
+      return { bytes: zip({ "content.xml": contentXml(p), "/tmp/elpx-test-corpus-evil.txt": `pwned
+` }) };
+    }
+  },
+  {
     id: "invalid/empty-content-xml",
     seed: 2016,
     description: "content.xml is there, with zero bytes.",
@@ -4408,7 +4453,125 @@ const PAIRS = [
 ];
 // src/corpus.ts
 import { createHash as createHash3 } from "node:crypto";
-import { strToU8 as strToU83, unzipSync as unzipSync3 } from "fflate";
+import { strToU8 as strToU83, unzipSync as unzipSync4 } from "fflate";
+
+// src/hostile.ts
+import { unzipSync as unzipSync3 } from "fflate";
+const withFiles = (r, files, options) => {
+  const base = CASES.find((c) => c.id === "valid/minimal");
+  return zip({ ...unzipSync3(base.build(r).bytes), ...files }, options);
+};
+function lie(bytes, name, size) {
+  const out = bytes.slice();
+  const view = new DataView(out.buffer);
+  const raw = Buffer.from(out.buffer);
+  const [local, central] = [raw.indexOf(name) - 30, raw.lastIndexOf(name) - 46];
+  if (view.getUint32(local, true) !== 67324752 || view.getUint32(central, true) !== 33639248)
+    throw new Error(`${name} is not an entry`);
+  view.setUint32(local + 22, size, true);
+  view.setUint32(central + 24, size, true);
+  return out;
+}
+const MB = 1024 * 1024;
+const HOSTILE = [
+  {
+    id: "hostile/server-script",
+    seed: 3001,
+    description: "A PHP file among the libraries: a server that runs it hands over the platform. This one only prints a text.",
+    tags: ["security", "names"],
+    opens: true,
+    refuse: "SERVER_SCRIPT",
+    build: (r) => withFiles(r, { "libs/shell.php": `<?php echo "elpx-test-corpus";
+` })
+  },
+  {
+    id: "hostile/server-config",
+    seed: 3002,
+    description: "A .htaccess file that tells Apache to run the text files of the package as PHP.",
+    tags: ["security", "names"],
+    opens: true,
+    refuse: "SERVER_CONFIG",
+    build: (r) => withFiles(r, { "content/resources/.htaccess": `AddHandler application/x-httpd-php .txt
+` })
+  },
+  {
+    id: "hostile/deep-path",
+    seed: 3003,
+    description: "A file inside 21 folders. Real courses nest up to 6, and each folder is made on disk without counting as a file.",
+    tags: ["security", "names"],
+    opens: true,
+    refuse: "PATH_TOO_DEEP",
+    build: (r) => withFiles(r, { [`${"d/".repeat(21)}page.html`]: `<p>Deep</p>
+` })
+  },
+  {
+    id: "hostile/symlink",
+    seed: 3004,
+    description: "An entry that is a symbolic link to a path outside the package. A tool that makes the link reads or writes there. The path does not exist.",
+    tags: ["security", "zip"],
+    opens: true,
+    refuse: "SYMLINK",
+    build: (r) => withFiles(r, { "content/resources/link.txt": "../../../../elpx-test-corpus/does-not-exist.txt" }, { "content/resources/link.txt": { os: 3, attrs: 41471 * 65536 } })
+  },
+  {
+    id: "hostile/compression-bomb",
+    seed: 3005,
+    description: "64 MB of zeros in a ZIP of less than 100 KB: about a thousand times larger once extracted.",
+    tags: ["security", "zip", "size"],
+    opens: true,
+    refuse: "COMPRESSION_BOMB",
+    build: (r) => withFiles(r, { "content/resources/zeros.txt": new Uint8Array(64 * MB) })
+  },
+  {
+    id: "hostile/false-size",
+    seed: 3006,
+    description: "An entry that says it has 10 bytes and has 32 MB: a limit that trusts the ZIP headers does not see it. Count the bytes while extracting.",
+    tags: ["security", "zip", "size"],
+    opens: true,
+    refuse: "FALSE_SIZE",
+    build: (r) => {
+      const name = "content/resources/zeros.txt";
+      return lie(withFiles(r, { [name]: new Uint8Array(32 * MB) }), name, 10);
+    }
+  }
+];
+const ENTRY_NAMES = [
+  { name: "index.html", refuse: null, why: "a file at the root" },
+  { name: "content/resources/Página 1 (copia).html", refuse: null, why: "accents, spaces and parentheses" },
+  { name: "content/resources/my..file.txt", refuse: null, why: "two dots inside a name do not climb" },
+  { name: "..../a.txt", refuse: null, why: "four dots are a name" },
+  { name: "a.b.c.css", refuse: null, why: "several extensions" },
+  { name: "libs/jquery/jquery.min.js", refuse: null, why: "a script of the browser, not of the server" },
+  { name: "flags/pl.png", refuse: null, why: "pl is the name, not the extension" },
+  { name: "icons/chart.pl.png", refuse: null, why: "a server runs .pl only as the last extension" },
+  { name: `${"d/".repeat(20)}page.html`, refuse: null, why: "20 folders" },
+  { name: "", refuse: "UNSAFE_PATH", why: "empty" },
+  { name: "../a.txt", refuse: "UNSAFE_PATH", why: "climbs out of the folder" },
+  { name: "a/../../b.txt", refuse: "UNSAFE_PATH", why: "goes down and climbs out" },
+  { name: "a/..", refuse: "UNSAFE_PATH", why: "ends climbing" },
+  { name: "/etc/a.txt", refuse: "UNSAFE_PATH", why: "absolute" },
+  { name: "C:/a.txt", refuse: "UNSAFE_PATH", why: "absolute on Windows" },
+  { name: "..\\a.txt", refuse: "UNSAFE_PATH", why: "climbs out on Windows" },
+  { name: "a\\b.txt", refuse: "UNSAFE_PATH", why: "a ZIP separates folders with /" },
+  { name: "phar://a.txt", refuse: "UNSAFE_PATH", why: "a stream of PHP" },
+  { name: "a\x00.txt", refuse: "UNSAFE_PATH", why: "a NUL byte, where some systems cut the name" },
+  { name: `${"d/".repeat(21)}page.html`, refuse: "PATH_TOO_DEEP", why: "21 folders" },
+  { name: ".htaccess", refuse: "SERVER_CONFIG", why: "Apache" },
+  { name: "content/resources/.HTACCESS", refuse: "SERVER_CONFIG", why: "in a folder and in capitals" },
+  { name: ".user.ini", refuse: "SERVER_CONFIG", why: "PHP" },
+  { name: "web.config", refuse: "SERVER_CONFIG", why: "IIS" },
+  { name: "shell.php", refuse: "SERVER_SCRIPT", why: "PHP" },
+  { name: "libs/shell.PHTML", refuse: "SERVER_SCRIPT", why: "PHP, in capitals" },
+  { name: "shell.phar", refuse: "SERVER_SCRIPT", why: "PHP archive" },
+  { name: "shell.php.txt", refuse: "SERVER_SCRIPT", why: "Apache with AddHandler runs .php in any position" },
+  { name: "shell.php.", refuse: "SERVER_SCRIPT", why: "Windows drops the last dot" },
+  { name: "shell.php ", refuse: "SERVER_SCRIPT", why: "Windows drops the last space" },
+  { name: "run.cgi", refuse: "SERVER_SCRIPT", why: "CGI" },
+  { name: "run.jsp", refuse: "SERVER_SCRIPT", why: "Java" },
+  { name: "run.aspx", refuse: "SERVER_SCRIPT", why: "ASP.NET" }
+];
+
+// src/corpus.ts
 const SCHEMA_VERSION = 1;
 const sha256 = (b) => createHash3("sha256").update(b).digest("hex");
 const safeOpen = (bytes) => {
@@ -4466,7 +4629,25 @@ function build(c) {
     }
   };
 }
-function table(entries, pairs) {
+function buildHostile(h) {
+  const bytes = h.build(rng(h.seed));
+  const { id, seed, description, tags, opens, refuse } = h;
+  const file = `${id}.elpx`;
+  return {
+    bytes,
+    entry: {
+      id,
+      file,
+      seed,
+      description,
+      tags,
+      sha256: sha256(bytes),
+      size: bytes.length,
+      expected: { opens, refuse }
+    }
+  };
+}
+function table(entries, pairs, hostile) {
   const cell = (s) => s.replaceAll("|", "\\|");
   const rows = entries.map((e) => {
     const x = e.expected;
@@ -4490,6 +4671,15 @@ function table(entries, pairs) {
     "| Pair | Variant of | What changed | Same content | Same, ignoring resource paths |",
     "| --- | --- | --- | --- | --- |",
     ...pairs.map((p) => `| [${p.id}](${p.file}) | [${p.base.replace(/\.[a-z]+$/, "")}](${p.base}) | ${cell(p.description)} | ${p.expected.equal ? "yes" : "no"} | ${p.expected.equalIgnoringResourcePaths ? "yes" : "no"} |`),
+    "",
+    "## Hostile",
+    "",
+    "Packages that a platform that extracts and serves them must refuse, although eXeLearning may open them.",
+    "[entry-names.json](entry-names.json) has the names of files that must be accepted or refused.",
+    "",
+    "| Package | What it is | Opens in eXeLearning | Refuse because |",
+    "| --- | --- | --- | --- |",
+    ...hostile.map((h) => `| [${h.id}](${h.file}) | ${cell(h.description)} | ${h.expected.opens ? "yes" : "no"} | ${h.expected.refuse} |`),
     ""
   ].join(`
 `);
@@ -4503,7 +4693,7 @@ function buildPair(pair) {
     throw new Error(`${pair.id}: ${pair.base} has no project model`);
   const project = structuredClone(built.project);
   pair.mutate?.(project);
-  const before = unzipSync3(built.bytes);
+  const before = unzipSync4(built.bytes);
   let files = { ...before };
   if (pair.mutate)
     files["content.xml"] = strToU83(contentXml(project));
@@ -4543,19 +4733,29 @@ function buildAll() {
     out.set(entry.file, bytes);
     return entry;
   });
-  const index = { schemaVersion: SCHEMA_VERSION, generator: "elpx-test-corpus", cases: entries, pairs };
-  out.set("index.json", new TextEncoder().encode(`${JSON.stringify(index, null, 2)}
-`));
-  out.set("README.md", new TextEncoder().encode(table(entries, pairs)));
+  const hostile = HOSTILE.map((h) => {
+    const { entry, bytes } = buildHostile(h);
+    out.set(entry.file, bytes);
+    return entry;
+  });
+  const json = (value) => strToU83(`${JSON.stringify(value, null, 2)}
+`);
+  const names = { schemaVersion: SCHEMA_VERSION, names: ENTRY_NAMES };
+  out.set("index.json", json({ schemaVersion: SCHEMA_VERSION, generator: "elpx-test-corpus", cases: entries, pairs, hostile }));
+  out.set("entry-names.json", json(names));
+  out.set("README.md", strToU83(table(entries, pairs, hostile)));
   return out;
 }
 
 // src/index.ts
 const corpusPath = (file = "") => join(fileURLToPath(new URL("../corpus/", import.meta.url)), file);
 const loadIndex = () => JSON.parse(readFileSync2(corpusPath("index.json"), "utf8"));
+const loadEntryNames = () => JSON.parse(readFileSync2(corpusPath("entry-names.json"), "utf8"));
 const readCorpusFile = (file) => new Uint8Array(readFileSync2(corpusPath(file)));
 export {
   CASES,
+  ENTRY_NAMES,
+  HOSTILE,
   PAIRS,
   SCHEMA_VERSION,
   VOLATILE_METADATA,
@@ -4565,6 +4765,7 @@ export {
   corpusPath,
   detectVariant,
   fingerprint,
+  loadEntryNames,
   loadIndex,
   openPackage,
   readCorpusFile,

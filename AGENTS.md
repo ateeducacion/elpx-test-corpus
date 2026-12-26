@@ -12,6 +12,8 @@ A shared test corpus of eXeLearning `.elpx` packages, with expected results, for
   `savedVideoGame` and `youtubeInteractiveVideo` start from what the editor saved (`assets/all-idevices.json`).
 - `src/elpx.ts` — seeded RNG (mulberry32), ids, the project model, the `content.xml` writer (v4 and the
   3.0-era v3) and the deterministic ZIP.
+- `src/hostile.ts` — `HOSTILE`: packages a platform must refuse although eXeLearning opens them; and `ENTRY_NAMES`,
+  written to `corpus/entry-names.json`.
 - `src/legacy.ts` — the writer of eXeLearning 2.x packages (`contentv3.xml`) and its iDevice helpers.
 - `src/media.ts` — tiny valid PNG, WAV, PDF and SVG, in pure JS. `assets/` — media that cannot be
   written in pure JS (the MP4, the WebM, the MP3), committed with its provenance.
@@ -56,7 +58,7 @@ checkout; it needs `bun install` there).
 ## Adding a case
 
 1. Append to `CASES` in `src/cases.ts` with a new unique seed (valid 1–999, edge 1001–1999,
-   invalid 2001–2999) and an id `<category>/<kebab-name>`.
+   invalid 2001–2999, hostile 3001–3999) and an id `<category>/<kebab-name>`.
 2. Prefer the helpers; write the defect with the smallest change to a correct package.
 3. Add diagnostic codes from `docs/expected-results.md`; add a new code there first if none fits.
 4. `bun run generate`, then add a test in `test/corpus.test.ts` that proves the defect is really there.
