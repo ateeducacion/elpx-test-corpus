@@ -2289,6 +2289,35 @@ export const CASES: Case[] = [
     },
   },
   {
+    id: 'valid/graded-idevices',
+    seed: 305,
+    description:
+      'The 35 iDevices of eXeLearning 4.0.6 that can give a score, one per page, as in `valid/all-idevices` but without theme or libraries. The option to save the score is in six places: jsonProperties, game data in plain JSON, obfuscated or only escaped (the rubric), a script of the page (interactive video) and a class (GeoGebra).',
+    tags: ['v4', 'resources', 'assessment', 'json', 'scorm', 'video', 'audio'],
+    opens: true,
+    build: (r) => {
+      const asset = (name: string): Buffer => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      // The same clip, twelve times smaller: this package is for the repositories of other projects.
+      const all = asset('all-idevices.json').toString().replaceAll('clip.mp4', 'clip.webm');
+      const graded = Object.values(JSON.parse(all) as Record<string, SavedIdevice[]>)
+        .flat()
+        .filter((s) => /isScorm(?:\\*"|%22)(?::|%3A)[12]|auto-geogebra-scorm/.test(JSON.stringify(s)));
+      const weather = ['cloud', 'day', 'fog', 'night', 'rain', 'rainbow', 'snow', 'storm', 'sun', 'wind'];
+      return pkg(
+        project(
+          r,
+          { pp_title: 'Graded activities', pp_author: 'elpx-test-corpus' },
+          graded.map((s) => page(r, s.title, [block(r, s.title, [saved(r, s)])])),
+        ),
+        {
+          ...Object.fromEntries(weather.map((n) => [`content/resources/${n}.svg`, asset(`weather/${n}.svg`)])),
+          'content/resources/clip.webm': CLIP_WEBM(),
+          'content/resources/tone.wav': wav(0.5, 440),
+        },
+      );
+    },
+  },
+  {
     id: 'valid/lomloe-es-cn',
     seed: 13,
     description:

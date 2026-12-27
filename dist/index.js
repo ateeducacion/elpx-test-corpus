@@ -2551,6 +2551,24 @@ const CASES = [
     }
   },
   {
+    id: "valid/graded-idevices",
+    seed: 305,
+    description: "The 35 iDevices of eXeLearning 4.0.6 that can give a score, one per page, as in `valid/all-idevices` but without theme or libraries. The option to save the score is in six places: jsonProperties, game data in plain JSON, obfuscated or only escaped (the rubric), a script of the page (interactive video) and a class (GeoGebra).",
+    tags: ["v4", "resources", "assessment", "json", "scorm", "video", "audio"],
+    opens: true,
+    build: (r) => {
+      const asset = (name) => readFileSync(new URL(`../assets/${name}`, import.meta.url));
+      const all = asset("all-idevices.json").toString().replaceAll("clip.mp4", "clip.webm");
+      const graded = Object.values(JSON.parse(all)).flat().filter((s) => /isScorm(?:\\*"|%22)(?::|%3A)[12]|auto-geogebra-scorm/.test(JSON.stringify(s)));
+      const weather = ["cloud", "day", "fog", "night", "rain", "rainbow", "snow", "storm", "sun", "wind"];
+      return pkg(project(r, { pp_title: "Graded activities", pp_author: "elpx-test-corpus" }, graded.map((s) => page(r, s.title, [block(r, s.title, [saved(r, s)])]))), {
+        ...Object.fromEntries(weather.map((n) => [`content/resources/${n}.svg`, asset(`weather/${n}.svg`)])),
+        "content/resources/clip.webm": CLIP_WEBM(),
+        "content/resources/tone.wav": wav(0.5, 440)
+      });
+    }
+  },
+  {
     id: "valid/lomloe-es-cn",
     seed: 13,
     description: "A curriculum declaration with the lomloe iDevice (Canary Islands dataset, 1.º ESO Biología y Geología): one criterio and two saberes, beside the activity they describe.",
@@ -4542,8 +4560,13 @@ const ENTRY_NAMES = [
   { name: "..../a.txt", refuse: null, why: "four dots are a name" },
   { name: "a.b.c.css", refuse: null, why: "several extensions" },
   { name: "libs/jquery/jquery.min.js", refuse: null, why: "a script of the browser, not of the server" },
+  { name: "html/php.html", refuse: null, why: "the page that eXeLearning exports when its title is PHP" },
   { name: "flags/pl.png", refuse: null, why: "pl is the name, not the extension" },
-  { name: "icons/chart.pl.png", refuse: null, why: "a server runs .pl only as the last extension" },
+  {
+    name: "icons/chart.pl.png",
+    refuse: null,
+    why: "a chart of Poland: refusing .pl anywhere in a name refuses real files"
+  },
   { name: `${"d/".repeat(20)}page.html`, refuse: null, why: "20 folders" },
   { name: "", refuse: "UNSAFE_PATH", why: "empty" },
   { name: "../a.txt", refuse: "UNSAFE_PATH", why: "climbs out of the folder" },

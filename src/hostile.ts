@@ -127,8 +127,13 @@ export const ENTRY_NAMES: EntryName[] = [
   { name: '..../a.txt', refuse: null, why: 'four dots are a name' },
   { name: 'a.b.c.css', refuse: null, why: 'several extensions' },
   { name: 'libs/jquery/jquery.min.js', refuse: null, why: 'a script of the browser, not of the server' },
+  { name: 'html/php.html', refuse: null, why: 'the page that eXeLearning exports when its title is PHP' },
   { name: 'flags/pl.png', refuse: null, why: 'pl is the name, not the extension' },
-  { name: 'icons/chart.pl.png', refuse: null, why: 'a server runs .pl only as the last extension' },
+  {
+    name: 'icons/chart.pl.png',
+    refuse: null,
+    why: 'a chart of Poland: refusing .pl anywhere in a name refuses real files',
+  },
   { name: `${'d/'.repeat(20)}page.html`, refuse: null, why: '20 folders' },
 
   { name: '', refuse: 'UNSAFE_PATH', why: 'empty' },
