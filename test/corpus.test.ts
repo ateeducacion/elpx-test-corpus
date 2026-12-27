@@ -840,6 +840,29 @@ describe('all-idevices', () => {
     for (const d of graded)
       expect([d.type, /(?:"weighted":"?|auto-geogebra-weight-)(\d+)/.exec(plain(d))?.[1]]).toEqual([d.type, '100']);
   });
+  test('graded-idevices has the same 35, with the option to save the score in its six places', () => {
+    const small = summarize(bytesOf('valid/graded-idevices')).pages.flatMap((p) => p.blocks.flatMap((b) => b.idevices));
+    const types = (all: typeof devices) => all.map((d) => d.type).sort();
+    expect(types(small)).toEqual(types(devices.filter((d) => /"isScorm":[12]|auto-geogebra-scorm/.test(plain(d)))));
+    const place = (d: (typeof devices)[number]): string => {
+      if (d.html.includes('auto-geogebra-scorm')) return 'class';
+      if (/<script[^>]*application\/json[^>]*>[\s\S]*?"isScorm":[12]/.test(d.html)) return 'script';
+      const data = /DataGame js-hidden"[^>]*>([\s\S]*)/.exec(d.html)?.[1] ?? '';
+      if (/^\{[\s\S]*"isScorm":[12]/.test(data)) return 'plain';
+      if (data.startsWith('%7B') && /"isScorm":[12]/.test(unescape(data))) return 'escaped';
+      if (data.startsWith('%E9')) return 'obfuscated';
+      return /"isScorm":[12]/.test(d.json) ? 'json' : 'none';
+    };
+    expect([...new Set(small.map(place))].sort()).toEqual([
+      'class',
+      'escaped',
+      'json',
+      'obfuscated',
+      'plain',
+      'script',
+    ]);
+    expect(small.filter((d) => place(d) === 'escaped').map((d) => d.type)).toEqual(['rubric']);
+  });
   test('it keeps nothing of the session it was made in', () => {
     for (const d of devices)
       expect([d.type, plain(d).match(/blob:|asset:\/\/|localhost|\{\{(id|data)\}\}/g)]).toEqual([d.type, null]);

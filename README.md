@@ -39,7 +39,7 @@ videos must never change its questions, answers, educational metadata or navigat
   give today, an interactive video and six question games on YouTube and Mediateca videos, a 360° viewer
   with video hotspots, and links that open media in the lightbox. Three are for trying a platform by hand: Signal Studio
   (`preview-isolation`), a probe of what a package's scripts can reach (`script-isolation`) and one page for
-  each iDevice, 35 of them graded, to try SCORM (`all-idevices`).
+  each iDevice, 35 of them graded, to try SCORM (`all-idevices`). `graded-idevices` has only those 35, in 100 KB.
 - **`edge/`** — opens, but stresses readers and writers: `]]>` in content, malformed `jsonProperties`,
   missing, unused, duplicated and case-colliding resources, Unicode file names, short-form references,
   orphan pages, empty projects, unknown iDevice types, wrapped and nested ZIPs, an eXeLearning 2.x `.elp`;
@@ -72,7 +72,7 @@ or add the repository as a git submodule, then read `corpus/index.json`.
 With Bun:
 
 ```bash
-bun add -d github:ateeducacion/elpx-test-corpus#v0.6.0
+bun add -d github:ateeducacion/elpx-test-corpus#v0.6.1
 ```
 
 ```ts
