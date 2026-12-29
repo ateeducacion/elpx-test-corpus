@@ -73,7 +73,7 @@ With Bun or Node:
 
 ```bash
 npm install --save-dev elpx-test-corpus                   # from npm, once a release is published there
-bun add -d github:ateeducacion/elpx-test-corpus#v0.6.1    # from this repository, at a tag
+bun add -d github:ateeducacion/elpx-test-corpus#v0.6.2    # from this repository, at a tag
 ```
 
 ```ts
