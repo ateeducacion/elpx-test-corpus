@@ -3,7 +3,6 @@
   "version": "0.6.1",
   "description": "Shared test corpus of eXeLearning .elpx projects: valid, invalid and edge cases with expected results, generated deterministically from seeds.",
   "license": "AGPL-3.0-or-later",
-  "private": true,
   "type": "module",
   "repository": {
     "type": "git",
@@ -18,6 +17,14 @@
     "interoperability",
     "education",
     "oer"
+  ],
+  "files": [
+    "dist",
+    "corpus",
+    "assets",
+    "src",
+    "content.dtd",
+    "docs/expected-results.md"
   ],
   "bin": {
     "elpx-corpus": "src/cli.ts"

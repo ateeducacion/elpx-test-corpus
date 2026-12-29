@@ -69,10 +69,11 @@ same fingerprint.
 Any language: download the corpus from a [release](https://github.com/ateeducacion/elpx-test-corpus/releases)
 or add the repository as a git submodule, then read `corpus/index.json`.
 
-With Bun:
+With Bun or Node:
 
 ```bash
-bun add -d github:ateeducacion/elpx-test-corpus#v0.6.1
+npm install --save-dev elpx-test-corpus                   # from npm, once a release is published there
+bun add -d github:ateeducacion/elpx-test-corpus#v0.6.1    # from this repository, at a tag
 ```
 
 ```ts

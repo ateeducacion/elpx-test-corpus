@@ -1,6 +1,7 @@
 name: Release
 
-# Attaches the corpus as a ZIP to every published GitHub release, for tools that do not use Bun.
+# On every published GitHub release the corpus is attached as a ZIP, for tools that do not use
+# JavaScript, and the package goes to npm when the repository variable NPM_PUBLISH is "true".
 
 on:
   release:
@@ -31,3 +32,32 @@ jobs:
         run: |
           zip -qrX "elpx-test-corpus-$TAG.zip" corpus docs/expected-results.md LICENSE
           gh release upload "$TAG" "elpx-test-corpus-$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber
+
+  npm:
+    name: npm package
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) and provenance, no token stored
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: bun ci
+      - run: bun run check
+      # Trusted publishing (OIDC) needs npm 11.5.1 or newer.
+      - run: npm install -g npm@11
+      - name: The package version is the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - run: npm publish --provenance --access public --ignore-scripts
